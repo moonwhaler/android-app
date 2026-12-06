@@ -51,7 +51,7 @@ class SettingsRepositoryTest {
     val inputs = arrayOf(
       SettingsRepository.APP_THEME_DARK,
       SettingsRepository.APP_THEME_LIGHT,
-      SettingsRepository.APP_THEME_SYSTEM_DEFAULT
+      SettingsRepository.APP_THEME_SYSTEM_DEFAULT,
     )
 
     for (input in inputs) {
@@ -65,13 +65,13 @@ class SettingsRepositoryTest {
     val inputs = arrayOf(
       SettingsRepository.APP_THEME_DARK,
       SettingsRepository.APP_THEME_LIGHT,
-      SettingsRepository.APP_THEME_SYSTEM_DEFAULT
+      SettingsRepository.APP_THEME_SYSTEM_DEFAULT,
     )
 
     val outputs = arrayOf(
       AppCompatDelegate.MODE_NIGHT_YES,
       AppCompatDelegate.MODE_NIGHT_NO,
-      AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+      AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM,
     )
 
     for (i in inputs.indices) {
@@ -85,7 +85,7 @@ class SettingsRepositoryTest {
     val inputs = arrayOf(
       SettingsRepository.APP_THEME_DARK,
       SettingsRepository.APP_THEME_LIGHT,
-      SettingsRepository.APP_THEME_SYSTEM_DEFAULT
+      SettingsRepository.APP_THEME_SYSTEM_DEFAULT,
     )
 
     every { prefsEditor.putInt(any(), any()) } returns prefsEditor
@@ -146,8 +146,10 @@ class SettingsRepositoryTest {
       } answers { input ?: secondArg() }
 
       assertEquals(
-        (input
-          ?: context.resources.getInteger(R.integer.default_fade_out_duration_seconds)).seconds,
+        (
+          input
+            ?: context.resources.getInteger(R.integer.default_fade_out_duration_seconds)
+          ).seconds,
         settingsRepository.getSoundFadeOutDurationAsFlow().firstOrNull(),
       )
     }

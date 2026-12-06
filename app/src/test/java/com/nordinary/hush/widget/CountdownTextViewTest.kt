@@ -21,7 +21,7 @@ class CountdownTextViewTest {
   @Before
   fun setup() {
     view = CountdownTextView(
-      ContextThemeWrapper(ApplicationProvider.getApplicationContext(), R.style.Theme_App)
+      ContextThemeWrapper(ApplicationProvider.getApplicationContext(), R.style.Theme_App),
     )
 
     shadowLooper = shadowOf(view.countdownHandler.looper)

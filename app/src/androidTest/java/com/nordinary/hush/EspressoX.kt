@@ -18,10 +18,10 @@ import androidx.test.espresso.ViewAction
 import androidx.test.espresso.ViewAssertion
 import androidx.test.espresso.action.MotionEvents
 import androidx.test.espresso.matcher.ViewMatchers.*
-import com.nordinary.hush.widget.DurationPicker
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.slider.Slider
 import com.google.android.material.textfield.TextInputLayout
+import com.nordinary.hush.widget.DurationPicker
 import org.hamcrest.Description
 import org.hamcrest.Matcher
 import org.hamcrest.Matchers.allOf
@@ -30,7 +30,6 @@ import org.hamcrest.TypeSafeMatcher
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import java.io.Closeable
-
 
 /**
  * [EspressoX] contains the custom extended util implementations for Espresso.
@@ -162,7 +161,7 @@ object EspressoX {
     val intent = Intent.makeMainActivity(ComponentName(context, HiltTestActivity::class.java))
       .putExtra(
         "androidx.fragment.app.testing.FragmentScenario.EmptyFragmentActivity.THEME_EXTRAS_BUNDLE_KEY",
-        themeResId
+        themeResId,
       )
 
     lateinit var fragment: F

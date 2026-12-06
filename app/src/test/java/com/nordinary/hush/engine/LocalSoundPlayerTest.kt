@@ -77,7 +77,7 @@ class LocalSoundPlayerTest {
         from = "test-segment-2",
         to = "test-segment-1",
       ),
-    )
+    ),
   )
 
   private val nonContiguousSound = Sound(
@@ -101,7 +101,7 @@ class LocalSoundPlayerTest {
         basePath = "test-path-2",
         isBridgeSegment = false,
       ),
-    )
+    ),
   )
 
   private lateinit var metadataSourceMock: LocalSoundPlayer.SoundMetadataSource

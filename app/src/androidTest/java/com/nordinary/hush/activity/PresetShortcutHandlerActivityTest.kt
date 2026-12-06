@@ -64,9 +64,9 @@ class PresetShortcutHandlerActivityTest {
         Intents.intended(
           allOf(
             hasComponent(MainActivity::class.qualifiedName),
-            hasExtra(MainActivity.EXTRA_HOME_DESTINATION, R.id.presets)
+            hasExtra(MainActivity.EXTRA_HOME_DESTINATION, R.id.presets),
           ),
-          Intents.times(1)
+          Intents.times(1),
         )
 
         verify(exactly = playPresetCallCount[i], timeout = 5000L) {

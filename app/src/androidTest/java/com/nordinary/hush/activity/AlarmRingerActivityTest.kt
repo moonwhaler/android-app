@@ -48,7 +48,7 @@ class AlarmRingerActivityTest {
         alarmId = ALARM_ID,
         alarmLabel = ALARM_LABEL,
         alarmTriggerTime = ALARM_TRIGGER_TIME,
-      )
+      ),
     )
   }
 

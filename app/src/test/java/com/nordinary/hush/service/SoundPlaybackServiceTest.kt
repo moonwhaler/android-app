@@ -389,9 +389,11 @@ class SoundPlaybackServiceTest {
     setUpServiceAndController()
     controller.saveCurrentPreset("test-preset-name")
     coVerify(exactly = 1) {
-      presetRepositoryMock.save(withArg { preset ->
-        assertEquals(soundStates, preset.soundStates)
-      })
+      presetRepositoryMock.save(
+        withArg { preset ->
+          assertEquals(soundStates, preset.soundStates)
+        },
+      )
     }
   }
 
@@ -483,24 +485,26 @@ class SoundPlaybackServiceTest {
     val serviceName = SoundPlaybackService::class.qualifiedName
     robolectricServiceController = Robolectric.buildService(SoundPlaybackService::class.java)
     service = robolectricServiceController.create().bind().get()
-    controller = SoundPlaybackService.Controller(spyk(service) {
-      every { startService(match { it.component?.className == serviceName }) } answers {
-        onStartCommand(firstArg(), 0, 0)
-        firstArg<Intent>().component
-      }
+    controller = SoundPlaybackService.Controller(
+      spyk(service) {
+        every { startService(match { it.component?.className == serviceName }) } answers {
+          onStartCommand(firstArg(), 0, 0)
+          firstArg<Intent>().component
+        }
 
-      every { startForegroundService(match { it.component?.className == serviceName }) } answers {
-        onStartCommand(firstArg(), 0, 0)
-        firstArg<Intent>().component
-      }
+        every { startForegroundService(match { it.component?.className == serviceName }) } answers {
+          onStartCommand(firstArg(), 0, 0)
+          firstArg<Intent>().component
+        }
 
-      every {
-        bindService(match { it.component?.className == serviceName }, any(), any<Int>())
-      } answers {
-        val intent = firstArg<Intent>()
-        secondArg<ServiceConnection>().onServiceConnected(intent.component, onBind(intent))
-        true
-      }
-    })
+        every {
+          bindService(match { it.component?.className == serviceName }, any(), any<Int>())
+        } answers {
+          val intent = firstArg<Intent>()
+          secondArg<ServiceConnection>().onServiceConnected(intent.component, onBind(intent))
+          true
+        }
+      },
+    )
   }
 }

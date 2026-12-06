@@ -64,7 +64,7 @@ class SoundPlaybackControllerFragment : Fragment() {
           step = 0.01F,
           value = (viewModel.volume.value * 100).roundToInt() / 100F, // must be a multiplier of step size.
           labelFormatter = { "${(it * 100).roundToInt()}%" },
-          changeListener = { viewModel.setVolume(it) }
+          changeListener = { viewModel.setVolume(it) },
         )
         positiveButton(R.string.okay)
       }
@@ -73,7 +73,7 @@ class SoundPlaybackControllerFragment : Fragment() {
     viewLifecycleOwner.launchAndRepeatOnStarted {
       viewModel.isPlaying.collect { isPlaying ->
         binding.playToggle.setIconResource(
-          if (isPlaying) R.drawable.round_pause_24 else R.drawable.round_play_arrow_24
+          if (isPlaying) R.drawable.round_pause_24 else R.drawable.round_play_arrow_24,
         )
       }
     }
@@ -96,7 +96,7 @@ class SoundPlaybackControllerFragment : Fragment() {
             SoundPlayerManager.State.PAUSING -> R.string.pausing
             SoundPlayerManager.State.PAUSED -> R.string.paused
             else -> R.string.stopping
-          }
+          },
         )
 
         binding.root.isVisible = state != SoundPlayerManager.State.STOPPED

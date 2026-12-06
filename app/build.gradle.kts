@@ -50,6 +50,10 @@ android {
     targetCompatibility = JavaVersion.VERSION_21
   }
 
+  lint {
+    ignoreTestSources = true
+  }
+
   testOptions {
     unitTests.isIncludeAndroidResources = true
     unitTests.all { it.systemProperty("user.timezone", "UTC") }

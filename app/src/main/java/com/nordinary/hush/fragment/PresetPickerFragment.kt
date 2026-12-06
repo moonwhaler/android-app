@@ -16,11 +16,11 @@ import androidx.paging.PagingDataAdapter
 import androidx.paging.cachedIn
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView.ViewHolder
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.nordinary.hush.databinding.PresetPickerFragmentBinding
 import com.nordinary.hush.ext.launchAndRepeatOnStarted
 import com.nordinary.hush.models.Preset
 import com.nordinary.hush.repository.PresetRepository
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,7 +29,8 @@ import kotlinx.coroutines.flow.flatMapLatest
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class PresetPickerFragment : BottomSheetDialogFragment(),
+class PresetPickerFragment :
+  BottomSheetDialogFragment(),
   PresetPickerItemViewHolder.ViewController {
 
   private lateinit var binding: PresetPickerFragmentBinding

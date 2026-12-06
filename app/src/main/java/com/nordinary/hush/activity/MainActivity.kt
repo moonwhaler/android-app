@@ -111,7 +111,6 @@ class MainActivity : AppCompatActivity() {
 
       Intent.ACTION_VIEW == intent.action &&
         dataString.startsWith("${PresetRepository.URI_SCHEME}://${PresetRepository.URI_AUTHORITY_PRESET}") -> {
-
         val preset = presetRepository.readFromUrl(dataString)
         if (preset != null) {
           playbackServiceController.playPreset(preset)

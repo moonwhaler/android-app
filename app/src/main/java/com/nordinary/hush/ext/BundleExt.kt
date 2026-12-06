@@ -8,7 +8,7 @@ import kotlin.reflect.safeCast
 // TODO: remove this extension when a replacement method is available the Androidx Compat libraries.
 fun <T : java.io.Serializable> Bundle.getSerializableCompat(
   key: String,
-  kClass: KClass<T>
+  kClass: KClass<T>,
 ): T? {
   return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
     getSerializable(key, kClass.java)

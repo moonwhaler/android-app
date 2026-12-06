@@ -1,8 +1,8 @@
 package com.nordinary.hush.models
 
-import com.nordinary.hush.data.models.PresetDto
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import com.nordinary.hush.data.models.PresetDto
 import java.io.Serializable
 import java.lang.reflect.Type
 import java.util.*
@@ -13,8 +13,8 @@ data class Preset(
   val soundStates: SortedMap<String, Float>,
 ) : Serializable {
 
-  constructor(name: String, sounds: SortedMap<String, Float>)
-    : this(UUID.randomUUID().toString(), name, sounds)
+  constructor(name: String, sounds: SortedMap<String, Float>) :
+    this(UUID.randomUUID().toString(), name, sounds)
 
   companion object {
     val GSON_TYPE_SOUND_STATES: Type = TypeToken
@@ -38,4 +38,3 @@ fun Preset.toRoomDto(gson: Gson): PresetDto {
     soundStatesJson = gson.toJson(soundStates),
   )
 }
-

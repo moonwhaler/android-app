@@ -20,7 +20,8 @@ class AudioFocusManager(context: Context) : AudioManager.OnAudioFocusChangeListe
   /**
    * Indicates if the [AudioFocusManager] instance currently possesses audio focus.
    */
-  var hasFocus = false; private set
+  var hasFocus = false
+    private set
 
   private var playbackDelayed = false
   private var resumeOnFocusGain = false
@@ -88,12 +89,14 @@ class AudioFocusManager(context: Context) : AudioManager.OnAudioFocusChangeListe
         hasFocus = false
         resumeOnFocusGain = false
       }
+
       AudioManager.AUDIOFOCUS_REQUEST_FAILED -> {
         Log.w(LOG_TAG, "requestFocus: audio focus request failed")
         hasFocus = false
         playbackDelayed = false
         resumeOnFocusGain = false
       }
+
       AudioManager.AUDIOFOCUS_REQUEST_GRANTED -> {
         Log.i(LOG_TAG, "requestFocus: audio focus request granted")
         hasFocus = true
@@ -121,6 +124,7 @@ class AudioFocusManager(context: Context) : AudioManager.OnAudioFocusChangeListe
         playbackDelayed = false
         resumeOnFocusGain = false
       }
+
       else -> Log.w(LOG_TAG, "abandonFocus: audio focus request failed")
     }
   }
@@ -169,7 +173,15 @@ class AudioFocusManager(context: Context) : AudioManager.OnAudioFocusChangeListe
     val audioAttributesCompat = AudioAttributesCompat.Builder()
       .setContentType(audioAttributes.contentType)
       .setFlags(audioAttributes.flags)
-      .setLegacyStreamType(if (audioAttributes.usage == C.USAGE_ALARM) AudioManager.STREAM_ALARM else AudioManager.STREAM_MUSIC)
+      .setLegacyStreamType(
+        if (audioAttributes.usage ==
+          C.USAGE_ALARM
+        ) {
+          AudioManager.STREAM_ALARM
+        } else {
+          AudioManager.STREAM_MUSIC
+        },
+      )
       .setUsage(audioAttributes.usage)
       .build()
 

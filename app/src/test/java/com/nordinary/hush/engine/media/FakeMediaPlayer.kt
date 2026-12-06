@@ -5,9 +5,12 @@ import kotlin.time.Duration
 
 class FakeMediaPlayer : MediaPlayer() {
 
-  var audioAttributes: AudioAttributes? = null; private set
-  var volume = 1F; private set
-  var pendingFadeTransition: FadeTransition? = null; private set
+  var audioAttributes: AudioAttributes? = null
+    private set
+  var volume = 1F
+    private set
+  var pendingFadeTransition: FadeTransition? = null
+    private set
 
   private val playlist = mutableListOf<String>()
 

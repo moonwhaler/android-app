@@ -74,7 +74,6 @@ data class SoundInfo(
   }
 }
 
-
 data class SoundSource(
   val name: String,
   val url: String,
@@ -86,7 +85,6 @@ data class SoundSourceAuthor(
   val name: String,
   val url: String,
 ) : Serializable
-
 
 fun SoundInfoDto.toDomainEntity(): SoundInfo {
   return SoundInfo(

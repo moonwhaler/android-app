@@ -45,10 +45,12 @@ class SetAlarmHandlerActivity : AppCompatActivity() {
     Intent(this, MainActivity::class.java)
       .putExtra(MainActivity.EXTRA_HOME_DESTINATION, R.id.alarms)
       .apply {
-        if (alarmId != null) putExtra(
-          MainActivity.EXTRA_HOME_DESTINATION_ARGS,
-          AlarmsFragmentArgs(alarmId).toBundle(),
-        )
+        if (alarmId != null) {
+          putExtra(
+            MainActivity.EXTRA_HOME_DESTINATION_ARGS,
+            AlarmsFragmentArgs(alarmId).toBundle(),
+          )
+        }
       }
       .also { startActivity(it) }
   }

@@ -127,19 +127,21 @@ class AlarmRingerServiceTest {
       val context = ApplicationProvider.getApplicationContext<Context>()
       val serviceController = Robolectric.buildService(
         AlarmRingerService::class.java,
-        AlarmRingerService.buildRingIntent(context, testCase.alarm.id)
+        AlarmRingerService.buildRingIntent(context, testCase.alarm.id),
       ).create()
 
       serviceController.startCommand(0, 0)
       verify(exactly = 1) {
         playbackServiceControllerMock.setAudioUsage(SoundPlaybackService.Controller.AUDIO_USAGE_ALARM)
-        playbackServiceControllerMock.playPreset(withArg { preset: Preset ->
-          when (testCase.expectedPresetType) {
-            presetTypeRandom -> assertEquals(testCase.getRandomPreset, preset)
-            presetTypePredefined -> assertEquals(preset, testCase.alarm.preset)
-            else -> throw UnsupportedOperationException()
-          }
-        })
+        playbackServiceControllerMock.playPreset(
+          withArg { preset: Preset ->
+            when (testCase.expectedPresetType) {
+              presetTypeRandom -> assertEquals(testCase.getRandomPreset, preset)
+              presetTypePredefined -> assertEquals(preset, testCase.alarm.preset)
+              else -> throw UnsupportedOperationException()
+            }
+          },
+        )
       }
 
       assertEquals(testCase.expectVibrate, shadowOf(vibrator).isVibrating)
@@ -162,7 +164,7 @@ class AlarmRingerServiceTest {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val serviceController = Robolectric.buildService(
       AlarmRingerService::class.java,
-      AlarmRingerService.buildRingIntent(context, 1)
+      AlarmRingerService.buildRingIntent(context, 1),
     ).create()
 
     serviceController.startCommand(0, 0)
@@ -179,8 +181,8 @@ class AlarmRingerServiceTest {
 
       shadowNotificationManager.activeNotifications
         .filter {
-          (expectDismissed[i] && it.id == AlarmRingerService.NOTIFICATION_ID_MISSED)
-            || it.id == AlarmRingerService.NOTIFICATION_ID_ALARM
+          (expectDismissed[i] && it.id == AlarmRingerService.NOTIFICATION_ID_MISSED) ||
+            it.id == AlarmRingerService.NOTIFICATION_ID_ALARM
         }
         .also { assertTrue(it.isNotEmpty()) }
     }
@@ -192,7 +194,7 @@ class AlarmRingerServiceTest {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val serviceController = Robolectric.buildService(
       AlarmRingerService::class.java,
-      AlarmRingerService.buildSnoozeIntent(context, 1)
+      AlarmRingerService.buildSnoozeIntent(context, 1),
     ).create()
 
     serviceController.startCommand(0, 0)
@@ -214,7 +216,7 @@ class AlarmRingerServiceTest {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val serviceController = Robolectric.buildService(
       AlarmRingerService::class.java,
-      AlarmRingerService.buildDismissIntent(context, 1)
+      AlarmRingerService.buildDismissIntent(context, 1),
     ).create()
 
     serviceController.startCommand(0, 0)

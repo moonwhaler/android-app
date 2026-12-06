@@ -27,7 +27,6 @@ import com.nordinary.hush.repository.SettingsRepository
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
-
 @AndroidEntryPoint
 class HomeFragment : Fragment(), MenuProvider, NavController.OnDestinationChangedListener {
 
@@ -68,9 +67,13 @@ class HomeFragment : Fragment(), MenuProvider, NavController.OnDestinationChange
         NavigationUI.onNavDestinationSelected(item, homeNavController)
       }
 
-      homeNavController.navigate(navArgs.navDestination, navArgs.navDestinationArgs, navOptions {
-        popUpTo(navArgs.navDestination) { inclusive = true }
-      })
+      homeNavController.navigate(
+        navArgs.navDestination,
+        navArgs.navDestinationArgs,
+        navOptions {
+          popUpTo(navArgs.navDestination) { inclusive = true }
+        },
+      )
     }
   }
 

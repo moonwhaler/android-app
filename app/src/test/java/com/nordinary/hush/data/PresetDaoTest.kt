@@ -23,27 +23,27 @@ class PresetDaoTest {
     PresetDto(
       id = "test-preset-1",
       name = "test-name-1",
-      soundStatesJson = """{"crickets": 1.0, "water_stream": 0.32}"""
+      soundStatesJson = """{"crickets": 1.0, "water_stream": 0.32}""",
     ),
     PresetDto(
       id = "test-preset-2",
       name = "test-name-2",
-      soundStatesJson = """{"rain": 0.8, "thunder": 0.8}"""
+      soundStatesJson = """{"rain": 0.8, "thunder": 0.8}""",
     ),
     PresetDto(
       id = "test-preset-3",
       name = "test-name-3",
-      soundStatesJson = """{"seashore": 0.48, "wind_through_palm_trees": 0.52}"""
+      soundStatesJson = """{"seashore": 0.48, "wind_through_palm_trees": 0.52}""",
     ),
     PresetDto(
       id = "test-preset-4",
       name = "test-name-4",
-      soundStatesJson = """{"seagulls": 0.24, "soft_wind": 0.24}"""
+      soundStatesJson = """{"seagulls": 0.24, "soft_wind": 0.24}""",
     ),
     PresetDto(
       id = "test-preset-5",
       name = "test-name-5",
-      soundStatesJson = """{"campfire": 0.88, "night": 0.24, "wolves": 0.12}"""
+      soundStatesJson = """{"campfire": 0.88, "night": 0.24, "wolves": 0.12}""",
     ),
   )
 

@@ -210,7 +210,10 @@ class SoundPlayerManager(
    */
   fun getCurrentPreset(): SortedMap<String, Float> {
     return soundPlayers
-      .filterValues { state == State.STOPPING || (it.state != SoundPlayer.State.STOPPING && it.state != SoundPlayer.State.STOPPED) }
+      .filterValues {
+        state == State.STOPPING ||
+          (it.state != SoundPlayer.State.STOPPING && it.state != SoundPlayer.State.STOPPED)
+      }
       .mapValues { soundPlayerVolumes[it.key] ?: 1F }
       .toSortedMap()
   }
@@ -247,10 +250,17 @@ class SoundPlayerManager(
     val soundPlayerStates = soundPlayers.values.map { it.state }
     state = when {
       soundPlayerStates.isEmpty() -> State.STOPPED
+
       soundPlayerStates.all { it == SoundPlayer.State.STOPPING } -> State.STOPPING
+
       soundPlayerStates.all { it == SoundPlayer.State.PAUSED } -> State.PAUSED
+
       // some players may be stopping during the pause transition.
-      soundPlayerStates.all { it == SoundPlayer.State.PAUSING || it == SoundPlayer.State.PAUSED || it == SoundPlayer.State.STOPPING } -> State.PAUSING
+      soundPlayerStates.all {
+        it == SoundPlayer.State.PAUSING || it == SoundPlayer.State.PAUSED ||
+          it == SoundPlayer.State.STOPPING
+      } -> State.PAUSING
+
       else -> State.PLAYING
     }
   }

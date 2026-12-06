@@ -2,10 +2,10 @@ package com.nordinary.hush
 
 import android.app.Application
 import android.content.Intent
-import com.nordinary.hush.receiver.AlarmInitReceiver
-import com.nordinary.hush.repository.SettingsRepository
 import com.google.android.material.color.DynamicColors
 import com.google.android.material.color.DynamicColorsOptions
+import com.nordinary.hush.receiver.AlarmInitReceiver
+import com.nordinary.hush.repository.SettingsRepository
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 

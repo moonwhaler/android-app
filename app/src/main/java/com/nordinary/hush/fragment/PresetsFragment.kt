@@ -22,6 +22,7 @@ import androidx.paging.PagingDataAdapter
 import androidx.paging.cachedIn
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.divider.MaterialDividerItemDecoration
 import com.nordinary.hush.AppDispatchers
 import com.nordinary.hush.R
 import com.nordinary.hush.activity.PresetShortcutHandlerActivity
@@ -33,7 +34,6 @@ import com.nordinary.hush.ext.showSuccessSnackBar
 import com.nordinary.hush.models.Preset
 import com.nordinary.hush.repository.PresetRepository
 import com.nordinary.hush.service.SoundPlaybackService
-import com.google.android.material.divider.MaterialDividerItemDecoration
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
@@ -52,8 +52,6 @@ class PresetsFragment : Fragment(), PresetViewHolder.ViewController {
 
   @set:Inject
   internal lateinit var playbackServiceController: SoundPlaybackService.Controller
-
-
 
   private lateinit var binding: PresetsFragmentBinding
   private val viewModel: PresetsViewModel by viewModels()
@@ -88,7 +86,6 @@ class PresetsFragment : Fragment(), PresetViewHolder.ViewController {
         .map { it?.id }
         .collect(adapter::setActivePresetId)
     }
-
   }
 
   override fun onPresetPlayToggleClicked(preset: Preset) {
@@ -139,7 +136,7 @@ class PresetsFragment : Fragment(), PresetViewHolder.ViewController {
             viewModel.doesPresetExistsByName(name) -> R.string.preset_already_exists
             else -> 0
           }
-        }
+        },
       )
 
       negativeButton(R.string.cancel)
@@ -193,7 +190,7 @@ class PresetsFragment : Fragment(), PresetViewHolder.ViewController {
           .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
           .putExtra(PresetShortcutHandlerActivity.EXTRA_SHORTCUT_ID, id)
           .putExtra(PresetShortcutHandlerActivity.EXTRA_SHORTCUT_TYPE, type)
-          .putExtra(PresetShortcutHandlerActivity.EXTRA_PRESET_ID, preset.id)
+          .putExtra(PresetShortcutHandlerActivity.EXTRA_PRESET_ID, preset.id),
       )
 
       build()
@@ -356,7 +353,6 @@ class PresetViewHolder(
     binding.title.isSelected = true
     binding.playButton.isChecked = isPlaying
   }
-
 
   interface ViewController {
     fun onPresetPlayToggleClicked(preset: Preset)

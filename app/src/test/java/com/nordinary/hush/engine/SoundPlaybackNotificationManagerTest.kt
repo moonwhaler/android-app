@@ -144,7 +144,7 @@ class SoundPlaybackNotificationManagerTest {
         presetName = null,
         expectedContentTitle = context.getString(R.string.unsaved_preset),
         expectedActionPis = listOf(pausePiMock, stopPiMock),
-      )
+      ),
     ).forEach { testCase ->
       manager.setState(SoundPlayerManager.State.PLAYING)
       manager.setPresetName(testCase.presetName)

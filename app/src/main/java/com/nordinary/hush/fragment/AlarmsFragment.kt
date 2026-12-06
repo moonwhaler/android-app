@@ -171,7 +171,7 @@ class AlarmsFragment : Fragment(), AlarmViewHolder.ViewController {
         alarm.copy(
           isEnabled = alarm.isEnabled || viewModel.hasScheduleAlarmsPermission(),
           minuteOfDay = hour * 60 + minute,
-        )
+        ),
       )
     }
   }
@@ -221,7 +221,7 @@ class AlarmsViewModel @Inject constructor(
   private val expandedAlarmId = MutableStateFlow(
     AlarmsFragmentArgs.fromSavedStateHandle(savedStateHandle)
       .focusedAlarmId
-      .takeIf { it != -1 }
+      .takeIf { it != -1 },
   )
 
   internal val alarmsPagingData: Flow<PagingData<AlarmItem>> = alarmRepository.pagingDataFlow()
@@ -244,7 +244,7 @@ class AlarmsViewModel @Inject constructor(
         weeklySchedule = 0,
         preset = null,
         vibrate = true,
-      )
+      ),
     )
   }
 
@@ -430,7 +430,6 @@ class AlarmViewHolder(
     binding.preset.text = alarm.preset?.name ?: context.getString(R.string.random_preset)
     binding.vibrate.isChecked = alarm.vibrate
   }
-
 
   interface ViewController {
     fun onAlarmItemCollapsed(alarm: Alarm)

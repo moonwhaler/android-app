@@ -130,6 +130,7 @@ class AlarmRingerService : LifecycleService(), AudioFocusManager.Listener {
       }
 
       ACTION_SNOOZE -> lifecycleScope.launch { dismiss(alarmId, isSnoozed = true) }
+
       ACTION_DISMISS -> lifecycleScope.launch { dismiss(alarmId, isSnoozed = false) }
     }
 
@@ -165,7 +166,7 @@ class AlarmRingerService : LifecycleService(), AudioFocusManager.Listener {
   private suspend fun startRinger(alarmId: Int) {
     val alarm = alarmRepository.get(alarmId)
     if (alarm == null) {
-      Log.w(LOG_TAG, "startRinger: alarm [id=${alarmId}] not found, stopping service")
+      Log.w(LOG_TAG, "startRinger: alarm [id=$alarmId] not found, stopping service")
       stopService()
       return
     }
@@ -347,7 +348,7 @@ class AlarmRingerService : LifecycleService(), AudioFocusManager.Listener {
         AudioAttributes.Builder()
           .setUsage(AudioAttributes.USAGE_ALARM)
           .setLegacyStreamType(AudioManager.STREAM_ALARM)
-          .build()
+          .build(),
       )
       setVolume(initialVolume, initialVolume)
       prepare()

@@ -19,7 +19,7 @@ import com.nordinary.hush.databinding.DurationPickerViewBinding
 class DurationPicker @JvmOverloads constructor(
   context: Context,
   attrs: AttributeSet? = null,
-  defStyleAttr: Int = 0
+  defStyleAttr: Int = 0,
 ) : FrameLayout(context, attrs, defStyleAttr) {
 
   private val binding: DurationPickerViewBinding
@@ -39,7 +39,7 @@ class DurationPicker @JvmOverloads constructor(
       binding.oneHourButton,
       binding.fourHourButton,
       binding.eightHourButton,
-      binding.resetButton
+      binding.resetButton,
     )
 
     OnClickListener {

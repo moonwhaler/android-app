@@ -11,13 +11,13 @@ import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreferenceCompat
+import com.google.gson.JsonIOException
+import com.google.gson.JsonSyntaxException
 import com.nordinary.hush.R
 import com.nordinary.hush.ext.showErrorSnackBar
 import com.nordinary.hush.ext.showSuccessSnackBar
 import com.nordinary.hush.repository.PresetRepository
 import com.nordinary.hush.repository.SettingsRepository
-import com.google.gson.JsonIOException
-import com.google.gson.JsonSyntaxException
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import java.io.FileInputStream
@@ -41,12 +41,12 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
   private val createDocumentActivityLauncher = registerForActivityResult(
     ActivityResultContracts.CreateDocument("application/json"),
-    this::onCreateDocumentResult
+    this::onCreateDocumentResult,
   )
 
   private val openDocumentActivityLauncher = registerForActivityResult(
     ActivityResultContracts.OpenDocument(),
-    this::onOpenDocumentResult
+    this::onOpenDocumentResult,
   )
 
   override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
@@ -87,7 +87,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
               settingsRepository.setAppTheme(theme)
               summary = getAppThemeString()
               requireActivity().recreate()
-            }
+            },
           )
           negativeButton(R.string.cancel)
         }
@@ -97,7 +97,10 @@ class SettingsFragment : PreferenceFragmentCompat() {
     }
 
     findPreference<SwitchPreferenceCompat>(R.string.use_material_you_colors_key).apply {
-      setOnPreferenceChangeListener { _, _ -> requireActivity().recreate(); true }
+      setOnPreferenceChangeListener { _, _ ->
+        requireActivity().recreate()
+        true
+      }
     }
   }
 
@@ -121,7 +124,8 @@ class SettingsFragment : PreferenceFragmentCompat() {
       when (e) {
         is FileNotFoundException,
         is IOException,
-        is JsonIOException -> showErrorSnackBar(R.string.failed_to_write_file)
+        is JsonIOException,
+        -> showErrorSnackBar(R.string.failed_to_write_file)
 
         else -> throw e
       }
@@ -145,12 +149,14 @@ class SettingsFragment : PreferenceFragmentCompat() {
       when (e) {
         is FileNotFoundException,
         is IOException,
-        is JsonIOException -> {
+        is JsonIOException,
+        -> {
           showErrorSnackBar(R.string.failed_to_read_file)
         }
 
         is JsonSyntaxException,
-        is IllegalArgumentException -> showErrorSnackBar(R.string.invalid_import_file_format)
+        is IllegalArgumentException,
+        -> showErrorSnackBar(R.string.invalid_import_file_format)
 
         else -> throw e
       }
@@ -168,7 +174,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
         SettingsRepository.APP_THEME_DARK -> R.string.app_theme_dark
         SettingsRepository.APP_THEME_LIGHT -> R.string.app_theme_light
         else -> R.string.app_theme_system_default
-      }
+      },
     )
   }
 }

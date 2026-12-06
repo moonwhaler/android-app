@@ -63,7 +63,7 @@ class MainActivityTest {
     arrayOf(
       AppCompatDelegate.MODE_NIGHT_NO,
       AppCompatDelegate.MODE_NIGHT_YES,
-      AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+      AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM,
     ).forEach { nightMode ->
       every { mockSettingsRepository.getAppThemeAsNightMode() } returns nightMode
       launch(MainActivity::class.java).use {

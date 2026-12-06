@@ -47,11 +47,13 @@ class SleepTimerFragmentTest {
     every { playbackServiceControllerMock.getStopScheduleRemainingMillis() } returns 60L * 1000
     onView(withId(R.id.duration_picker)).perform(EspressoX.addDurationToPicker(60))
     verify(exactly = 1) {
-      playbackServiceControllerMock.scheduleStop(withArg {
-        val delta = SystemClock.uptimeMillis() - before
-        val duration = 120L * 1000
-        assertTrue(it in (duration - delta)..(duration))
-      })
+      playbackServiceControllerMock.scheduleStop(
+        withArg {
+          val delta = SystemClock.uptimeMillis() - before
+          val duration = 120L * 1000
+          assertTrue(it in (duration - delta)..(duration))
+        },
+      )
     }
   }
 
@@ -60,11 +62,13 @@ class SleepTimerFragmentTest {
     val before = SystemClock.uptimeMillis()
     onView(withId(R.id.duration_picker)).perform(EspressoX.addDurationToPicker(300))
     verify(exactly = 1) {
-      playbackServiceControllerMock.scheduleStop(withArg {
-        val delta = SystemClock.uptimeMillis() - before
-        val duration = 300L * 1000
-        assertTrue(it in (duration - delta)..(duration))
-      })
+      playbackServiceControllerMock.scheduleStop(
+        withArg {
+          val delta = SystemClock.uptimeMillis() - before
+          val duration = 300L * 1000
+          assertTrue(it in (duration - delta)..(duration))
+        },
+      )
     }
   }
 

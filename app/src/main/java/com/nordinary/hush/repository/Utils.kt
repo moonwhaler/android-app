@@ -28,4 +28,3 @@ sealed class Resource<T : Any> private constructor(val data: T?, val error: Thro
    */
   class Failure<T : Any>(error: Throwable, data: T? = null) : Resource<T>(data, error)
 }
-

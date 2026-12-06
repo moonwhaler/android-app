@@ -4,12 +4,12 @@ import android.text.format.DateFormat
 import android.view.View
 import androidx.annotation.StringRes
 import androidx.fragment.app.Fragment
-import com.nordinary.hush.R
-import com.nordinary.hush.activity.MainActivity
-import com.nordinary.hush.widget.SnackBar
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
+import com.nordinary.hush.R
+import com.nordinary.hush.activity.MainActivity
+import com.nordinary.hush.widget.SnackBar
 import java.util.*
 
 /**

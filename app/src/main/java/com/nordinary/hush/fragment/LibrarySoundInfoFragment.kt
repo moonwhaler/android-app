@@ -6,8 +6,8 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.navigation.fragment.navArgs
-import com.nordinary.hush.databinding.LibrarySoundInfoFragmentBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.nordinary.hush.databinding.LibrarySoundInfoFragmentBinding
 
 class LibrarySoundInfoFragment : BottomSheetDialogFragment() {
 

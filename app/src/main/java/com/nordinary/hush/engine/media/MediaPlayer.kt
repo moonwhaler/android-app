@@ -13,7 +13,8 @@ import kotlin.time.Duration
  */
 abstract class MediaPlayer {
 
-  protected var listener: Listener? = null; private set
+  protected var listener: Listener? = null
+    private set
 
   /**
    * Represents the current state of the media player. Every change in its value invokes
@@ -94,7 +95,6 @@ abstract class MediaPlayer {
    * @throws IllegalArgumentException if [toVolume] is out of the supported range.
    */
   abstract fun fadeTo(toVolume: Float, duration: Duration, callback: () -> Unit = {})
-
 
   /**
    * Represents the current playback state of a [MediaPlayer].

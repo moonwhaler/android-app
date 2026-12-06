@@ -46,7 +46,7 @@ class SoundPlaybackControllerFragmentTest {
         name = "preset-0",
         soundStates = sortedMapOf(
           "sound-0" to 0.05F,
-          "sound-1" to 0.1F
+          "sound-1" to 0.1F,
         ),
       ) to "preset-0",
       Preset(
@@ -58,7 +58,7 @@ class SoundPlaybackControllerFragmentTest {
           "sound-4" to 0.25F,
         ),
       ) to "preset-1",
-      null to null
+      null to null,
     )
 
     testCases.forEach { (inputPreset, expectedPresetName) ->
@@ -68,10 +68,11 @@ class SoundPlaybackControllerFragmentTest {
 
       launchFragmentInHiltContainer<SoundPlaybackControllerFragment>().use {
         onView(
-          if (expectedPresetName == null)
+          if (expectedPresetName == null) {
             withText(R.string.unsaved_preset)
-          else
+          } else {
             withText(expectedPresetName)
+          },
         ).check(matches(isDisplayed()))
       }
     }

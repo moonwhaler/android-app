@@ -18,6 +18,7 @@ import androidx.navigation.Navigation
 import androidx.recyclerview.widget.RecyclerView
 import com.caverock.androidsvg.PreserveAspectRatio
 import com.caverock.androidsvg.SVG
+import com.google.android.material.divider.MaterialDividerItemDecoration
 import com.nordinary.hush.R
 import com.nordinary.hush.databinding.LibraryFragmentBinding
 import com.nordinary.hush.databinding.LibrarySoundGroupListItemBinding
@@ -33,7 +34,6 @@ import com.nordinary.hush.repository.PresetRepository
 import com.nordinary.hush.repository.SettingsRepository
 import com.nordinary.hush.repository.SoundRepository
 import com.nordinary.hush.service.SoundPlaybackService
-import com.google.android.material.divider.MaterialDividerItemDecoration
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -98,8 +98,8 @@ class LibraryFragment : Fragment(), SoundViewHolder.ViewController {
 
         binding.soundList.updatePadding(
           bottom = resources.getDimensionPixelSize(
-            if (isVisible) R.dimen.sound_list_padding_extended else R.dimen.sound_list_padding_normal
-          )
+            if (isVisible) R.dimen.sound_list_padding_extended else R.dimen.sound_list_padding_normal,
+          ),
         )
       }
     }
@@ -153,9 +153,9 @@ class LibraryFragment : Fragment(), SoundViewHolder.ViewController {
         viewID = R.id.volume_slider,
         to = 1F,
         step = 0.01F,
-        value = (volume * 100).roundToInt() / 100F,  // must be a multiplier of step size.
+        value = (volume * 100).roundToInt() / 100F, // must be a multiplier of step size.
         labelFormatter = { "${(it * 100).roundToInt()}%" },
-        changeListener = { playbackServiceController.setSoundVolume(soundInfo.id, it) }
+        changeListener = { playbackServiceController.setSoundVolume(soundInfo.id, it) },
       )
 
       positiveButton(R.string.okay)
@@ -308,7 +308,6 @@ class LibraryListAdapter(
       }
     }
   }
-
 }
 
 abstract class LibraryListItemViewHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -404,7 +403,7 @@ class SoundViewHolder(
     binding.icon.isVisible = isIconsEnabled
     if (isIconsEnabled) {
       val iconColor = binding.icon.context.resolveColorAttributeValue(
-        com.google.android.material.R.attr.colorSurfaceContainerHigh
+        com.google.android.material.R.attr.colorSurfaceContainerHigh,
       )
 
       binding.icon.post {
@@ -421,13 +420,12 @@ class SoundViewHolder(
         R.drawable.round_play_arrow_24
       } else {
         R.drawable.round_stop_24
-      }
+      },
     )
 
     @SuppressLint("SetTextI18n")
     binding.volume.text = "${(soundVolume * 100).roundToInt()}%"
   }
-
 
   interface ViewController {
     fun onSoundInfoClicked(soundInfo: SoundInfo)

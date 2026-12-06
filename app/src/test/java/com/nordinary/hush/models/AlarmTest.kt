@@ -41,8 +41,8 @@ class AlarmTest {
       TestCase(
         alarm = alarm(240, 0b0),
         currentTimeMillis = baseTimeMillis + TimeUnit.MINUTES.toMillis(360),
-        expectedTriggerTimeMillis = baseTimeMillis + TimeUnit.DAYS.toMillis(1)
-          + TimeUnit.MINUTES.toMillis(240),
+        expectedTriggerTimeMillis = baseTimeMillis + TimeUnit.DAYS.toMillis(1) +
+          TimeUnit.MINUTES.toMillis(240),
       ),
       TestCase(
         alarm = alarm(540, 0b0010000),
@@ -52,32 +52,32 @@ class AlarmTest {
       TestCase(
         alarm = alarm(600, 0b0010000),
         currentTimeMillis = baseTimeMillis + TimeUnit.MINUTES.toMillis(1200),
-        expectedTriggerTimeMillis = baseTimeMillis + TimeUnit.DAYS.toMillis(7)
-          + TimeUnit.MINUTES.toMillis(600),
+        expectedTriggerTimeMillis = baseTimeMillis + TimeUnit.DAYS.toMillis(7) +
+          TimeUnit.MINUTES.toMillis(600),
       ),
       TestCase(
         alarm = alarm(600, 0b0010000),
         currentTimeMillis = baseTimeMillis + TimeUnit.MINUTES.toMillis(600),
-        expectedTriggerTimeMillis = baseTimeMillis + TimeUnit.DAYS.toMillis(7)
-          + TimeUnit.MINUTES.toMillis(600),
+        expectedTriggerTimeMillis = baseTimeMillis + TimeUnit.DAYS.toMillis(7) +
+          TimeUnit.MINUTES.toMillis(600),
       ),
       TestCase(
         alarm = alarm(600, 0b1110000),
         currentTimeMillis = baseTimeMillis + TimeUnit.MINUTES.toMillis(1200),
-        expectedTriggerTimeMillis = baseTimeMillis + TimeUnit.DAYS.toMillis(1)
-          + TimeUnit.MINUTES.toMillis(600),
+        expectedTriggerTimeMillis = baseTimeMillis + TimeUnit.DAYS.toMillis(1) +
+          TimeUnit.MINUTES.toMillis(600),
       ),
       TestCase(
         alarm = alarm(600, 0b0010001),
         currentTimeMillis = baseTimeMillis + TimeUnit.MINUTES.toMillis(1200),
-        expectedTriggerTimeMillis = baseTimeMillis + TimeUnit.DAYS.toMillis(3)
-          + TimeUnit.MINUTES.toMillis(600),
+        expectedTriggerTimeMillis = baseTimeMillis + TimeUnit.DAYS.toMillis(3) +
+          TimeUnit.MINUTES.toMillis(600),
       ),
       TestCase(
         alarm = alarm(600, 0b0010100),
         currentTimeMillis = baseTimeMillis + TimeUnit.MINUTES.toMillis(1200),
-        expectedTriggerTimeMillis = baseTimeMillis + TimeUnit.DAYS.toMillis(5)
-          + TimeUnit.MINUTES.toMillis(600),
+        expectedTriggerTimeMillis = baseTimeMillis + TimeUnit.DAYS.toMillis(5) +
+          TimeUnit.MINUTES.toMillis(600),
       ),
     )
 

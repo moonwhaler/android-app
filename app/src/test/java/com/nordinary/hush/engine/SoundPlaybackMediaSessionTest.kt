@@ -109,7 +109,7 @@ class SoundPlaybackMediaSessionTest {
         .setContentType(C.AUDIO_CONTENT_TYPE_SONIFICATION)
         .setUsage(C.USAGE_ALARM)
         .setAllowedCapturePolicy(C.ALLOW_CAPTURE_BY_SYSTEM)
-        .build()
+        .build(),
     ).forEach { attributes ->
       session.setAudioAttributes(attributes)
       assertEquals(attributes, mediaSessionShadow.playerAudioAttribute)

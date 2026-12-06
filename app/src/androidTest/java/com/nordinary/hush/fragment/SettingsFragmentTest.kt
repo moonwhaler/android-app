@@ -73,7 +73,7 @@ class SettingsFragmentTest {
     val file = File.createTempFile(
       "test-export",
       null,
-      ApplicationProvider.getApplicationContext<Context>().cacheDir
+      ApplicationProvider.getApplicationContext<Context>().cacheDir,
     )
 
     try {
@@ -94,7 +94,7 @@ class SettingsFragmentTest {
     val file = File.createTempFile(
       "test-export",
       null,
-      ApplicationProvider.getApplicationContext<Context>().cacheDir
+      ApplicationProvider.getApplicationContext<Context>().cacheDir,
     )
 
     try {
@@ -111,8 +111,9 @@ class SettingsFragmentTest {
     onView(withId(androidx.preference.R.id.recycler_view))
       .perform(
         RecyclerViewActions.actionOnItem<androidx.preference.PreferenceViewHolder>(
-          hasDescendant(withText(R.string.remove_all_app_shortcuts)), click()
-        )
+          hasDescendant(withText(R.string.remove_all_app_shortcuts)),
+          click(),
+        ),
       )
 
     onView(withId(R.id.positive))
@@ -127,13 +128,13 @@ class SettingsFragmentTest {
     val nightModes = arrayOf(
       AppCompatDelegate.MODE_NIGHT_NO,
       AppCompatDelegate.MODE_NIGHT_YES,
-      AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+      AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM,
     )
 
     val prefSummary = arrayOf(
       R.string.app_theme_light,
       R.string.app_theme_dark,
-      R.string.app_theme_system_default
+      R.string.app_theme_system_default,
     )
 
     val context = ApplicationProvider.getApplicationContext<Context>()
@@ -142,8 +143,9 @@ class SettingsFragmentTest {
       onView(withId(androidx.preference.R.id.recycler_view))
         .perform(
           RecyclerViewActions.actionOnItem<androidx.preference.PreferenceViewHolder>(
-            hasDescendant(withText(R.string.app_theme)), click()
-          )
+            hasDescendant(withText(R.string.app_theme)),
+            click(),
+          ),
         )
 
       onView(withText(themes[i]))

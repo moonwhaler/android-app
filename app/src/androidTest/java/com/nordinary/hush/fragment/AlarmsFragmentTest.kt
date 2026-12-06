@@ -110,7 +110,7 @@ class AlarmsFragmentTest {
 
       val hour = (alarm.minuteOfDay / 60).toString()
       val minute = (alarm.minuteOfDay % 60).toString().padStart(2, '0')
-      val timeMatcher = allOf(isDisplayed(), withText(containsString("${hour}:${minute}")))
+      val timeMatcher = allOf(isDisplayed(), withText(containsString("$hour:$minute")))
       val nextTriggerMatcher = allOf(
         isDisplayed(),
         if (alarm.isEnabled) not(withText(R.string.not_scheduled)) else withText(R.string.not_scheduled),
@@ -131,56 +131,56 @@ class AlarmsFragmentTest {
             position = index,
             viewId = R.id.label,
             assertion = matches(if (alarm.label == null) not(isDisplayed()) else labelMatcher),
-          )
+          ),
         )
         .check(
           itemAtPosition(
             position = index,
             viewId = R.id.enable_switch,
             assertion = matches(enableSwitchMatcher),
-          )
+          ),
         )
         .check(
           itemAtPosition(
             position = index,
             viewId = R.id.time,
             assertion = matches(timeMatcher),
-          )
+          ),
         )
         .check(
           itemAtPosition(
             position = index,
             viewId = R.id.next_trigger,
             assertion = matches(nextTriggerMatcher),
-          )
+          ),
         )
         .check(
           itemAtPosition(
             position = index,
             viewId = R.id.schedule_toggle_container,
             assertion = matches(not(isDisplayed())),
-          )
+          ),
         )
         .check(
           itemAtPosition(
             position = index,
             viewId = R.id.preset,
             assertion = matches(not(isDisplayed())),
-          )
+          ),
         )
         .check(
           itemAtPosition(
             position = index,
             viewId = R.id.vibrate,
             assertion = matches(not(isDisplayed())),
-          )
+          ),
         )
         .check(
           itemAtPosition(
             position = index,
             viewId = R.id.delete,
             assertion = matches(not(isDisplayed())),
-          )
+          ),
         )
         .perform(actionOnItemAtPosition<AlarmViewHolder>(index, clickOn(R.id.expand_toggle)))
         .perform(scrollToPosition<AlarmViewHolder>(index)) // expansion may lead to view overflowing the viewport
@@ -188,36 +188,36 @@ class AlarmsFragmentTest {
           itemAtPosition(
             position = index,
             viewId = R.id.label,
-            assertion = matches(labelMatcher)
-          )
+            assertion = matches(labelMatcher),
+          ),
         )
         .check(
           itemAtPosition(
             position = index,
             viewId = R.id.schedule_toggle_container,
             assertion = matches(isDisplayed()),
-          )
+          ),
         )
         .check(
           itemAtPosition(
             position = index,
             viewId = R.id.preset,
             assertion = matches(presetMatcher),
-          )
+          ),
         )
         .check(
           itemAtPosition(
             position = index,
             viewId = R.id.vibrate,
             assertion = matches(vibrateMatcher),
-          )
+          ),
         )
         .check(
           itemAtPosition(
             position = index,
             viewId = R.id.delete,
             assertion = matches(isDisplayed()),
-          )
+          ),
         )
 
       mapOf(
@@ -237,10 +237,10 @@ class AlarmsFragmentTest {
               assertion = matches(
                 allOf(
                   isDisplayed(),
-                  if (alarm.weeklySchedule and bitMask != 0) isChecked() else isNotChecked()
-                )
-              )
-            )
+                  if (alarm.weeklySchedule and bitMask != 0) isChecked() else isNotChecked(),
+                ),
+              ),
+            ),
           )
       }
     }
@@ -301,9 +301,11 @@ class AlarmsFragmentTest {
 
       setAmTimeInTimePickerDialog(2, 20)
       coVerify(exactly = 1, timeout = 5000) {
-        alarmRepositoryMock.save(withArg { actual ->
-          assertEquals(140, actual.minuteOfDay)
-        })
+        alarmRepositoryMock.save(
+          withArg { actual ->
+            assertEquals(140, actual.minuteOfDay)
+          },
+        )
       }
     }
   }
@@ -332,9 +334,11 @@ class AlarmsFragmentTest {
       .perform(click())
 
     coVerify(exactly = 1, timeout = 5000) {
-      alarmRepositoryMock.save(withArg { actual ->
-        assertEquals(newLabel, actual.label)
-      })
+      alarmRepositoryMock.save(
+        withArg { actual ->
+          assertEquals(newLabel, actual.label)
+        },
+      )
     }
   }
 
@@ -356,10 +360,12 @@ class AlarmsFragmentTest {
 
     setAmTimeInTimePickerDialog(3, 30)
     coVerify(exactly = 1, timeout = 5000) {
-      alarmRepositoryMock.save(withArg { actual ->
-        assertEquals(210, actual.minuteOfDay)
-        assertEquals(true, actual.isEnabled)
-      })
+      alarmRepositoryMock.save(
+        withArg { actual ->
+          assertEquals(210, actual.minuteOfDay)
+          assertEquals(true, actual.isEnabled)
+        },
+      )
     }
 
     every { alarmRepositoryMock.canScheduleAlarms() } returns false
@@ -369,10 +375,12 @@ class AlarmsFragmentTest {
 
     setAmTimeInTimePickerDialog(4, 40)
     coVerify(exactly = 1, timeout = 5000) {
-      alarmRepositoryMock.save(withArg { actual ->
-        assertEquals(280, actual.minuteOfDay)
-        assertEquals(false, actual.isEnabled)
-      })
+      alarmRepositoryMock.save(
+        withArg { actual ->
+          assertEquals(280, actual.minuteOfDay)
+          assertEquals(false, actual.isEnabled)
+        },
+      )
     }
   }
 
@@ -389,9 +397,11 @@ class AlarmsFragmentTest {
       .perform(click())
 
     coVerify(exactly = 1, timeout = 5000) {
-      alarmRepositoryMock.save(withArg { actual ->
-        assertTrue(actual.isEnabled)
-      })
+      alarmRepositoryMock.save(
+        withArg { actual ->
+          assertTrue(actual.isEnabled)
+        },
+      )
     }
 
     onView(withId(R.id.enable_switch))
@@ -399,9 +409,11 @@ class AlarmsFragmentTest {
       .perform(click())
 
     coVerify(exactly = 1, timeout = 5000) {
-      alarmRepositoryMock.save(withArg { actual ->
-        assertFalse(actual.isEnabled)
-      })
+      alarmRepositoryMock.save(
+        withArg { actual ->
+          assertFalse(actual.isEnabled)
+        },
+      )
     }
   }
 
@@ -430,9 +442,11 @@ class AlarmsFragmentTest {
         .perform(click())
 
       coVerify(exactly = 1, timeout = 5000) {
-        alarmRepositoryMock.save(withArg { actual ->
-          assertNotEquals(0, actual.weeklySchedule and bitMask)
-        })
+        alarmRepositoryMock.save(
+          withArg { actual ->
+            assertNotEquals(0, actual.weeklySchedule and bitMask)
+          },
+        )
       }
 
       onView(withId(toggleId))
@@ -440,9 +454,11 @@ class AlarmsFragmentTest {
         .perform(click())
 
       coVerify(exactly = 1, timeout = 5000) {
-        alarmRepositoryMock.save(withArg { actual ->
-          assertEquals(0, actual.weeklySchedule and bitMask)
-        })
+        alarmRepositoryMock.save(
+          withArg { actual ->
+            assertEquals(0, actual.weeklySchedule and bitMask)
+          },
+        )
       }
     }
   }
@@ -472,9 +488,11 @@ class AlarmsFragmentTest {
       .perform(actionOnItemAtPosition<PresetPickerItemViewHolder>(0, click()))
 
     coVerify(exactly = 1, timeout = 5000) {
-      alarmRepositoryMock.save(withArg { actual ->
-        assertNotNull(actual.preset)
-      })
+      alarmRepositoryMock.save(
+        withArg { actual ->
+          assertNotNull(actual.preset)
+        },
+      )
     }
   }
 
@@ -494,9 +512,11 @@ class AlarmsFragmentTest {
       .perform(click())
 
     coVerify(exactly = 1, timeout = 5000) {
-      alarmRepositoryMock.save(withArg { actual ->
-        assertTrue(actual.vibrate)
-      })
+      alarmRepositoryMock.save(
+        withArg { actual ->
+          assertTrue(actual.vibrate)
+        },
+      )
     }
 
     onView(withId(R.id.vibrate))
@@ -504,9 +524,11 @@ class AlarmsFragmentTest {
       .perform(click())
 
     coVerify(exactly = 1, timeout = 5000) {
-      alarmRepositoryMock.save(withArg { actual ->
-        assertFalse(actual.vibrate)
-      })
+      alarmRepositoryMock.save(
+        withArg { actual ->
+          assertFalse(actual.vibrate)
+        },
+      )
     }
   }
 
@@ -577,8 +599,8 @@ class AlarmsFragmentTest {
     return MutableStateFlow(
       PagingData.from(
         data = alarms,
-        sourceLoadStates = LoadStates(refresh = loadState, prepend = loadState, append = loadState)
-      )
+        sourceLoadStates = LoadStates(refresh = loadState, prepend = loadState, append = loadState),
+      ),
     )
   }
 
@@ -589,7 +611,7 @@ class AlarmsFragmentTest {
     minuteOfDay: Int = 0,
     weeklySchedule: Int = 0,
     preset: Preset? = null,
-    vibrate: Boolean = false
+    vibrate: Boolean = false,
   ): Alarm {
     return Alarm(
       id = id,

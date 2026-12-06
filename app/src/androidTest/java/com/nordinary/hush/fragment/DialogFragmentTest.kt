@@ -93,7 +93,7 @@ class DialogFragmentTest {
       textGetter = input(
         hintRes = R.string.app_name,
         preFillValue = "test",
-        validator = mockValidator
+        validator = mockValidator,
       )
     }
 

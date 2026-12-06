@@ -48,7 +48,7 @@ class DurationPickerTest {
       binding.oneHourButton,
       binding.fourHourButton,
       binding.eightHourButton,
-      binding.resetButton
+      binding.resetButton,
     )
 
     view.setControlsEnabled(false)

@@ -79,7 +79,7 @@ class SettingsRepository @Inject constructor(
   private fun getSoundFadeInDuration(): Duration {
     return prefs.getInt(
       context.getString(R.string.sound_fade_in_duration_key),
-      context.resources.getInteger(R.integer.default_fade_in_duration_seconds)
+      context.resources.getInteger(R.integer.default_fade_in_duration_seconds),
     ).toDuration(DurationUnit.SECONDS)
   }
 
@@ -94,7 +94,7 @@ class SettingsRepository @Inject constructor(
   private fun getSoundFadeOutDuration(): Duration {
     return prefs.getInt(
       context.getString(R.string.sound_fade_out_duration_key),
-      context.resources.getInteger(R.integer.default_fade_out_duration_seconds)
+      context.resources.getInteger(R.integer.default_fade_out_duration_seconds),
     ).toDuration(DurationUnit.SECONDS)
   }
 

@@ -191,10 +191,13 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
     when (intent?.action) {
       ACTION_PLAY_SOUND -> soundPlayerManager.playSound(getSoundIdExtra(intent))
+
       ACTION_STOP_SOUND -> soundPlayerManager.stopSound(getSoundIdExtra(intent))
+
       ACTION_RESUME -> soundPlayerManager.resume()
+
       ACTION_PAUSE -> soundPlayerManager.pause(
-        intent.getBooleanExtra(INTENT_EXTRA_SKIP_FADE_TRANSITION, false)
+        intent.getBooleanExtra(INTENT_EXTRA_SKIP_FADE_TRANSITION, false),
       )
 
       ACTION_STOP -> soundPlayerManager.stop(false)
@@ -211,15 +214,20 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
 
       ACTION_PLAY_PRESET -> {
         val preset = intent.extras?.getSerializableCompat(INTENT_EXTRA_PRESET, Preset::class)
-        requireNotNull(preset) { "intent extra '${INTENT_EXTRA_PRESET}' is required to send '${ACTION_PLAY_PRESET}' command" }
+        requireNotNull(preset) {
+          "intent extra '${INTENT_EXTRA_PRESET}' is required to send '${ACTION_PLAY_PRESET}' command"
+        }
         soundPlayerManager.playPreset(preset.soundStates)
       }
 
       ACTION_CLEAR_STOP_SCHEDULE -> handler.removeCallbacksAndMessages(STOP_CALLBACK_TOKEN)
+
       ACTION_SCHEDULE_STOP -> {
         val atMillis = intent.getLongExtra(INTENT_EXTRA_SCHEDULED_STOP_AT_MILLIS, -1)
         val remaining = atMillis - System.currentTimeMillis()
-        require(remaining > 0) { "intent extra '${INTENT_EXTRA_SCHEDULED_STOP_AT_MILLIS}' must be greater than current timestamp" }
+        require(remaining > 0) {
+          "intent extra '${INTENT_EXTRA_SCHEDULED_STOP_AT_MILLIS}' must be greater than current timestamp"
+        }
         handler.removeCallbacksAndMessages(STOP_CALLBACK_TOKEN)
         handler.postDelayed(remaining, STOP_CALLBACK_TOKEN) { soundPlayerManager.pause(false) }
       }
@@ -236,14 +244,14 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
         }
 
         else -> throw IllegalArgumentException(
-          "intent extra '${INTENT_EXTRA_AUDIO_USAGE}' must be be one of '${AUDIO_USAGE_ALARM}' or '${AUDIO_USAGE_MEDIA}'"
+          "intent extra '${INTENT_EXTRA_AUDIO_USAGE}' must be be one of '${AUDIO_USAGE_ALARM}' or '${AUDIO_USAGE_MEDIA}'",
         )
       }
 
       ACTION_SKIP_PRESET -> {
         val skipDir = intent.getIntExtra(INTENT_EXTRA_PRESET_SKIP_DIRECTION, 0)
         require(skipDir == PRESET_SKIP_DIRECTION_PREV || skipDir == PRESET_SKIP_DIRECTION_NEXT) {
-          "intent extra '${INTENT_EXTRA_PRESET_SKIP_DIRECTION}=${skipDir}' must be be one of '${PRESET_SKIP_DIRECTION_PREV}' or '${PRESET_SKIP_DIRECTION_NEXT}'"
+          "intent extra '${INTENT_EXTRA_PRESET_SKIP_DIRECTION}=$skipDir' must be be one of '${PRESET_SKIP_DIRECTION_PREV}' or '${PRESET_SKIP_DIRECTION_NEXT}'"
         }
 
         skipPreset(skipDir)
@@ -628,7 +636,7 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
 
     private inline fun commandSoundPlaybackService(
       foreground: Boolean,
-      intentBuilder: Intent.() -> Unit
+      intentBuilder: Intent.() -> Unit,
     ) {
       val intent = Intent(context, SoundPlaybackService::class.java)
       intentBuilder.invoke(intent)

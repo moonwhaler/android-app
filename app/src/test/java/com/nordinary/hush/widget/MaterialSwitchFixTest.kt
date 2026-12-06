@@ -21,7 +21,7 @@ class MaterialSwitchFixTest {
   @Before
   fun setUp() {
     switch = MaterialSwitchFix(
-      ContextThemeWrapper(ApplicationProvider.getApplicationContext(), R.style.Theme_App)
+      ContextThemeWrapper(ApplicationProvider.getApplicationContext(), R.style.Theme_App),
     )
   }
 

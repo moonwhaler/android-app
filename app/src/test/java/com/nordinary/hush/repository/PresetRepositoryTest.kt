@@ -8,11 +8,11 @@ import androidx.paging.cachedIn
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListUpdateCallback
 import androidx.room.withTransaction
+import com.google.gson.Gson
 import com.nordinary.hush.AppDispatchers
 import com.nordinary.hush.data.PresetDao
 import com.nordinary.hush.data.models.PresetDto
 import com.nordinary.hush.models.Preset
-import com.google.gson.Gson
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import io.mockk.coEvery
@@ -52,17 +52,17 @@ class PresetRepositoryTest {
     PresetDto(
       id = "test-preset-1",
       name = "test-name-1",
-      soundStatesJson = """{"crickets":1.0,"water_stream":0.32}"""
+      soundStatesJson = """{"crickets":1.0,"water_stream":0.32}""",
     ),
     PresetDto(
       id = "test-preset-2",
       name = "test-name-2",
-      soundStatesJson = """{"rain":0.8,"thunder":0.8}"""
+      soundStatesJson = """{"rain":0.8,"thunder":0.8}""",
     ),
     PresetDto(
       id = "test-preset-3",
       name = "test-name-3",
-      soundStatesJson = """{"seashore":0.48,"wind_through_palm_trees":0.52}"""
+      soundStatesJson = """{"seashore":0.48,"wind_through_palm_trees":0.52}""",
     ),
   )
 
@@ -125,11 +125,13 @@ class PresetRepositoryTest {
 
     repository.save(preset)
     coVerify(exactly = 1) {
-      presetDaoMock.save(withArg { dto ->
-        assertEquals(preset.id, dto.id)
-        assertEquals(preset.name, dto.name)
-        assertEquals(gson.toJson(preset.soundStates), dto.soundStatesJson)
-      })
+      presetDaoMock.save(
+        withArg { dto ->
+          assertEquals(preset.id, dto.id)
+          assertEquals(preset.name, dto.name)
+          assertEquals(gson.toJson(preset.soundStates), dto.soundStatesJson)
+        },
+      )
     }
   }
 

@@ -47,7 +47,6 @@ import kotlin.math.ceil
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.minutes
 
-
 @RunWith(RobolectricTestRunner::class)
 class AlarmRepositoryTest {
 
@@ -286,10 +285,12 @@ class AlarmRepositoryTest {
       repository.reportTrigger(testCase.alarm.id, testCase.isSnoozed)
 
       coVerify(exactly = if (testCase.expectDisabled) 1 else 0, timeout = 5000L) {
-        alarmDaoMock.save(withArg { actual ->
-          assertEquals(testCase.alarm.id, actual.id)
-          assertFalse(actual.isEnabled)
-        })
+        alarmDaoMock.save(
+          withArg { actual ->
+            assertEquals(testCase.alarm.id, actual.id)
+            assertFalse(actual.isEnabled)
+          },
+        )
       }
 
       val nextAlarm = shadowAlarmManager.peekNextScheduledAlarm()
@@ -330,7 +331,7 @@ class AlarmRepositoryTest {
           calendar.timeInMillis = alarm.triggerAtMs
           calendar.get(Calendar.HOUR_OF_DAY) * 60 + calendar.get(Calendar.MINUTE)
         }
-        .toSortedSet()
+        .toSortedSet(),
     )
 
     val offset = 1

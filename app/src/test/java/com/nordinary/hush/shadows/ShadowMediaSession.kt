@@ -30,15 +30,24 @@ class ShadowMediaSession : Player.Listener {
   private lateinit var realMediaSession: MediaSession
   private lateinit var player: Player
 
-  var deviceInfo: DeviceInfo? = null; private set
-  var deviceVolume: Int = 0; private set
-  var isDeviceMute: Boolean = false; private set
-  var playerPlaybackState: Int = Player.STATE_IDLE; private set
-  var playerPlayWhenReady: Boolean = false; private set
-  var playerVolume: Float = 0F; private set
-  var playerAudioAttribute: AudioAttributes? = null; private set
-  var playerCurrentMediaMetadata: MediaMetadata? = null; private set
-  var isReleased: Boolean = false; private set
+  var deviceInfo: DeviceInfo? = null
+    private set
+  var deviceVolume: Int = 0
+    private set
+  var isDeviceMute: Boolean = false
+    private set
+  var playerPlaybackState: Int = Player.STATE_IDLE
+    private set
+  var playerPlayWhenReady: Boolean = false
+    private set
+  var playerVolume: Float = 0F
+    private set
+  var playerAudioAttribute: AudioAttributes? = null
+    private set
+  var playerCurrentMediaMetadata: MediaMetadata? = null
+    private set
+  var isReleased: Boolean = false
+    private set
 
   @Implementation
   fun __constructor__(

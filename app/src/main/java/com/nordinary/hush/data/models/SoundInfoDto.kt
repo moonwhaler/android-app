@@ -20,16 +20,16 @@ data class SoundInfoDto(
     associateBy = Junction(
       value = SoundTagCrossRef::class,
       parentColumn = "soundId",
-      entityColumn = "tagId"
-    )
+      entityColumn = "tagId",
+    ),
   )
   val tags: List<SoundTagDto>,
 
   @Relation(
     parentColumn = "id",
-    entityColumn = "soundId"
+    entityColumn = "soundId",
   )
-  val sources: List<SoundSourceDto>
+  val sources: List<SoundSourceDto>,
 )
 
 @Entity(tableName = "sound_metadata")

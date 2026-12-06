@@ -1,3 +1,5 @@
+@file:OptIn(UnstableApi::class)
+
 package com.nordinary.hush.engine
 
 import android.annotation.SuppressLint
@@ -7,12 +9,14 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
+import androidx.annotation.OptIn
 import androidx.annotation.VisibleForTesting
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaStyleNotificationHelper
 import com.nordinary.hush.R

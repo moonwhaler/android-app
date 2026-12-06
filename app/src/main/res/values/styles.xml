@@ -17,77 +17,6 @@
     <item name="icon">@drawable/round_add_24</item>
   </style>
 
-  <style name="Widget.App.Account.Category.Header" parent="android:Widget.TextView">
-    <item name="android:layout_marginStart">44dp</item>
-    <item name="android:paddingBottom">8dp</item>
-    <item name="android:paddingEnd">@dimen/root_layout_padding</item>
-    <item name="android:paddingStart">@dimen/root_layout_padding</item>
-    <item name="android:paddingTop">28dp</item>
-    <item name="android:textAppearance">?attr/textAppearanceTitleSmall</item>
-    <item name="android:textColor">?attr/colorPrimary</item>
-  </style>
-
-  <style name="Widget.App.Account.Category.Item" parent="android:Widget.TextView">
-    <item name="android:background">?attr/selectableItemBackground</item>
-    <item name="android:clickable">true</item>
-    <item name="android:drawablePadding">@dimen/root_layout_padding</item>
-    <item name="android:gravity">center_vertical</item>
-    <item name="android:paddingBottom">16dp</item>
-    <item name="android:paddingEnd">@dimen/root_layout_padding</item>
-    <item name="android:paddingStart">@dimen/root_layout_padding</item>
-    <item name="android:paddingTop">16dp</item>
-    <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
-    <item name="drawableEndCompat">@drawable/round_navigate_next_16</item>
-    <item name="drawableTint">?attr/colorControlNormal</item>
-  </style>
-
-  <style name="Widget.App.Account.Category.Item.ExternalLink">
-    <item name="drawableEndCompat">@drawable/round_open_in_new_16</item>
-  </style>
-
-  <style name="Widget.App.Account.SocialMediaButton" parent="Widget.Material3.Button.IconButton">
-    <item name="android:layout_marginEnd">2dp</item>
-    <item name="android:layout_marginStart">2dp</item>
-    <item name="iconTint">@null</item>
-  </style>
-
-  <style name="Widget.App.TextView.Message.Success" parent="android:Widget.TextView">
-    <item name="android:drawablePadding">16dp</item>
-    <item name="android:gravity">center_vertical</item>
-    <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
-    <item name="drawableStartCompat">@drawable/round_check_circle_36</item>
-    <item name="drawableTint">@color/green_500</item>
-  </style>
-
-  <style name="Widget.App.TextView.Message.Success.Centered">
-    <item name="android:gravity">center</item>
-    <item name="drawableStartCompat">@null</item>
-    <item name="drawableTopCompat">@drawable/round_check_circle_36</item>
-  </style>
-
-  <style name="Widget.App.TextView.Message.Error" parent="android:Widget.TextView">
-    <item name="android:drawablePadding">16dp</item>
-    <item name="android:gravity">center_vertical</item>
-    <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
-    <item name="drawableStartCompat">@drawable/round_error_36</item>
-    <item name="drawableTint">?attr/colorError</item>
-  </style>
-
-  <style name="Widget.App.TextView.Message.Error.Centered">
-    <item name="android:gravity">center</item>
-    <item name="drawableStartCompat">@null</item>
-    <item name="drawableTopCompat">@drawable/round_error_36</item>
-  </style>
-
-  <style name="Widget.App.SubscriptionPurchase.LineItem" parent="android:Widget.TextView">
-    <item name="android:drawablePadding">12dp</item>
-    <item name="android:gravity">center_vertical</item>
-    <item name="android:paddingBottom">4dp</item>
-    <item name="android:paddingTop">4dp</item>
-    <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
-    <item name="drawableTint">?attr/colorControlNormal</item>
-  </style>
-
   <style name="Widget.App.LibrarySoundInfo.LineItem" parent="android:Widget.TextView">
     <item name="android:drawablePadding">12dp</item>
     <item name="android:gravity">center_vertical</item>
@@ -95,20 +24,6 @@
     <item name="android:paddingTop">4dp</item>
     <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
     <item name="drawableTint">?attr/colorPrimary</item>
-  </style>
-
-  <style name="TextAppearance.App.MainActivity.NetworkIndicator" parent="TextAppearance.Material3.LabelMedium" />
-
-  <style name="TextAppearance.App.MainActivity.NetworkIndicator.Offline">
-    <item name="android:textColor">?attr/colorError</item>
-  </style>
-
-  <style name="TextAppearance.App.MainActivity.NetworkIndicator.Online">
-    <item name="android:textColor">?attr/colorPrimary</item>
-  </style>
-
-  <style name="ThemeOverlay.App.Button.DestructiveAction" parent="">
-    <item name="colorPrimary">?attr/colorError</item>
   </style>
 
   <style name="Widget.App.Snackbar" parent="">

@@ -1,17 +1,21 @@
+@file:OptIn(UnstableApi::class)
+
 package com.nordinary.hush.engine
 
 import android.app.PendingIntent
 import android.content.Context
 import android.os.Looper
+import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.DeviceInfo
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.common.SimpleBasePlayer
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaSession
-import com.nordinary.hush.R
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import com.nordinary.hush.R
 
 /**
  * A convenient wrapper containing all Media 3 [MediaSession] API interactions.
@@ -123,7 +127,7 @@ class SoundPlaybackMediaSession(context: Context, sessionActivityPi: PendingInte
             Player.COMMAND_GET_CURRENT_MEDIA_ITEM,
             Player.COMMAND_GET_METADATA,
           )
-          .build()
+          .build(),
       )
       .setAudioAttributes(SoundPlayerManager.DEFAULT_AUDIO_ATTRIBUTES)
       .setPlaylist(listOf(MediaItemData.Builder("placeholder").build()))
@@ -131,7 +135,7 @@ class SoundPlaybackMediaSession(context: Context, sessionActivityPi: PendingInte
         MediaMetadata.Builder()
           .setMediaType(MediaMetadata.MEDIA_TYPE_PLAYLIST)
           .setTitle(queueTitle)
-          .build()
+          .build(),
       )
       .setCurrentMediaItemIndex(0)
       .build()
@@ -179,29 +183,33 @@ class SoundPlaybackMediaSession(context: Context, sessionActivityPi: PendingInte
                 Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
               )
               .build()
-          }
+          },
         )
         .setPlaylist(
           // both previous and next placeholders are needed for `Player.skipToPreviousMediaItem()`
           // and `Player.skipToNextMediaItem()` to work.
           listOfNotNull(
-            if (enableSkipCommands)
+            if (enableSkipCommands) {
               MediaItemData.Builder("placeholder-previous")
                 .build()
-            else null,
+            } else {
+              null
+            },
             MediaItemData.Builder(id)
               .setMediaMetadata(
                 MediaMetadata.Builder()
                   .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
                   .setTitle(name)
-                  .build()
+                  .build(),
               )
               .build(),
-            if (enableSkipCommands)
+            if (enableSkipCommands) {
               MediaItemData.Builder("placeholder-next")
                 .build()
-            else null,
-          )
+            } else {
+              null
+            },
+          ),
         )
         .setCurrentMediaItemIndex(if (enableSkipCommands) 1 else 0)
         .build()
@@ -219,7 +227,7 @@ class SoundPlaybackMediaSession(context: Context, sessionActivityPi: PendingInte
               Player.COMMAND_SET_DEVICE_VOLUME_WITH_FLAGS,
               Player.COMMAND_ADJUST_DEVICE_VOLUME_WITH_FLAGS,
             )
-            .build()
+            .build(),
         )
         .setDeviceInfo(localDeviceInfo)
         .build()
@@ -237,13 +245,13 @@ class SoundPlaybackMediaSession(context: Context, sessionActivityPi: PendingInte
               Player.COMMAND_SET_DEVICE_VOLUME_WITH_FLAGS,
               Player.COMMAND_ADJUST_DEVICE_VOLUME_WITH_FLAGS,
             )
-            .build()
+            .build(),
         )
         .setDeviceInfo(
           DeviceInfo.Builder(DeviceInfo.PLAYBACK_TYPE_REMOTE)
             .setMinVolume(0)
             .setMaxVolume(volumeProvider.getMaxVolume())
-            .build()
+            .build(),
         )
         .setDeviceVolume(volumeProvider.getVolume())
         .setIsDeviceMuted(volumeProvider.isMute())

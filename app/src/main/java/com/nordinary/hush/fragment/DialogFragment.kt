@@ -21,14 +21,13 @@ import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.google.android.material.slider.Slider
 import com.nordinary.hush.R
 import com.nordinary.hush.databinding.DialogFragmentBaseBinding
 import com.nordinary.hush.databinding.DialogFragmentTextInputBinding
 import com.nordinary.hush.widget.MarkdownTextView
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.google.android.material.slider.Slider
 import kotlinx.coroutines.launch
-
 
 /**
  * A generic implementation with extensions for use-case specific designs.
@@ -77,7 +76,7 @@ class DialogFragment : BottomSheetDialogFragment() {
     val verticalMargin = resources.getDimensionPixelSize(R.dimen.dialog_fragment_view_spacing)
     val layoutParams = LinearLayout.LayoutParams(
       LinearLayout.LayoutParams.MATCH_PARENT,
-      LinearLayout.LayoutParams.WRAP_CONTENT
+      LinearLayout.LayoutParams.WRAP_CONTENT,
     )
 
     layoutParams.setMargins(0, verticalMargin, 0, verticalMargin)
@@ -168,7 +167,7 @@ class DialogFragment : BottomSheetDialogFragment() {
       MarkdownTextView(requireContext()).apply {
         TextViewCompat.setTextAppearance(this, textAppearance)
         setMarkdown(getString(resId, *formatArgs))
-      }
+      },
     )
   }
 
@@ -188,7 +187,7 @@ class DialogFragment : BottomSheetDialogFragment() {
     preFillValue: CharSequence = "",
     type: Int = InputType.TYPE_CLASS_TEXT,
     singleLine: Boolean = true,
-    validator: suspend (String) -> Int = { 0 }
+    validator: suspend (String) -> Int = { 0 },
   ): InputTextGetter {
     val textInputBinding = DialogFragmentTextInputBinding
       .inflate(layoutInflater, baseBinding.content, false)
@@ -226,7 +225,7 @@ class DialogFragment : BottomSheetDialogFragment() {
   fun singleChoiceItems(
     items: Array<String>,
     currentChoice: Int = -1,
-    onItemSelected: (Int) -> Unit = { }
+    onItemSelected: (Int) -> Unit = { },
   ) {
     require(currentChoice >= -1 && currentChoice < items.size)
     addView(
@@ -248,7 +247,7 @@ class DialogFragment : BottomSheetDialogFragment() {
           parent.requestDisallowInterceptTouchEvent(canScrollList(-1))
           false
         }
-      }
+      },
     )
   }
 

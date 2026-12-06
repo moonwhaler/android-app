@@ -58,9 +58,12 @@ class AudioFocusManagerTest {
     assertEquals(true, focusManager.hasFocus)
     verify(exactly = 1) { listenerMock.onAudioFocusGained() }
     verify(exactly = 1) {
-      AudioManagerCompat.requestAudioFocus(any(), withArg { request ->
-        assertEquals(AudioAttributesCompat.USAGE_ALARM, request.audioAttributesCompat.usage)
-      })
+      AudioManagerCompat.requestAudioFocus(
+        any(),
+        withArg { request ->
+          assertEquals(AudioAttributesCompat.USAGE_ALARM, request.audioAttributesCompat.usage)
+        },
+      )
     }
   }
 
@@ -196,9 +199,12 @@ class AudioFocusManagerTest {
     focusManager.requestFocus()
     assertTrue(focusManager.hasFocus)
     verify(exactly = 1) {
-      AudioManagerCompat.requestAudioFocus(any(), withArg { request ->
-        assertEquals(AudioAttributesCompat.USAGE_ALARM, request.audioAttributesCompat.usage)
-      })
+      AudioManagerCompat.requestAudioFocus(
+        any(),
+        withArg { request ->
+          assertEquals(AudioAttributesCompat.USAGE_ALARM, request.audioAttributesCompat.usage)
+        },
+      )
     }
 
     val newAudioAttributes = AudioAttributes.Builder()
@@ -210,13 +216,19 @@ class AudioFocusManagerTest {
     assertEquals(true, focusManager.hasFocus)
 
     verify(exactly = 1) {
-      AudioManagerCompat.abandonAudioFocusRequest(any(), withArg { request ->
-        assertEquals(AudioAttributesCompat.USAGE_ALARM, request.audioAttributesCompat.usage)
-      })
+      AudioManagerCompat.abandonAudioFocusRequest(
+        any(),
+        withArg { request ->
+          assertEquals(AudioAttributesCompat.USAGE_ALARM, request.audioAttributesCompat.usage)
+        },
+      )
 
-      AudioManagerCompat.requestAudioFocus(any(), withArg { request ->
-        assertEquals(AudioAttributesCompat.USAGE_MEDIA, request.audioAttributesCompat.usage)
-      })
+      AudioManagerCompat.requestAudioFocus(
+        any(),
+        withArg { request ->
+          assertEquals(AudioAttributesCompat.USAGE_MEDIA, request.audioAttributesCompat.usage)
+        },
+      )
     }
   }
 

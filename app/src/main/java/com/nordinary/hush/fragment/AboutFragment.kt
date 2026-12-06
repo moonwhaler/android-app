@@ -9,13 +9,13 @@ import androidx.annotation.StringRes
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.navigation.Navigation
-import com.nordinary.hush.BuildConfig
-import com.nordinary.hush.R
-import com.nordinary.hush.ext.startCustomTab
 import com.mikepenz.aboutlibraries.LibsBuilder
 import com.mikepenz.aboutlibraries.LibsConfiguration
 import com.mikepenz.aboutlibraries.entity.Library
 import com.mikepenz.aboutlibraries.util.SpecialButton
+import com.nordinary.hush.BuildConfig
+import com.nordinary.hush.R
+import com.nordinary.hush.ext.startCustomTab
 import mehdi.sakout.aboutpage.AboutPage
 import mehdi.sakout.aboutpage.Element
 
@@ -34,7 +34,7 @@ class AboutFragment : Fragment(), LibsConfiguration.LibsListener {
           R.drawable.round_code_24,
           "v${BuildConfig.VERSION_NAME}",
           getString(R.string.app_github_url),
-        )
+        ),
       )
 
       addItem(
@@ -42,7 +42,7 @@ class AboutFragment : Fragment(), LibsConfiguration.LibsListener {
           R.drawable.round_shield_outline_24,
           R.string.app_license,
           R.string.app_license_url,
-        )
+        ),
       )
 
       addItem(
@@ -50,7 +50,7 @@ class AboutFragment : Fragment(), LibsConfiguration.LibsListener {
           R.drawable.github_24,
           mehdi.sakout.aboutpage.R.string.about_github,
           R.string.app_github_url,
-        ).apply { skipTint = true }
+        ).apply { skipTint = true },
       )
 
       addGroup(getString(R.string.based_on))
@@ -59,7 +59,7 @@ class AboutFragment : Fragment(), LibsConfiguration.LibsListener {
           R.drawable.round_copyright_24,
           getString(R.string.upstream_copyright),
           getString(R.string.upstream_github_url),
-        )
+        ),
       )
 
       addGroup(getString(R.string.third_party_attributions))
@@ -67,39 +67,39 @@ class AboutFragment : Fragment(), LibsConfiguration.LibsListener {
         buildElement(R.drawable.round_shield_outline_24, getString(R.string.oss_licenses)) {
           val data = LibsBuilder().withListener(this@AboutFragment)
           mainNavController.navigate(R.id.oss_licenses, bundleOf("data" to data))
-        }
+        },
       )
 
       addItem(
         buildElement(
           R.drawable.launcher_24,
           "white noise icon by Juraj Sedlák",
-          "https://thenounproject.com/term/white-noise/1287855/"
-        )
+          "https://thenounproject.com/term/white-noise/1287855/",
+        ),
       )
 
       addItem(
         buildElement(
           R.drawable.ecosystem_200,
           "Ecosystem icon by Made x Made",
-          "https://thenounproject.com/term/ecosystem/2318259"
-        )
+          "https://thenounproject.com/term/ecosystem/2318259",
+        ),
       )
 
       addItem(
         buildElement(
           R.drawable.equalizer_200,
           "Equalizer icon by Souvik Bhattacharjee",
-          "https://thenounproject.com/term/equalizer/1596234"
-        )
+          "https://thenounproject.com/term/equalizer/1596234",
+        ),
       )
 
       addItem(
         buildElement(
           R.drawable.sleeping_200,
           "Sleeping icon by Koson Rattanaphan, TH",
-          "https://thenounproject.com/term/sleeping/3434765"
-        )
+          "https://thenounproject.com/term/sleeping/3434765",
+        ),
       )
 
       create()
@@ -109,7 +109,7 @@ class AboutFragment : Fragment(), LibsConfiguration.LibsListener {
   private fun buildElement(
     @DrawableRes iconId: Int,
     @StringRes titleResId: Int,
-    @StringRes urlResId: Int
+    @StringRes urlResId: Int,
   ): Element {
     return buildElement(iconId, getString(titleResId), getString(urlResId))
   }

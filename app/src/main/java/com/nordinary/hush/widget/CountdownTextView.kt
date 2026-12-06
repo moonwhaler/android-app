@@ -9,14 +9,14 @@ import android.text.Html
 import android.text.Spanned
 import android.util.AttributeSet
 import androidx.annotation.VisibleForTesting
-import com.nordinary.hush.R
 import com.google.android.material.textview.MaterialTextView
+import com.nordinary.hush.R
 import java.util.concurrent.TimeUnit
 
 class CountdownTextView @JvmOverloads constructor(
   context: Context,
   attrs: AttributeSet? = null,
-  defStyleAttr: Int = 0
+  defStyleAttr: Int = 0,
 ) : MaterialTextView(context, attrs, defStyleAttr) {
 
   companion object {

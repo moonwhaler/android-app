@@ -105,10 +105,13 @@ class PresetPickerFragmentTest {
           .perform(click())
 
         verify(exactly = 1, timeout = 5000L) {
-          listener.invoke(eq(resultKey), withArg { result ->
-            result.getSerializableCompat(PresetPickerFragment.EXTRA_SELECTED_PRESET, Preset::class)
-              .also { assertEquals(selected, it) }
-          })
+          listener.invoke(
+            eq(resultKey),
+            withArg { result ->
+              result.getSerializableCompat(PresetPickerFragment.EXTRA_SELECTED_PRESET, Preset::class)
+                .also { assertEquals(selected, it) }
+            },
+          )
         }
       }
 
@@ -121,10 +124,13 @@ class PresetPickerFragmentTest {
           .perform(click())
 
         verify(exactly = 1, timeout = 5000L) {
-          listener.invoke(eq(resultKey), withArg { result ->
-            result.getSerializableCompat(PresetPickerFragment.EXTRA_SELECTED_PRESET, Preset::class)
-              .also { assertNull(it) }
-          })
+          listener.invoke(
+            eq(resultKey),
+            withArg { result ->
+              result.getSerializableCompat(PresetPickerFragment.EXTRA_SELECTED_PRESET, Preset::class)
+                .also { assertNull(it) }
+            },
+          )
         }
       }
   }

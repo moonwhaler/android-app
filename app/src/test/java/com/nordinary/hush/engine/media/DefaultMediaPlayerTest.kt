@@ -51,7 +51,7 @@ class DefaultMediaPlayerTest {
     RobolectricUtil.runMainLooperUntil(
       { mediaPlayer.state == MediaPlayer.State.IDLE },
       TimeUnit.SECONDS.toMillis(30),
-      Clock.DEFAULT
+      Clock.DEFAULT,
     )
     assertEquals(0, mediaPlayer.getRemainingItemCount())
 

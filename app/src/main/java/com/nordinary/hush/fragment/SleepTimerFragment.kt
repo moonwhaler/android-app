@@ -16,8 +16,6 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class SleepTimerFragment : Fragment() {
 
-
-
   @set:Inject
   internal lateinit var playbackServiceController: SoundPlaybackService.Controller
 
@@ -37,7 +35,6 @@ class SleepTimerFragment : Fragment() {
       binding.countdownView.startCountdown(duration)
       binding.durationPicker.setResetButtonEnabled(true)
     }
-
   }
 
   private fun onDurationAdded(duration: Long) {

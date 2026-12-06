@@ -103,22 +103,25 @@ class SetAlarmHandlerActivityTest {
         coEvery { alarmRepositoryMock.save(any()) } returns savedAlarmId
         launch<SetAlarmHandlerActivity>(testCase.setAlarmIntent).use {
           coVerify(exactly = if (testCase.expectedAlarm != null) 1 else 0, timeout = 5000) {
-            alarmRepositoryMock.save(withArg { actual ->
-              assertEquals(testCase.expectedAlarm, actual)
-            })
+            alarmRepositoryMock.save(
+              withArg { actual ->
+                assertEquals(testCase.expectedAlarm, actual)
+              },
+            )
           }
 
           Intents.intended(
             allOf(
               hasComponent(ComponentName(context, MainActivity::class.java)),
               hasExtra(MainActivity.EXTRA_HOME_DESTINATION, R.id.alarms),
-              if (testCase.expectedAlarm != null)
+              if (testCase.expectedAlarm != null) {
                 hasExtra(
                   `is`(MainActivity.EXTRA_HOME_DESTINATION_ARGS),
                   hasEntry("focused_alarm_id", savedAlarmId),
                 )
-              else
-                not(hasExtraWithKey(MainActivity.EXTRA_HOME_DESTINATION_ARGS)),
+              } else {
+                not(hasExtraWithKey(MainActivity.EXTRA_HOME_DESTINATION_ARGS))
+              },
             ),
             Intents.times(if (testCase.shouldLaunchAlarmsFragment) 1 else 0),
           )

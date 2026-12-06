@@ -5,10 +5,14 @@ import kotlin.time.Duration
 
 class FakeSoundPlayer private constructor() : SoundPlayer() {
 
-  var fadeInDuration = Duration.ZERO; private set
-  var fadeOutDuration = Duration.ZERO; private set
-  var audioAttributes: AudioAttributes? = null; private set
-  var volume = 1F; private set
+  var fadeInDuration = Duration.ZERO
+    private set
+  var fadeOutDuration = Duration.ZERO
+    private set
+  var audioAttributes: AudioAttributes? = null
+    private set
+  var volume = 1F
+    private set
 
   override fun setFadeInDuration(duration: Duration) {
     fadeInDuration = duration

@@ -1,9 +1,12 @@
+@file:OptIn(UnstableApi::class)
+
 package com.nordinary.hush.engine.media
 
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import androidx.annotation.OptIn
 import androidx.annotation.VisibleForTesting
 import androidx.core.os.HandlerCompat
 import androidx.core.os.postDelayed
@@ -11,6 +14,7 @@ import androidx.media3.common.AudioAttributes
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
@@ -199,9 +203,9 @@ class DefaultMediaPlayer @VisibleForTesting constructor(
                 DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_MS,
                 DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS,
               )
-              .build()
+              .build(),
           )
-          .build()
+          .build(),
       )
     }
   }

@@ -21,7 +21,7 @@ data class SoundSegment(
    * Returns the path of the segment's audio file, relative to the sound library root.
    */
   fun path(): String {
-    return "${basePath}.mp3"
+    return "$basePath.mp3"
   }
 }
 

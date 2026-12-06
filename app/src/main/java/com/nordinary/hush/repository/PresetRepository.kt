@@ -6,16 +6,16 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.map
 import androidx.room.withTransaction
+import com.google.gson.Gson
+import com.google.gson.JsonIOException
+import com.google.gson.JsonParseException
+import com.google.gson.JsonSyntaxException
 import com.nordinary.hush.AppDispatchers
 import com.nordinary.hush.data.AppDatabase
 import com.nordinary.hush.models.Preset
 import com.nordinary.hush.models.PresetsExport
 import com.nordinary.hush.models.toDomainEntity
 import com.nordinary.hush.models.toRoomDto
-import com.google.gson.Gson
-import com.google.gson.JsonIOException
-import com.google.gson.JsonParseException
-import com.google.gson.JsonSyntaxException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -56,7 +56,7 @@ class PresetRepository @Inject constructor(
    * @returns a paging data flow to page all saved presets.
    */
   fun pagingDataFlow(nameFilter: String = ""): Flow<PagingData<Preset>> {
-    return Pager(PagingConfig(pageSize = 20)) { appDb.presets().pagingSource("%${nameFilter}%") }
+    return Pager(PagingConfig(pageSize = 20)) { appDb.presets().pagingSource("%$nameFilter%") }
       .flow
       .map { pagingData -> pagingData.map { it.toDomainEntity(gson) } }
   }
@@ -94,9 +94,11 @@ class PresetRepository @Inject constructor(
    * their name. If the [currentPreset] is the last one in succession, it returns the first preset.
    */
   suspend fun getNextPreset(currentPreset: Preset): Preset? {
-    return (appDb.presets()
-      .getNextOrderedByName(currentPreset.name)
-      ?: appDb.presets().getFirstOrderedByName())
+    return (
+      appDb.presets()
+        .getNextOrderedByName(currentPreset.name)
+        ?: appDb.presets().getFirstOrderedByName()
+      )
       ?.toDomainEntity(gson)
   }
 
@@ -106,9 +108,11 @@ class PresetRepository @Inject constructor(
    * last preset.
    */
   suspend fun getPreviousPreset(currentPreset: Preset): Preset? {
-    return (appDb.presets()
-      .getPreviousOrderedByName(currentPreset.name)
-      ?: appDb.presets().getLastOrderedByName())
+    return (
+      appDb.presets()
+        .getPreviousOrderedByName(currentPreset.name)
+        ?: appDb.presets().getLastOrderedByName()
+      )
       ?.toDomainEntity(gson)
   }
 

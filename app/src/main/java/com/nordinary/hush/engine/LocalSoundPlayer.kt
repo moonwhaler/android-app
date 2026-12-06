@@ -46,7 +46,7 @@ class LocalSoundPlayer @VisibleForTesting constructor(
   }
 
   override fun onMediaPlayerStateChanged(state: MediaPlayer.State) {
-    Log.d(LOG_TAG, "onMediaPlayerStateChanged: state=${state}")
+    Log.d(LOG_TAG, "onMediaPlayerStateChanged: state=$state")
     val isPausingOrStopping = this.state == State.PAUSING || this.state == State.STOPPING
     if (shouldFadeIn && state == MediaPlayer.State.PLAYING) {
       shouldFadeIn = false
@@ -57,13 +57,17 @@ class LocalSoundPlayer @VisibleForTesting constructor(
 
     when {
       state == MediaPlayer.State.PAUSED -> this.state = State.PAUSED
+
       state == MediaPlayer.State.STOPPED -> {
         mediaPlayer.setListener(null)
         this.state = State.STOPPED
       }
 
-      isPausingOrStopping -> Unit // do not overwrite pausing and stopping state.
+      isPausingOrStopping -> Unit
+
+      // do not overwrite pausing and stopping state.
       state == MediaPlayer.State.BUFFERING -> this.state = State.BUFFERING
+
       else -> this.state = State.PLAYING
     }
   }

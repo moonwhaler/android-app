@@ -16,11 +16,18 @@ import com.mikepenz.aboutlibraries.util.SpecialButton
 import com.nordinary.hush.BuildConfig
 import com.nordinary.hush.R
 import com.nordinary.hush.engine.SoundCatalog
+import com.nordinary.hush.engine.SoundLibrary
 import com.nordinary.hush.ext.startCustomTab
+import dagger.hilt.android.AndroidEntryPoint
 import mehdi.sakout.aboutpage.AboutPage
 import mehdi.sakout.aboutpage.Element
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class AboutFragment : Fragment(), LibsConfiguration.LibsListener {
+
+  @set:Inject
+  internal lateinit var soundLibrary: SoundLibrary
 
   private val mainNavController by lazy {
     Navigation.findNavController(requireActivity(), R.id.main_nav_host_fragment)
@@ -63,7 +70,8 @@ class AboutFragment : Fragment(), LibsConfiguration.LibsListener {
         ),
       )
 
-      val credits = SoundCatalog.entries.flatMap { it.info.credits }.distinctBy { it.url }
+      val entries = soundLibrary.entries.value ?: SoundCatalog.entries
+      val credits = entries.flatMap { it.info.credits }.distinctBy { it.url }
       if (credits.isNotEmpty()) addGroup(getString(R.string.sound_recordings))
       credits.forEach { credit ->
         addItem(

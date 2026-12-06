@@ -35,6 +35,14 @@
       android:layout_height="16dp" />
 
     <TextView
+      android:id="@+id/pack"
+      style="@style/Widget.App.LibrarySoundInfo.LineItem"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:visibility="gone"
+      app:drawableStartCompat="@drawable/round_inventory_24" />
+
+    <TextView
       android:id="@+id/generated"
       style="@style/Widget.App.LibrarySoundInfo.LineItem"
       android:layout_width="match_parent"

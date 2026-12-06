@@ -50,6 +50,8 @@ class LibrarySoundInfoFragment : BottomSheetDialogFragment() {
     val isUserSound = info.group == SoundGroup.USER
     binding.name.text = requireContext().getString(info.name)
     binding.description.text = requireContext().getString(info.description)
+    binding.pack.isVisible = info.pack != null
+    binding.pack.text = info.pack?.let { getString(R.string.sound_from_pack, it) }
     binding.generated.isVisible = !isUserSound && info.credits.isEmpty()
     binding.credits.isVisible = info.credits.isNotEmpty()
     info.credits.forEach { credit ->

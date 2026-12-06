@@ -6,6 +6,8 @@ import com.nordinary.hush.models.SoundInfo
 import com.nordinary.hush.models.Text
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -13,14 +15,18 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.io.IOException
 
+@RunWith(RobolectricTestRunner::class)
 class SoundLibraryTest {
 
   private val userSounds = MutableSharedFlow<List<SoundCatalog.Entry>>()
 
   @Test
   fun entries_listUserSoundsBeforeTheCatalog() = runTest {
-    val library = SoundLibrary(userSounds, backgroundScope)
+    val library = SoundLibrary(userSounds, flowOf(emptyList()), backgroundScope)
     runCurrent()
     assertNull(library.entries.value)
 
@@ -32,7 +38,7 @@ class SoundLibraryTest {
 
   @Test
   fun snapshot_waitsForUserSounds() = runTest {
-    val library = SoundLibrary(userSounds, backgroundScope)
+    val library = SoundLibrary(userSounds, flowOf(emptyList()), backgroundScope)
     val snapshot = async { library.snapshot() }
     runCurrent()
     assertFalse(snapshot.isCompleted)
@@ -43,7 +49,7 @@ class SoundLibraryTest {
 
   @Test
   fun mayPlay_acceptsUserSoundIdsUntilLoaded() = runTest {
-    val library = SoundLibrary(userSounds, backgroundScope)
+    val library = SoundLibrary(userSounds, flowOf(emptyList()), backgroundScope)
     runCurrent()
     assertTrue(library.mayPlay("noise.pink"))
     assertTrue(library.mayPlay("user.a"))
@@ -57,7 +63,7 @@ class SoundLibraryTest {
 
   @Test
   fun playable_dropsUnknownSounds() = runTest {
-    val library = SoundLibrary(userSounds, backgroundScope)
+    val library = SoundLibrary(userSounds, flowOf(emptyList()), backgroundScope)
     runCurrent()
     userSounds.emit(listOf(entry("user.a")))
 
@@ -66,6 +72,30 @@ class SoundLibraryTest {
     assertEquals(expected, library.playable(preset))
     assertEquals(expected, library.mayPlay(preset))
     assertNull(library.playable(Preset("id", "name", sortedMapOf("crickets" to 1F))))
+  }
+
+  @Test
+  fun entries_listPackSoundsAfterTheCatalog() = runTest {
+    val packs = MutableSharedFlow<List<SoundCatalog.Entry>>()
+    val library = SoundLibrary(userSounds, packs, backgroundScope)
+    runCurrent()
+    userSounds.emit(listOf(entry("user.a")))
+    runCurrent()
+    assertNull(library.entries.value)
+    assertTrue(library.mayPlay("pack.p.a"))
+
+    packs.emit(listOf(entry("pack.p.a")))
+    val ids = library.snapshot().map { it.info.id }
+    assertEquals(listOf("user.a") + SoundCatalog.entries.map { it.info.id } + "pack.p.a", ids)
+    assertFalse(library.mayPlay("pack.p.b"))
+  }
+
+  @Test
+  fun entries_keepUserSoundsWhenPacksFail() = runTest {
+    val library = SoundLibrary(userSounds, flow { throw IOException("broken pack") }, backgroundScope)
+    runCurrent()
+    userSounds.emit(listOf(entry("user.a")))
+    assertEquals("user.a", library.snapshot().first().info.id)
   }
 
   private fun entry(id: String) = SoundCatalog.Entry(

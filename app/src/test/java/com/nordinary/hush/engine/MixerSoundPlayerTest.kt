@@ -191,8 +191,9 @@ class MixerSoundPlayerTest {
   }
 
   @Test
-  fun factory_buildsPlayersForLibrarySoundsOnly() {
-    val library = SoundLibrary(flowOf(emptyList()), scope)
+  fun factory_buildsPlayersForLibrarySoundsOnly() = runTest {
+    val library = SoundLibrary(flowOf(emptyList()), flowOf(emptyList()), backgroundScope)
+    runCurrent()
     val factory = MixerSoundPlayer.Factory(mixer, scope, library) { error("no recorded sounds in this test") }
     assertNotNull(factory.buildPlayer("noise.white"))
     assertNull(factory.buildPlayer("crickets"))
@@ -202,7 +203,7 @@ class MixerSoundPlayerTest {
   @Test
   fun factory_resolvesUserSoundsOnceLoaded() = runTest {
     val userSounds = MutableSharedFlow<List<SoundCatalog.Entry>>()
-    val library = SoundLibrary(userSounds, backgroundScope)
+    val library = SoundLibrary(userSounds, flowOf(emptyList()), backgroundScope)
     runCurrent()
     val factory = MixerSoundPlayer.Factory(mixer, this, library) { error("no recorded sounds in this test") }
     val player = requireNotNull(factory.buildPlayer("user.a"))
@@ -213,6 +214,7 @@ class MixerSoundPlayerTest {
 
     val info = SoundInfo("user.a", SoundGroup.USER, Text.Plain("a"), Text.Plain("a"), 0)
     userSounds.emit(listOf(SoundCatalog.Entry(info, SoundCatalog.Source.Generated { _, _ -> source })))
+    runCurrent()
     advanceUntilIdle()
     assertEquals(SoundPlayer.State.PLAYING, player.state)
     assertEquals(SoundPlayer.State.STOPPED, missing.state)

@@ -198,4 +198,6 @@
     <string name="recorder_permission_denied">Recording needs access to the microphone.</string>
     <string name="recorder_open_settings">Open app settings</string>
     <string name="recorder_hint">Place the phone where the sound is and keep still while it records. Recordings stop after 10 minutes. The screen stays on, and leaving it ends the recording.</string>
+  <string name="sound_from_pack">From the sound pack %1$s.</string>
+  <string name="sound_title_with_pack">%1$s, from the sound pack %2$s</string>
 </resources>

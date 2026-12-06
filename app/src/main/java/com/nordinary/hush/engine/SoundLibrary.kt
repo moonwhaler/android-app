@@ -7,30 +7,31 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 /**
- * All sounds that Hush can play: the user's sounds from [userEntries] followed by [SoundCatalog].
- * If [userEntries] fails, the library holds only [SoundCatalog].
+ * All sounds that Hush can play: the user's sounds from [userEntries], [SoundCatalog], and the
+ * sounds of installed packs from [packEntries]. A source that fails contributes no sounds.
  */
-class SoundLibrary(userEntries: Flow<List<SoundCatalog.Entry>>, scope: CoroutineScope) {
+class SoundLibrary(
+  userEntries: Flow<List<SoundCatalog.Entry>>,
+  packEntries: Flow<List<SoundCatalog.Entry>>,
+  scope: CoroutineScope,
+) {
 
   /**
-   * The library's entries, or `null` until the user's sounds are loaded.
+   * The library's entries, or `null` until the user's sounds and the packs are loaded.
    */
-  val entries: StateFlow<List<SoundCatalog.Entry>?> = userEntries
-    .catch { e ->
-      Log.w(LOG_TAG, "failed to load the user's sounds", e)
-      emit(emptyList())
-    }
-    .map { it + SoundCatalog.entries }
-    .stateIn(scope, SharingStarted.Eagerly, null)
+  val entries: StateFlow<List<SoundCatalog.Entry>?> =
+    combine(userEntries.orEmptyOnError("user sounds"), packEntries.orEmptyOnError("packs")) { user, packs ->
+      user + SoundCatalog.entries + packs
+    }.stateIn(scope, SharingStarted.Eagerly, null)
 
   /**
-   * Waits until the user's sounds are loaded and returns the library's entries.
+   * Waits until the user's sounds and the packs are loaded and returns the library's entries.
    */
   suspend fun snapshot(): List<SoundCatalog.Entry> = entries.filterNotNull().first()
 
@@ -47,12 +48,12 @@ class SoundLibrary(userEntries: Flow<List<SoundCatalog.Entry>>, scope: Coroutine
   }
 
   /**
-   * Returns `false` for a sound that is not in the library. Before the user's sounds are loaded, it
-   * returns `true` for every user sound id.
+   * Returns `false` for a sound that is not in the library. Before the library is loaded, it returns
+   * `true` for every user sound and pack sound id.
    */
   fun mayPlay(soundId: String): Boolean {
     if (SoundCatalog.find(soundId) != null) return true
-    val loaded = entries.value ?: return soundId.startsWith(USER_ID_PREFIX)
+    val loaded = entries.value ?: return soundId.startsWith(USER_ID_PREFIX) || soundId.startsWith(PACK_ID_PREFIX)
     return loaded.any { it.info.id == soundId }
   }
 
@@ -60,6 +61,11 @@ class SoundLibrary(userEntries: Flow<List<SoundCatalog.Entry>>, scope: Coroutine
    * @return [preset] without the sounds that [mayPlay] rejects, or `null` if none remain.
    */
   fun mayPlay(preset: Preset): Preset? = preset.withSounds(::mayPlay)
+
+  private fun Flow<List<SoundCatalog.Entry>>.orEmptyOnError(name: String) = catch { e ->
+    Log.w(LOG_TAG, "failed to load $name", e)
+    emit(emptyList())
+  }
 
   private fun Preset.withSounds(predicate: (String) -> Boolean): Preset? {
     val kept = soundStates.filterKeys(predicate)
@@ -71,6 +77,11 @@ class SoundLibrary(userEntries: Flow<List<SoundCatalog.Entry>>, scope: Coroutine
      * The prefix of the ids of the user's sounds.
      */
     const val USER_ID_PREFIX = "user."
+
+    /**
+     * The prefix of the ids of sounds from packs.
+     */
+    const val PACK_ID_PREFIX = "pack."
 
     private const val LOG_TAG = "SoundLibrary"
   }

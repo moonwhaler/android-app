@@ -1,10 +1,10 @@
 package com.nordinary.hush.packs
 
 import com.google.gson.Gson
-import com.google.gson.JsonParseException
 import com.google.gson.annotations.SerializedName
 import com.nordinary.hush.net.HttpClient
 import com.nordinary.hush.net.OnlineEndpoints
+import com.nordinary.hush.net.parseResponse
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -25,25 +25,24 @@ class PackCatalog @Inject constructor(
    * @throws IOException if the index cannot be fetched or read.
    */
   suspend fun index(): List<IndexPack> {
-    val index = parse(httpClient.getText(endpoints.packIndexUrl), IndexJson::class.java)
+    val index = gson.parseResponse<IndexJson>(httpClient.getText(endpoints.packIndexUrl))
     if (index.format != INDEX_FORMAT) throw IOException("unsupported index format ${index.format}")
     return index.packs.orEmpty().mapNotNull { it.toIndexPack() }
   }
 
   /**
    * @return the pack in the latest release of the GitHub repository at [repoUrl].
-   * @throws IllegalArgumentException if [repoUrl] is not a GitHub repository URL.
+   * @throws InvalidRepoUrlException if [repoUrl] is not a GitHub repository URL.
    * @throws IOException if the release cannot be fetched or holds no pack.
    */
   suspend fun latestRelease(repoUrl: String): RepoPack {
-    val match = requireNotNull(REPO_URL.matchEntire(repoUrl.trim())) { "not a GitHub repository URL" }
+    val match = REPO_URL.matchEntire(repoUrl.trim()) ?: throw InvalidRepoUrlException()
     val (owner, repo) = match.destructured
-    val release = parse(
+    val release = gson.parseResponse<ReleaseJson>(
       httpClient.getText(
         "${endpoints.gitHubApiUrl}/repos/$owner/$repo/releases/latest",
         mapOf("Accept" to "application/vnd.github+json"),
       ),
-      ReleaseJson::class.java,
     )
 
     val asset = release.assets.orEmpty().firstOrNull { it.name?.endsWith(PACK_EXTENSION) == true }
@@ -55,30 +54,21 @@ class PackCatalog @Inject constructor(
       name = release.name?.takeIf { it.isNotBlank() } ?: repo,
       assetId = asset.id ?: throw IOException("asset id missing"),
       url = url,
-      size = asset.size ?: -1,
+      size = asset.size ?: throw IOException("asset size missing"),
       sha256 = asset.digest?.takeIf { it.startsWith(SHA256_PREFIX) }?.removePrefix(SHA256_PREFIX),
     )
   }
 
-  private fun <T> parse(json: String, type: Class<T>): T {
-    return try {
-      gson.fromJson(json, type) ?: throw IOException("empty response")
-    } catch (e: JsonParseException) {
-      throw IOException("invalid response", e)
-    }
-  }
-
   private fun IndexPackJson.toIndexPack(): IndexPack? {
     if (id == null || !PackManifest.ID_PATTERN.matches(id)) return null
-    if (url == null || !httpClient.accepts(url) || sha256 == null ||
-      (minFormat ?: 1) > PackManifest.FORMAT
-    ) {
-      return null
-    }
+    if (version == null || version < 1 || name == null) return null
+    if (url == null || !httpClient.accepts(url)) return null
+    if (sha256 == null || !SHA256.matches(sha256)) return null
+    if ((minFormat ?: 1) > PackManifest.FORMAT) return null
     return IndexPack(
       id = id,
-      version = version ?: return null,
-      name = name ?: return null,
+      version = version,
+      name = name,
       description = description.orEmpty(),
       author = author.orEmpty(),
       url = url,
@@ -119,6 +109,7 @@ class PackCatalog @Inject constructor(
     const val INDEX_FORMAT = 1
     const val PACK_EXTENSION = ".hushpack"
     const val SHA256_PREFIX = "sha256:"
+    val SHA256 = Regex("[0-9a-fA-F]{64}")
     val REPO_URL = Regex("https://github\\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\\.git)?/?")
   }
 }
@@ -149,3 +140,5 @@ data class RepoPack(
 )
 
 class NoPackInReleaseException : IOException("the latest release holds no pack")
+
+class InvalidRepoUrlException : IllegalArgumentException("not a GitHub repository URL")

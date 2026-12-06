@@ -11,6 +11,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parent
 CACHE = ROOT / "cache"
@@ -20,6 +21,25 @@ CLIP_LOUDNESS = -20.0
 PEAK_LIMIT = 0.89
 MIN_CLIP_SECONDS = 0.1
 CREDIT_FIELDS = ("title", "author", "license", "license_url", "url")
+
+
+class Bed(NamedTuple):
+    file: str
+    frames: int
+    crossfade_frames: int
+
+
+class Clip(NamedTuple):
+    file: str
+    frames: int
+
+
+class Credit(NamedTuple):
+    title: str
+    author: str
+    license: str
+    license_url: str
+    url: str
 
 
 def ffmpeg(*args):
@@ -48,11 +68,11 @@ def source_input(clip, base):
 
 
 def credit(clip):
-    """(title, author, license, license URL, URL) of a clip's source."""
+    """The credit of a clip's source."""
     if "freesound" in clip:
         meta = json.loads((CACHE / f"{clip['freesound']}.json").read_text())
-        return meta["name"], meta["username"], meta["spdx"], meta["license"], meta["url"]
-    return tuple(clip["credit"][field] for field in CREDIT_FIELDS)
+        return Credit(meta["name"], meta["username"], meta["spdx"], meta["license"], meta["url"])
+    return Credit(*(clip["credit"][field] for field in CREDIT_FIELDS))
 
 
 def render(clip, base, frames, channels, target, fades, out):
@@ -99,11 +119,10 @@ def validate_sound(name, sound, groups):
             sys.exit(f"{name}: clips from {sources[0]} need a credit with {', '.join(CREDIT_FIELDS)}")
 
 
-def render_sound(sound, base, folder, names):
-    """Renders a sound's clips into folder; names(kind, layer, clip) gives each file name.
+def render_sound(sound, base, folder, prefix: str):
+    """Renders a sound's clips into folder as <prefix>bed.opus and <prefix>layer<i>-<j>.opus.
 
-    Returns the bed (file, frames, crossfade frames) or None, the layers as (parameters, [(file, frames)])
-    and the de-duplicated credits.
+    Returns the Bed or None, the layers as (parameters, [Clip]) and the de-duplicated Credits.
     """
     folder.mkdir(parents=True, exist_ok=True)
     credits = []
@@ -111,20 +130,20 @@ def render_sound(sound, base, folder, names):
     if "bed" in sound:
         bed = sound["bed"]
         frames = round((bed["length"] + bed["crossfade"]) * RATE)
-        path = folder / names("bed", 0, 0)
+        path = folder / f"{prefix}bed.opus"
         render(bed, base, frames, bed.get("channels", 2), BED_LOUDNESS, "", path)
         credits.append(credit(bed))
-        bed_result = (path.name, frames, round(bed["crossfade"] * RATE))
+        bed_result = Bed(path.name, frames, round(bed["crossfade"] * RATE))
     layers = []
     for layer_index, layer in enumerate(sound.get("layer", [])):
         clips = []
         for clip_index, clip in enumerate(layer["clip"]):
             frames = round(clip["length"] * RATE)
-            path = folder / names("layer", layer_index, clip_index)
+            path = folder / f"{prefix}layer{layer_index}-{clip_index}.opus"
             fades = f",afade=t=in:d=0.005,afade=t=out:st={clip['length'] - 0.05:.3f}:d=0.05"
             render(clip, base, frames, clip.get("channels", 1), CLIP_LOUDNESS, fades, path)
             credits.append(credit(clip))
-            clips.append((path.name, frames))
+            clips.append(Clip(path.name, frames))
         params = {
             "min_gap": layer["min_gap"],
             "max_gap": layer["max_gap"],

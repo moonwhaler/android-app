@@ -52,15 +52,14 @@ def validate(sounds):
 def process_sound(sound):
     sound_id = sound["id"]
 
-    def names(kind, layer, clip):
-        return "bed.opus" if kind == "bed" else f"layer{layer}-{clip}.opus"
+    def asset(file):
+        return f'ClipSource.Asset("sounds/{sound_id}/{file}")'
 
-    bed, layers, credits = render_sound(sound, ROOT, ASSETS / sound_id, names)
-    asset = f'ClipSource.Asset("sounds/{sound_id}/{{}}")'
-    bed_code = "null" if bed is None else f"BedSpec(ClipRef({asset.format(bed[0])}, {bed[1]}), {bed[2]})"
+    bed, layers, credits = render_sound(sound, ROOT, ASSETS / sound_id, "")
+    bed_code = "null" if bed is None else f"BedSpec(ClipRef({asset(bed.file)}, {bed.frames}), {bed.crossfade_frames})"
     layer_codes = []
     for params, clips in layers:
-        clip_codes = ", ".join(f"ClipRef({asset.format(file)}, {frames})" for file, frames in clips)
+        clip_codes = ", ".join(f"ClipRef({asset(clip.file)}, {clip.frames})" for clip in clips)
         params_code = (f'LayerParams({params["min_gap"]}F, {params["max_gap"]}F, {params["min_gain_db"]}F, '
                        f'{params["max_gain_db"]}F, {params["max_pan"]}F, {params["max_overlap"]})')
         layer_codes.append(f"LayerSpec(listOf({clip_codes}), {params_code})")
@@ -84,7 +83,6 @@ def main():
     validate(sounds)
     if ASSETS.exists():
         shutil.rmtree(ASSETS)
-    ASSETS.mkdir(parents=True)
     entries = "".join(process_sound(sound) for sound in sounds)
     size = sum(f.stat().st_size for f in ASSETS.rglob("*.opus"))
     if size > MAX_BYTES:

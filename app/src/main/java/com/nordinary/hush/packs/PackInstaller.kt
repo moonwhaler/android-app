@@ -14,6 +14,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -77,9 +78,10 @@ class PackInstaller internal constructor(
   val states: StateFlow<Map<String, State>> = statesFlow
 
   fun install(download: PackDownload) {
-    if (jobs[download.key]?.isActive == true) return
+    if (download.key in jobs) return
+    pending.remove(download.key)?.let { scope.launch { packRepository.discard(it.dir) } }
     setState(download.key, State.Downloading(0, download.size))
-    jobs[download.key] = scope.launch {
+    launchJob(download.key) {
       var staging: File? = null
       try {
         val staged = stage(download).also { staging = it.dir }
@@ -112,15 +114,30 @@ class PackInstaller internal constructor(
   fun confirm(key: String) {
     val staged = pending.remove(key) ?: return
     setState(key, State.Verifying)
-    jobs[key] = scope.launch {
+    launchJob(key) {
       try {
         commitMutex.withLock { commit(staged) }
         setState(key, null)
+      } catch (e: CancellationException) {
+        packRepository.discard(staged.dir)
+        throw e
       } catch (e: Exception) {
         Log.w(LOG_TAG, "confirm: $key failed", e)
         packRepository.discard(staged.dir)
         setState(key, State.Failed(e))
       }
+    }
+  }
+
+  /**
+   * Stops the sounds of [pack], removes them from the saved presets and deletes the pack. Presets
+   * that contain no other sound are deleted with their shortcuts.
+   */
+  suspend fun remove(pack: InstalledPack) = withContext(NonCancellable) {
+    commitMutex.withLock {
+      pack.pack.soundIds.forEach(stopSound)
+      presetSoundRemover.removeSounds(pack.pack.soundIds)
+      packRepository.delete(pack)
     }
   }
 
@@ -133,9 +150,16 @@ class PackInstaller internal constructor(
     setState(key, null)
   }
 
+  private fun launchJob(key: String, block: suspend () -> Unit) {
+    val job = scope.launch { block() }
+    jobs[key] = job
+    job.invokeOnCompletion { if (jobs[key] == job) jobs.remove(key) }
+  }
+
   private suspend fun stage(download: PackDownload): Staged {
     val needed = download.size * 2 + SPARE_BYTES
-    if (downloadDir.apply { mkdirs() }.usableSpace < needed) throw NotEnoughSpaceException()
+    val space = withContext(Dispatchers.IO) { downloadDir.apply { mkdirs() }.usableSpace }
+    if (space < needed) throw NotEnoughSpaceException()
     val archive = File(downloadDir, "${UUID.randomUUID()}.zip")
     try {
       httpClient.download(download.url, archive, MAX_ARCHIVE_BYTES) { written, total ->
@@ -179,18 +203,20 @@ class PackInstaller internal constructor(
   private suspend fun confirmationFor(staged: Staged): State.AwaitingConfirmation? {
     val installed = packRepository.get(staged.pack.id) ?: return null
     val replacesOtherSource = installed.source.repoUrl != staged.source.repoUrl
-    val dropped = installed.soundIds - InstalledPack(staged.pack, staged.source, staged.dir).soundIds
-    val affectedPresets = presetSoundRemover.presetsUsing(dropped).map { it.name }
+    val affectedPresets = presetSoundRemover.presetsUsing(droppedSounds(staged)).map { it.name }
     if (!replacesOtherSource && affectedPresets.isEmpty()) return null
-    return State.AwaitingConfirmation(staged.pack.name, replacesOtherSource, affectedPresets)
+    return State.AwaitingConfirmation(replacesOtherSource, affectedPresets)
   }
 
-  private suspend fun commit(staged: Staged) {
-    val installed = packRepository.get(staged.pack.id)
-    val dropped = installed?.soundIds.orEmpty() - InstalledPack(staged.pack, staged.source, staged.dir).soundIds
+  private suspend fun commit(staged: Staged) = withContext(NonCancellable) {
+    val dropped = droppedSounds(staged)
     dropped.forEach(stopSound)
     if (dropped.isNotEmpty()) presetSoundRemover.removeSounds(dropped)
     packRepository.commit(staged.dir, staged.pack, staged.source)
+  }
+
+  private suspend fun droppedSounds(staged: Staged): Set<String> {
+    return packRepository.get(staged.pack.id)?.pack?.soundIds.orEmpty() - staged.pack.soundIds
   }
 
   private fun setState(key: String, state: State?) {
@@ -217,11 +243,10 @@ class PackInstaller internal constructor(
     data object Verifying : State
 
     /**
-     * The pack named [packName] is ready but replaces a pack from another source, or removes sounds
-     * that [affectedPresets] use.
+     * The pack is ready but replaces a pack from another source, or removes sounds that
+     * [affectedPresets] use.
      */
     data class AwaitingConfirmation(
-      val packName: String,
       val replacesOtherSource: Boolean,
       val affectedPresets: List<String>,
     ) : State

@@ -40,11 +40,14 @@ class PackCatalogTest {
       MockResponse.Builder().body(
         """
         {"format": 1, "packs": [
-          {"id": "rain", "version": 2, "name": "Rain", "url": "https://example.com/rain.hushpack", "sha256": "ab",
+          {"id": "rain", "version": 2, "name": "Rain", "url": "https://example.com/rain.hushpack",
+           "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
            "size": 1000, "sounds": 4, "licenses": ["CC0-1.0"]},
-          {"id": "future", "version": 1, "name": "Future", "url": "https://example.com/f.hushpack", "sha256": "cd",
+          {"id": "future", "version": 1, "name": "Future", "url": "https://example.com/f.hushpack",
+           "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
            "minFormat": 9},
-          {"id": "plain", "version": 1, "name": "Plain", "url": "http://example.com/p.hushpack", "sha256": "ef"}
+          {"id": "plain", "version": 1, "name": "Plain", "url": "http://example.com/p.hushpack", "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"},
+          {"id": "short", "version": 1, "name": "Short", "url": "https://example.com/s.hushpack", "sha256": "ab"}
         ]}
         """,
       ).build(),
@@ -88,7 +91,7 @@ class PackCatalogTest {
   fun latestRelease_reportsMissingDigestAndPack() = runTest {
     server.enqueue(
       MockResponse.Builder().body(
-        """{"name": "", "assets": [{"id": 2, "name": "a.hushpack", "browser_download_url": "https://e.com/a.hushpack"}]}""",
+        """{"name": "", "assets": [{"id": 2, "name": "a.hushpack", "size": 9, "browser_download_url": "https://e.com/a.hushpack"}]}""",
       ).build(),
     )
     assertNull(catalog.latestRelease("https://github.com/a/b").sha256)
@@ -102,7 +105,7 @@ class PackCatalogTest {
     assertTrue(
       runCatching {
         catalog.latestRelease("https://gitlab.com/a/b")
-      }.exceptionOrNull() is IllegalArgumentException,
+      }.exceptionOrNull() is InvalidRepoUrlException,
     )
   }
 }

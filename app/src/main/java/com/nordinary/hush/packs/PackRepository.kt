@@ -5,7 +5,6 @@ import android.util.Log
 import com.google.gson.Gson
 import com.nordinary.hush.R
 import com.nordinary.hush.engine.SoundCatalog
-import com.nordinary.hush.engine.SoundLibrary
 import com.nordinary.hush.engine.source.recorded.BedSpec
 import com.nordinary.hush.engine.source.recorded.ClipRef
 import com.nordinary.hush.engine.source.recorded.ClipSource
@@ -14,7 +13,6 @@ import com.nordinary.hush.engine.source.recorded.RecordedSpec
 import com.nordinary.hush.models.SoundGroup
 import com.nordinary.hush.models.SoundInfo
 import com.nordinary.hush.models.Text
-import com.nordinary.hush.repository.PresetSoundRemover
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -41,7 +39,6 @@ import javax.inject.Singleton
 class PackRepository @Inject constructor(
   @ApplicationContext context: Context,
   private val gson: Gson,
-  private val presetSoundRemover: PresetSoundRemover,
 ) {
 
   private val root = File(context.filesDir, DIRECTORY)
@@ -53,7 +50,7 @@ class PackRepository @Inject constructor(
    * Emits the installed packs, ordered by name. Packs that fail to load are left out.
    */
   val installed: Flow<List<InstalledPack>> = installedFlow
-    .onStart { if (installedFlow.value == null) mutex.withLock { reload() } }
+    .onStart { ensureLoaded() }
     .filterNotNull()
 
   fun entries(): Flow<List<SoundCatalog.Entry>> = installed.map { packs -> packs.flatMap { it.entries() } }
@@ -64,7 +61,7 @@ class PackRepository @Inject constructor(
    * Returns a new empty directory to extract a pack into before [commit].
    */
   suspend fun createStagingDir(): File {
-    mutex.withLock { if (installedFlow.value == null) reload() }
+    ensureLoaded()
     return withContext(Dispatchers.IO) { File(root, "$STAGING_PREFIX${UUID.randomUUID()}").apply { mkdirs() } }
   }
 
@@ -93,20 +90,13 @@ class PackRepository @Inject constructor(
   }
 
   /**
-   * Deletes the pack with [id] and removes its sounds from the saved presets. Presets that contain no
-   * other sound are deleted with their shortcuts.
-   *
-   * @return the ids of the deleted presets.
+   * Deletes the files of [pack].
    */
-  suspend fun remove(id: String): List<String> = withContext(NonCancellable) {
-    val pack = get(id) ?: return@withContext emptyList()
-    val deletedPresetIds = presetSoundRemover.removeSounds(pack.soundIds)
+  suspend fun delete(pack: InstalledPack) = withContext(NonCancellable) {
     mutex.withLock {
       withContext(Dispatchers.IO) { pack.dir.deleteRecursively() }
       reload()
     }
-
-    deletedPresetIds
   }
 
   /**
@@ -115,6 +105,8 @@ class PackRepository @Inject constructor(
   suspend fun discard(staging: File) {
     withContext(NonCancellable + Dispatchers.IO) { staging.deleteRecursively() }
   }
+
+  private suspend fun ensureLoaded() = mutex.withLock { if (installedFlow.value == null) reload() }
 
   private suspend fun reload() {
     installedFlow.value = withContext(Dispatchers.IO) {
@@ -167,11 +159,9 @@ class PackRepository @Inject constructor(
 
 data class InstalledPack(val pack: SoundPack, val source: PackSource, val dir: File) {
 
-  val soundIds: Set<String> get() = pack.sounds.mapTo(HashSet()) { soundId(pack.id, it.key) }
-
   fun entries(): List<SoundCatalog.Entry> = pack.sounds.map { sound ->
     val info = SoundInfo(
-      id = soundId(pack.id, sound.key),
+      id = SoundPack.soundId(pack.id, sound.key),
       group = sound.group,
       name = Text.Plain(sound.name),
       description = Text.Plain(sound.description),
@@ -190,10 +180,8 @@ data class InstalledPack(val pack: SoundPack, val source: PackSource, val dir: F
 
   private fun clipRef(clip: PackClip) = ClipRef(ClipSource.File(File(dir, clip.file).path), clip.frames)
 
-  companion object {
-    fun soundId(packId: String, key: String) = "${SoundLibrary.PACK_ID_PREFIX}$packId.$key"
-
-    private val ICONS = mapOf(
+  private companion object {
+    val ICONS = mapOf(
       "noise" to R.drawable.ic_sound_noise,
       "rain" to R.drawable.ic_sound_rain,
       "rumble" to R.drawable.ic_sound_rumble,
@@ -201,7 +189,7 @@ data class InstalledPack(val pack: SoundPack, val source: PackSource, val dir: F
       "wind" to R.drawable.ic_sound_wind,
     )
 
-    private val GROUP_ICONS = mapOf(
+    val GROUP_ICONS = mapOf(
       SoundGroup.NOISE to R.drawable.ic_sound_noise,
       SoundGroup.WATER to R.drawable.ic_sound_rain,
       SoundGroup.NATURE to R.drawable.ic_sound_wind,

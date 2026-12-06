@@ -1,15 +1,12 @@
 package com.nordinary.hush.packs
 
 import android.content.Context
-import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.gson.Gson
-import com.nordinary.hush.data.AppDatabase
 import com.nordinary.hush.engine.SoundCatalog
 import com.nordinary.hush.engine.source.recorded.OpusClipLoader
 import com.nordinary.hush.engine.source.recorded.PcmClip
-import com.nordinary.hush.repository.PresetSoundRemover
 import com.nordinary.hush.useraudio.OpusFileWriter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -26,12 +23,10 @@ class PackPlaybackTest {
 
   private val context = ApplicationProvider.getApplicationContext<Context>()
   private val gson = Gson()
-  private val db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
-  private val repository = PackRepository(context, gson, PresetSoundRemover(context, db, gson))
+  private val repository = PackRepository(context, gson)
 
   @After
   fun tearDown() {
-    db.close()
     File(context.filesDir, "packs").deleteRecursively()
   }
 

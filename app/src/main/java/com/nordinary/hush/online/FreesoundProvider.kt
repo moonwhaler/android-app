@@ -1,12 +1,12 @@
 package com.nordinary.hush.online
 
 import com.google.gson.Gson
-import com.google.gson.JsonParseException
 import com.google.gson.annotations.SerializedName
 import com.nordinary.hush.models.Credit
 import com.nordinary.hush.net.HttpClient
 import com.nordinary.hush.net.HttpStatusException
 import com.nordinary.hush.net.OnlineEndpoints
+import com.nordinary.hush.net.parseResponse
 import com.nordinary.hush.repository.SettingsRepository
 import com.nordinary.hush.useraudio.LoopRange
 import java.io.File
@@ -47,17 +47,12 @@ class FreesoundProvider @Inject constructor(
       throw e
     }
 
-    val response = try {
-      gson.fromJson(json, SearchJson::class.java) ?: throw IOException("empty response")
-    } catch (e: JsonParseException) {
-      throw IOException("invalid response", e)
-    }
-
+    val response = gson.parseResponse<SearchJson>(json)
     return ResultPage(response.results.orEmpty().mapNotNull { it.toRemoteSound() }, response.next != null)
   }
 
-  override suspend fun download(sound: RemoteSound, target: File, onProgress: (Long, Long) -> Unit) {
-    httpClient.download(sound.downloadUrl, target, MAX_DOWNLOAD_BYTES, onProgress = onProgress)
+  override suspend fun download(sound: RemoteSound, target: File) {
+    httpClient.download(sound.downloadUrl, target, MAX_DOWNLOAD_BYTES)
   }
 
   fun hasApiKey(): Boolean = settingsRepository.getFreesoundApiKey() != null
@@ -68,10 +63,10 @@ class FreesoundProvider @Inject constructor(
   }
 
   private fun SoundJson.toRemoteSound(): RemoteSound? {
+    if (id == null || name == null || username == null || url == null || duration == null) return null
     val licenseName = license?.let { LICENSES[it.substringAfter("://").trimEnd('/')] } ?: return null
     val previewUrl = previews?.lowQuality?.takeIf(httpClient::accepts) ?: return null
     val downloadUrl = previews.highQuality?.takeIf(httpClient::accepts) ?: return null
-    if (id == null || name == null || username == null || url == null || duration == null) return null
     return RemoteSound(
       id = id.toString(),
       durationSeconds = duration,

@@ -1,13 +1,4 @@
-fun packIndexUrl(debugOverride: Boolean = false): String {
-  val override = providers.gradleProperty("hush.packIndexUrl").orNull
-  return if (debugOverride &&
-    override != null
-  ) {
-    override
-  } else {
-    "https://raw.githubusercontent.com/moonwhaler/hush-sounds/main/index.json"
-  }
-}
+val defaultPackIndexUrl = "https://raw.githubusercontent.com/moonwhaler/hush-sounds/main/index.json"
 
 plugins {
   alias(libs.plugins.android.application)
@@ -28,7 +19,7 @@ android {
     versionCode = 1
     versionName = "0.1.0"
     testInstrumentationRunner = "com.nordinary.hush.InstrumentedTestRunner"
-    buildConfigField("String", "PACK_INDEX_URL", "\"${packIndexUrl()}\"")
+    buildConfigField("String", "PACK_INDEX_URL", "\"$defaultPackIndexUrl\"")
   }
 
   signingConfigs {
@@ -54,7 +45,8 @@ android {
 
   buildTypes {
     debug {
-      buildConfigField("String", "PACK_INDEX_URL", "\"${packIndexUrl(debugOverride = true)}\"")
+      val packIndexUrl = providers.gradleProperty("hush.packIndexUrl").orNull ?: defaultPackIndexUrl
+      buildConfigField("String", "PACK_INDEX_URL", "\"$packIndexUrl\"")
     }
 
     release {

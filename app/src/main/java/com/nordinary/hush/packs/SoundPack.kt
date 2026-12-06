@@ -1,5 +1,6 @@
 package com.nordinary.hush.packs
 
+import com.nordinary.hush.engine.SoundLibrary
 import com.nordinary.hush.engine.source.recorded.LayerParams
 import com.nordinary.hush.models.Credit
 import com.nordinary.hush.models.SoundGroup
@@ -15,7 +16,13 @@ data class SoundPack(
   val author: String,
   val homepage: String?,
   val sounds: List<PackSound>,
-)
+) {
+  val soundIds: Set<String> get() = sounds.mapTo(HashSet()) { soundId(id, it.key) }
+
+  companion object {
+    fun soundId(packId: String, key: String) = "${SoundLibrary.PACK_ID_PREFIX}$packId.$key"
+  }
+}
 
 data class PackSound(
   val key: String,

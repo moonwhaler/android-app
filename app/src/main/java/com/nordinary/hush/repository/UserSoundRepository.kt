@@ -48,7 +48,7 @@ class UserSoundRepository @Inject constructor(
    * Adds a sound to the library. [write] writes its Opus file at 48 kHz to the given file and returns
    * its frame count: the loop followed by a tail of [crossfadeFrames]. The file is deleted if [write]
    * fails. Files left without a sound by earlier failures are deleted first. [credit] names the
-   * source of a sound from an online provider.
+   * Freesound recording a sound comes from.
    *
    * @return the id of the new sound.
    */

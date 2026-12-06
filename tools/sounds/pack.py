@@ -58,12 +58,18 @@ def manifest_sound(sound, bed, layers, credits):
         "name": sound["name"],
         "description": sound["description"],
         "group": sound["group"],
-        "credits": [dict(zip(("title", "author", "license", "licenseUrl", "url"), c)) for c in credits],
+        "credits": [{
+            "title": c.title,
+            "author": c.author,
+            "license": c.license,
+            "licenseUrl": c.license_url,
+            "url": c.url,
+        } for c in credits],
     }
     if sound.get("icon"):
         entry["icon"] = sound["icon"]
     if bed is not None:
-        entry["bed"] = {"file": bed[0], "frames": bed[1], "crossfadeFrames": bed[2]}
+        entry["bed"] = {"file": bed.file, "frames": bed.frames, "crossfadeFrames": bed.crossfade_frames}
     if layers:
         entry["layers"] = [{
             "minGap": params["min_gap"],
@@ -72,7 +78,7 @@ def manifest_sound(sound, bed, layers, credits):
             "maxGainDb": params["max_gain_db"],
             "maxPan": params["max_pan"],
             "maxOverlap": params["max_overlap"],
-            "clips": [{"file": file, "frames": frames} for file, frames in clips],
+            "clips": [{"file": clip.file, "frames": clip.frames} for clip in clips],
         } for params, clips in layers]
     return entry
 
@@ -85,24 +91,18 @@ def main():
     config = tomllib.loads((base / "pack.toml").read_text())
     validate(config)
     pack = config["pack"]
+    meta = {field: pack[field] for field in ("id", "version", "name", "description", "author")}
     with tempfile.TemporaryDirectory() as temp:
         folder = Path(temp)
         sounds = []
         licenses = []
         for sound in config["sound"]:
-            def names(kind, layer, clip, key=sound["key"]):
-                return f"{key}-bed.opus" if kind == "bed" else f"{key}-layer{layer}-{clip}.opus"
-
-            bed, layers, credits = render_sound(sound, base, folder, names)
+            bed, layers, credits = render_sound(sound, base, folder, f"{sound['key']}-")
             sounds.append(manifest_sound(sound, bed, layers, credits))
-            licenses.extend(c[2] for c in credits)
+            licenses.extend(c.license for c in credits)
         manifest = {
             "format": FORMAT,
-            "id": pack["id"],
-            "version": pack["version"],
-            "name": pack["name"],
-            "description": pack["description"],
-            "author": pack["author"],
+            **meta,
             "sounds": sounds,
         }
         if pack.get("homepage"):
@@ -118,14 +118,12 @@ def main():
     if size > MAX_BYTES:
         target.unlink()
         sys.exit(f"the pack takes {size} bytes, more than 300 MiB")
+    with target.open("rb") as f:
+        sha256 = hashlib.file_digest(f, "sha256").hexdigest()
     entry = {
-        "id": pack["id"],
-        "version": pack["version"],
-        "name": pack["name"],
-        "description": pack["description"],
-        "author": pack["author"],
+        **meta,
         "url": f"<download URL of {target.name}>",
-        "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
+        "sha256": sha256,
         "size": size,
         "sounds": len(sounds),
         "licenses": list(dict.fromkeys(licenses)),

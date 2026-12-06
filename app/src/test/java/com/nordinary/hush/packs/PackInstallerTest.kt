@@ -34,7 +34,7 @@ class PackInstallerTest {
   private val gson = Gson()
   private val db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).allowMainThreadQueries().build()
   private val remover = PresetSoundRemover(context, db, gson)
-  private val repository = PackRepository(context, gson, remover)
+  private val repository = PackRepository(context, gson)
   private val server = MockWebServer()
   private val stopped = mutableListOf<String>()
   private val packsDir = File(context.filesDir, "packs")
@@ -60,7 +60,7 @@ class PackInstallerTest {
     assertEquals(emptyMap<String, PackInstaller.State>(), installer.states.value)
     val ids = repository.entries().first().map { it.info.id }
     assertEquals(listOf("pack.test.tone", "pack.test.drops"), ids)
-    assertEquals(listOf(".", ".."), stagingLeftovers())
+    assertEquals(emptyList<String>(), stagingLeftovers())
   }
 
   @Test
@@ -71,7 +71,7 @@ class PackInstallerTest {
 
     assertTrue(installer.states.value["test"] is PackInstaller.State.Failed)
     assertTrue(repository.installed.first().isEmpty())
-    assertEquals(listOf(".", ".."), stagingLeftovers())
+    assertEquals(emptyList<String>(), stagingLeftovers())
   }
 
   @Test
@@ -132,7 +132,9 @@ class PackInstallerTest {
     installer.settle()
     db.presets().save(Preset("p", "Only pack", sortedMapOf("pack.test.tone" to 1F)).toRoomDto(gson))
 
-    assertEquals(listOf("p"), repository.remove("test"))
+    installer.remove(requireNotNull(repository.get("test")))
+    assertEquals(listOf("pack.test.drops", "pack.test.tone"), stopped.sorted())
+    assertNull(db.presets().getById("p"))
     assertTrue(repository.installed.first().isEmpty())
     assertTrue(!File(packsDir, "test").exists())
   }
@@ -144,7 +146,7 @@ class PackInstallerTest {
     installer.settle()
     File(packsDir, "test").renameTo(File(packsDir, ".old-test"))
 
-    val fresh = PackRepository(context, gson, remover)
+    val fresh = PackRepository(context, gson)
     assertEquals("test", fresh.installed.first().single().pack.id)
   }
 
@@ -170,10 +172,7 @@ class PackInstallerTest {
 
   private fun serve(
     manifest: String,
-    keys: List<String> = listOf(
-      "tone",
-      "drops",
-    ),
+    keys: List<String> = listOf("tone", "drops"),
     extra: Map<String, ByteArray> = emptyMap(),
   ): Pair<String, String> {
     val file = PackFixtures.zip(File.createTempFile("pack", ".zip"), manifest, PackFixtures.clipFiles(keys), extra)
@@ -193,6 +192,6 @@ class PackInstallerTest {
   )
 
   private fun stagingLeftovers(): List<String> {
-    return listOf(".", "..") + packsDir.list().orEmpty().filter { it.startsWith(".") }
+    return packsDir.list().orEmpty().filter { it.startsWith(".") }
   }
 }

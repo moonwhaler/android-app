@@ -14,10 +14,9 @@ interface SoundProvider {
   suspend fun search(query: String, page: Int): ResultPage
 
   /**
-   * Downloads the audio of [sound] to [target]; [onProgress] receives the bytes written and the
-   * total, or -1 when the total is unknown.
+   * Downloads the audio of [sound] to [target].
    */
-  suspend fun download(sound: RemoteSound, target: File, onProgress: (Long, Long) -> Unit)
+  suspend fun download(sound: RemoteSound, target: File)
 }
 
 data class ResultPage(val sounds: List<RemoteSound>, val hasMore: Boolean)

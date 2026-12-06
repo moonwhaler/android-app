@@ -32,13 +32,13 @@ object PackManifest {
       throw InvalidPackException("manifest is not valid JSON: ${e.message}")
     } ?: throw InvalidPackException("manifest is empty")
 
-    check(manifest.format == FORMAT) { "unsupported format ${manifest.format}" }
+    ensure(manifest.format == FORMAT) { "unsupported format ${manifest.format}" }
     val id = manifest.id?.takeIf { ID_PATTERN.matches(it) } ?: fail("invalid pack id ${manifest.id}")
     val version = manifest.version?.takeIf { it >= 1 } ?: fail("invalid version ${manifest.version}")
     val sounds = manifest.sounds.orEmpty()
-    check(sounds.size in 1..MAX_SOUNDS) { "a pack needs 1 to $MAX_SOUNDS sounds" }
+    ensure(sounds.size in 1..MAX_SOUNDS) { "a pack needs 1 to $MAX_SOUNDS sounds" }
     val parsed = sounds.map(::sound)
-    check(parsed.map { it.key }.toSet().size == parsed.size) { "duplicate sound keys" }
+    ensure(parsed.map { it.key }.toSet().size == parsed.size) { "duplicate sound keys" }
     return SoundPack(
       id = id,
       version = version,
@@ -56,16 +56,16 @@ object PackManifest {
       ?: fail("$key: invalid group ${json.group}")
 
     val credits = json.credits.orEmpty().map { credit(key, it) }
-    check(credits.isNotEmpty()) { "$key: credits missing" }
+    ensure(credits.isNotEmpty()) { "$key: credits missing" }
     val bed = json.bed?.let { bed ->
       val clip = clip(key, bed.file, bed.frames)
       val crossfade = bed.crossfadeFrames ?: fail("$key: crossfadeFrames missing")
-      check(crossfade in 0 until clip.frames) { "$key: invalid crossfadeFrames" }
+      ensure(crossfade in 0 until clip.frames) { "$key: invalid crossfadeFrames" }
       PackBed(clip, crossfade)
     }
 
     val layers = json.layers.orEmpty().map { layer(key, it) }
-    check(bed != null || layers.isNotEmpty()) { "$key: needs a bed or layers" }
+    ensure(bed != null || layers.isNotEmpty()) { "$key: needs a bed or layers" }
     return PackSound(
       key = key,
       name = text(json.name, "$key: name"),
@@ -80,7 +80,7 @@ object PackManifest {
 
   private fun layer(key: String, json: LayerJson): PackLayer {
     val clips = json.clips.orEmpty().map { clip(key, it.file, it.frames) }
-    check(clips.isNotEmpty()) { "$key: layer without clips" }
+    ensure(clips.isNotEmpty()) { "$key: layer without clips" }
     val params = try {
       LayerParams(
         minGapSeconds = json.minGap ?: fail("$key: minGap missing"),
@@ -121,9 +121,9 @@ object PackManifest {
     return value?.trim()?.takeIf { it.isNotEmpty() && it.length <= MAX_TEXT } ?: fail("invalid $field")
   }
 
-  private fun checkHttps(url: String, field: String) = check(url.startsWith("https://")) { "$field must be HTTPS" }
+  private fun checkHttps(url: String, field: String) = ensure(url.startsWith("https://")) { "$field must be HTTPS" }
 
-  private inline fun check(condition: Boolean, message: () -> String) {
+  private inline fun ensure(condition: Boolean, message: () -> String) {
     if (!condition) fail(message())
   }
 

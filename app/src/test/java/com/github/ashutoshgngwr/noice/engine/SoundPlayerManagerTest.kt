@@ -34,13 +34,11 @@ class SoundPlayerManagerTest {
   }
 
   @Test
-  fun setFadeInDuration_setFadeOutDuration_setPremiumSegmentsEnabled_setAudioBitrate_setAudioAttributes() {
+  fun setFadeInDuration_setFadeOutDuration_setAudioAttributes() {
     manager.playSound("test-sound-id-1")
 
     val fadeInDuration = 22.seconds
     val fadeOutDuration = 29.seconds
-    val premiumSegmentsEnabled = true
-    val audioBitrate = "320k"
     val audioAttrs = AudioAttributes.Builder()
       .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
       .setUsage(C.USAGE_ALARM)
@@ -48,8 +46,6 @@ class SoundPlayerManagerTest {
 
     manager.setFadeInDuration(fadeInDuration)
     manager.setFadeOutDuration(fadeOutDuration)
-    manager.setPremiumSegmentsEnabled(premiumSegmentsEnabled)
-    manager.setAudioBitrate(audioBitrate)
     manager.setAudioAttributes(audioAttrs)
 
     manager.playSound("test-sound-id-2")
@@ -57,80 +53,7 @@ class SoundPlayerManagerTest {
     fakeSoundPlayerFactory.builtInstances.values.forEach { soundPlayer ->
       assertEquals(fadeInDuration, soundPlayer.fadeInDuration)
       assertEquals(fadeOutDuration, soundPlayer.fadeOutDuration)
-      assertEquals(premiumSegmentsEnabled, soundPlayer.isPremiumSegmentsEnabled)
-      assertEquals(audioBitrate, soundPlayer.audioBitrate)
       assertEquals(audioAttrs, soundPlayer.audioAttributes)
-    }
-  }
-
-  @Test
-  fun setSoundPlayerFactory() {
-    data class SoundSpec(
-      val soundId: String,
-      val currentState: SoundPlayer.State,
-      val expectedStateIn: Set<SoundPlayer.State>,
-    )
-
-    val specs = listOf(
-      SoundSpec(
-        soundId = "test-sound-id-1",
-        currentState = SoundPlayer.State.BUFFERING,
-        expectedStateIn = setOf(SoundPlayer.State.BUFFERING, SoundPlayer.State.PLAYING),
-      ),
-      SoundSpec(
-        soundId = "test-sound-id-2",
-        currentState = SoundPlayer.State.PLAYING,
-        expectedStateIn = setOf(SoundPlayer.State.BUFFERING, SoundPlayer.State.PLAYING),
-      ),
-      SoundSpec(
-        soundId = "test-sound-id-3",
-        currentState = SoundPlayer.State.PAUSING,
-        expectedStateIn = setOf(SoundPlayer.State.PAUSING, SoundPlayer.State.PAUSED),
-      ),
-      SoundSpec(
-        soundId = "test-sound-id-4",
-        currentState = SoundPlayer.State.PAUSED,
-        expectedStateIn = setOf(SoundPlayer.State.PAUSING, SoundPlayer.State.PAUSED),
-      ),
-      SoundSpec(
-        soundId = "test-sound-id-5",
-        currentState = SoundPlayer.State.STOPPING,
-        expectedStateIn = setOf(SoundPlayer.State.STOPPING, SoundPlayer.State.STOPPED),
-      ),
-      SoundSpec(
-        soundId = "test-sound-id-6",
-        currentState = SoundPlayer.State.STOPPED,
-        expectedStateIn = setOf(SoundPlayer.State.STOPPING, SoundPlayer.State.STOPPED),
-      ),
-    )
-
-    specs.forEach { spec ->
-      manager.playSound(spec.soundId)
-      fakeSoundPlayerFactory.builtInstances
-        .getValue(spec.soundId)
-        .setStateTo(spec.currentState)
-    }
-
-    manager.setSoundPlayerFactory(fakeSoundPlayerFactory)
-    specs.forEach { spec ->
-      fakeSoundPlayerFactory.builtInstances
-        .getValue(spec.soundId)
-        .state
-        .also { assertTrue(it in spec.expectedStateIn) }
-    }
-
-    val newFakeSoundPlayerFactory = FakeSoundPlayer.Factory()
-    manager.setSoundPlayerFactory(newFakeSoundPlayerFactory)
-    fakeSoundPlayerFactory.builtInstances.values.forEach { soundPlayer ->
-      assertEquals(SoundPlayer.State.STOPPED, soundPlayer.state)
-    }
-
-    specs.forEach { spec ->
-      val newState = newFakeSoundPlayerFactory.builtInstances[spec.soundId]
-        ?.state
-        ?: SoundPlayer.State.STOPPED
-
-      assertTrue("for ${spec.soundId}, got $newState", newState in spec.expectedStateIn)
     }
   }
 

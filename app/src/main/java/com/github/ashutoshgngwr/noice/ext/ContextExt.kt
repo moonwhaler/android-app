@@ -7,12 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
-import android.net.ConnectivityManager
-import android.net.Network
-import android.net.NetworkCapabilities
-import android.net.NetworkRequest
 import android.net.Uri
-import android.os.Build
 import android.os.IBinder
 import android.provider.Settings
 import android.util.Log
@@ -86,54 +81,6 @@ fun Context.startAppDetailsSettingsActivity() {
   } catch (e: ActivityNotFoundException) {
     Log.w(this::class.simpleName, "startAppDetailsSettingsActivity: failed to start activity", e)
   }
-}
-
-/**
- * Returns a [callback flow][callbackFlow] that watches and emits device's internet connectivity
- * status for as long as it has a collector.
- */
-fun Context.getInternetConnectivityFlow(): Flow<Boolean> = callbackFlow {
-  val connectivityManager = requireNotNull(getSystemService<ConnectivityManager>())
-  trySend(
-    // emit initial state
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-      connectivityManager.getNetworkCapabilities(connectivityManager.activeNetwork)
-        ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-    } else {
-      @Suppress("DEPRECATION")
-      connectivityManager.activeNetworkInfo?.isConnectedOrConnecting
-    } ?: false
-  )
-
-  // observe network changes
-  val hasInternet = hashMapOf<Network, Boolean>()
-  val networkCallback = object : ConnectivityManager.NetworkCallback() {
-    override fun onAvailable(network: Network) {
-      hasInternet[network] = true
-      notifyChanged()
-    }
-
-    override fun onLost(network: Network) {
-      hasInternet.remove(network)
-      notifyChanged()
-    }
-
-    override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
-      hasInternet[network] = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-      notifyChanged()
-    }
-
-    private fun notifyChanged() {
-      trySend(hasInternet.values.any { it })
-    }
-  }
-
-  val networkRequest = NetworkRequest.Builder()
-    .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-    .build()
-
-  connectivityManager.registerNetworkCallback(networkRequest, networkCallback)
-  awaitClose { connectivityManager.unregisterNetworkCallback(networkCallback) }
 }
 
 fun Context.hasSelfPermission(permission: String): Boolean {

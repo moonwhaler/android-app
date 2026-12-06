@@ -11,11 +11,9 @@ dependencyResolutionManagement {
   repositories {
     google()
     mavenCentral()
-    maven { url "https://jitpack.io" }
   }
 }
 
-rootProject.name = 'noice-android'
+rootProject.name = "hush"
 
-include ':app'
-include ':api-client'
+include(":app")

@@ -9,9 +9,3 @@ data class PresetDto(
   val name: String,
   val soundStatesJson: String,
 )
-
-@Entity(tableName = "default_presets_sync_version")
-data class DefaultPresetsSyncVersionDto(
-  val version: Int,
-  @PrimaryKey val roomId: Int = 0,
-)

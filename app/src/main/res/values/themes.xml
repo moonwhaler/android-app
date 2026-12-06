@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-  <style name="Base.V21.Theme.App" parent="Theme.Material3.DayNight" />
-
-  <style name="Base.Compat.Theme.App" parent="Base.V21.Theme.App" />
-
-  <style name="Base.Theme.App" parent="Base.Compat.Theme.App" />
+  <style name="Base.Theme.App" parent="Theme.Material3.DayNight">
+    <item name="android:windowLightStatusBar">?attr/isLightTheme</item>
+    <item name="android:windowLightNavigationBar">?attr/isLightTheme</item>
+  </style>
 
   <style name="Theme.App" parent="Base.Theme.App">
     <item name="colorPrimary">@color/md_theme_primary</item>

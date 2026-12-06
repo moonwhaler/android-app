@@ -3,7 +3,6 @@ package com.github.ashutoshgngwr.noice.data
 import androidx.paging.PagingSource
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.github.ashutoshgngwr.noice.data.models.DefaultPresetsSyncVersionDto
 import com.github.ashutoshgngwr.noice.data.models.PresetDto
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.test.runTest
@@ -131,12 +130,5 @@ class PresetDaoTest {
     val random = presets.random()
     assertEquals(1, presetDao.countByName(random.name))
     assertEquals(0, presetDao.countByName("does not exist"))
-  }
-
-  @Test
-  fun saveAndGetDefaultPresetsSyncVersion() = runTest {
-    assertNull(presetDao.getDefaultPresetsSyncedVersion())
-    presetDao.saveDefaultPresetsSyncVersion(DefaultPresetsSyncVersionDto(10))
-    assertEquals(10, presetDao.getDefaultPresetsSyncedVersion())
   }
 }

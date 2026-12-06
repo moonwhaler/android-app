@@ -87,10 +87,6 @@ class HomeFragmentTest {
         expectVisible = false,
       ),
       TestCase(
-        currentDestinationId = R.id.account,
-        expectVisible = false,
-      ),
-      TestCase(
         currentDestinationId = R.id.presets,
         expectVisible = true,
       ),

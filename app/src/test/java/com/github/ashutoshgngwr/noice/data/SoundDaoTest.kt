@@ -2,7 +2,6 @@ package com.github.ashutoshgngwr.noice.data
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.github.ashutoshgngwr.noice.data.models.LibraryUpdateTimeDto
 import com.github.ashutoshgngwr.noice.data.models.SoundGroupDto
 import com.github.ashutoshgngwr.noice.data.models.SoundMetadataDto
 import com.github.ashutoshgngwr.noice.data.models.SoundSegmentDto
@@ -17,7 +16,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.IOException
-import java.util.*
 
 @RunWith(RobolectricTestRunner::class)
 class SoundDaoTest {
@@ -46,15 +44,6 @@ class SoundDaoTest {
     val tags = listOf(SoundTagDto("test-1", "Test 1"), SoundTagDto("test-2", "Test 2"))
     soundDao.saveTags(tags)
     assertEquals(tags, soundDao.listTags())
-  }
-
-  @Test
-  fun saveAndGetLibraryUpdateTime() = runTest {
-    assertNull(soundDao.getLibraryUpdateTime())
-
-    val now = Date()
-    soundDao.saveLibraryUpdateTime(LibraryUpdateTimeDto(now))
-    assertEquals(now, soundDao.getLibraryUpdateTime())
   }
 
   @Test
@@ -121,27 +110,13 @@ class SoundDaoTest {
     assertEquals(0, soundDao.listTags().size)
   }
 
-  @Test
-  fun saveMetadataAndCountPremium() = runTest {
-    soundDao.saveMetadata(buildSoundMetadata("test-1", isPremium = false))
-    soundDao.saveMetadata(buildSoundMetadata("test-2", isPremium = true))
-    soundDao.saveMetadata(buildSoundMetadata("test-3", isPremium = true))
-    assertEquals(2, soundDao.countPremium())
-  }
-
-  private fun buildSoundMetadata(
-    id: String,
-    groupId: String = "test",
-    isPremium: Boolean = false,
-  ): SoundMetadataDto {
+  private fun buildSoundMetadata(id: String, groupId: String = "test"): SoundMetadataDto {
     return SoundMetadataDto(
       id = id,
       groupId = groupId,
       name = "test",
       iconSvg = "test",
       maxSilence = 0,
-      isPremium = isPremium,
-      hasPremiumSegments = true,
     )
   }
 
@@ -150,7 +125,6 @@ class SoundDaoTest {
       soundId = soundId,
       name = name,
       basePath = "/",
-      isFree = true,
       isBridgeSegment = false,
       from = null,
       to = null,

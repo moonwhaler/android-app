@@ -14,7 +14,6 @@ import com.github.ashutoshgngwr.noice.models.Alarm
 import com.github.ashutoshgngwr.noice.models.Preset
 import com.github.ashutoshgngwr.noice.repository.AlarmRepository
 import com.github.ashutoshgngwr.noice.repository.PresetRepository
-import com.github.ashutoshgngwr.noice.repository.Resource
 import com.github.ashutoshgngwr.noice.repository.SettingsRepository
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -26,7 +25,6 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -93,7 +91,6 @@ class AlarmRingerServiceTest {
 
   @Test
   fun ringer() = runTest {
-    val presetTypeGenerated = 0
     val presetTypePredefined = 1
     val presetTypeRandom = 2
 
@@ -105,12 +102,6 @@ class AlarmRingerServiceTest {
     )
 
     val testCases = arrayOf(
-      TestCase(
-        alarm = buildAlarm(preset = null, false),
-        getRandomPreset = null,
-        expectedPresetType = presetTypeGenerated,
-        expectVibrate = false,
-      ),
       TestCase(
         alarm = buildAlarm(preset = null, true),
         getRandomPreset = Preset("preset-2", sortedMapOf()),
@@ -130,11 +121,6 @@ class AlarmRingerServiceTest {
       vibrator.cancel() // ShadowVibrator doesn't have an API to reset its state.
       advanceUntilIdle()
 
-      val generatedPreset = Preset("preset-3", sortedMapOf())
-      every {
-        presetRepositoryMock.generate(any(), any())
-      } returns flowOf(Resource.Success(generatedPreset))
-
       coEvery { presetRepositoryMock.getRandom() } returns testCase.getRandomPreset
       coEvery { alarmRepositoryMock.get(testCase.alarm.id) } returns testCase.alarm
 
@@ -149,7 +135,6 @@ class AlarmRingerServiceTest {
         playbackServiceControllerMock.setAudioUsage(SoundPlaybackService.Controller.AUDIO_USAGE_ALARM)
         playbackServiceControllerMock.playPreset(withArg { preset: Preset ->
           when (testCase.expectedPresetType) {
-            presetTypeGenerated -> assertEquals(generatedPreset, preset)
             presetTypeRandom -> assertEquals(testCase.getRandomPreset, preset)
             presetTypePredefined -> assertEquals(preset, testCase.alarm.preset)
             else -> throw UnsupportedOperationException()

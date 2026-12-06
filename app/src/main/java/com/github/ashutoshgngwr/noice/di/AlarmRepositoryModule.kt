@@ -33,9 +33,7 @@ object AlarmRepositoryModule {
     presetRepository: PresetRepository,
     settingsRepository: SettingsRepository,
   ): AlarmRepository {
-    val piFlags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-    } else PendingIntent.FLAG_UPDATE_CURRENT
+    val piFlags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 
     val piBuilder = object : AlarmRepository.PendingIntentBuilder {
       override fun buildShowIntent(alarm: Alarm): PendingIntent {
@@ -48,13 +46,7 @@ object AlarmRepositoryModule {
 
       override fun buildTriggerIntent(alarm: Alarm): PendingIntent {
         return AlarmRingerService.buildRingIntent(context, alarm.id)
-          .let { intent ->
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-              PendingIntent.getForegroundService(context, alarm.id, intent, piFlags)
-            } else {
-              PendingIntent.getService(context, alarm.id, intent, piFlags)
-            }
-          }
+          .let { PendingIntent.getForegroundService(context, alarm.id, it, piFlags) }
       }
     }
 

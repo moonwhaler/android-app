@@ -5,9 +5,6 @@ import android.content.SharedPreferences
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.test.core.app.ApplicationProvider
 import com.github.ashutoshgngwr.noice.R
-import com.github.ashutoshgngwr.noice.metrics.AnalyticsProvider
-import com.github.ashutoshgngwr.noice.metrics.CrashlyticsProvider
-import com.github.ashutoshgngwr.noice.models.AudioQuality
 import io.mockk.MockKAnnotations
 import io.mockk.every
 import io.mockk.impl.annotations.InjectionLookupType
@@ -30,8 +27,6 @@ class SettingsRepositoryTest {
   private lateinit var prefs: SharedPreferences
   private lateinit var prefsEditor: SharedPreferences.Editor
   private lateinit var context: Context
-  private lateinit var mockCrashlyticsProvider: CrashlyticsProvider
-  private lateinit var mockAnalyticsProvider: AnalyticsProvider
 
   @OverrideMockKs(InjectionLookupType.BY_NAME)
   private lateinit var settingsRepository: SettingsRepository
@@ -47,9 +42,7 @@ class SettingsRepositoryTest {
     }
 
     context = ApplicationProvider.getApplicationContext()
-    mockCrashlyticsProvider = mockk(relaxed = true)
-    mockAnalyticsProvider = mockk(relaxed = true)
-    settingsRepository = SettingsRepository(context, mockCrashlyticsProvider, mockAnalyticsProvider)
+    settingsRepository = SettingsRepository(context)
     MockKAnnotations.init(this)
   }
 
@@ -185,18 +178,6 @@ class SettingsRepositoryTest {
   }
 
   @Test
-  fun setShouldShareUsageData() {
-    val inputs = arrayOf(true, false)
-    for (input in inputs) {
-      settingsRepository.setShouldShareUsageData(input)
-      verify(exactly = 1) {
-        mockCrashlyticsProvider.setCollectionEnabled(input)
-        mockAnalyticsProvider.setCollectionEnabled(input)
-      }
-    }
-  }
-
-  @Test
   fun isMediaButtonsEnabledAsFlow() = runTest {
     val inputs = arrayOf(null, true, false)
     for (input in inputs) {
@@ -208,41 +189,6 @@ class SettingsRepositoryTest {
         input ?: context.resources.getBoolean(R.bool.enable_media_buttons_default_value),
         settingsRepository.isMediaButtonsEnabledAsFlow().firstOrNull(),
       )
-    }
-  }
-
-  @Test
-  fun setAudioQuality() {
-    val inputs = arrayOf(AudioQuality.LOW, AudioQuality.HIGH)
-    every { prefsEditor.putString(any(), any()) } returns prefsEditor
-    for (input in inputs) {
-      settingsRepository.setAudioQuality(input)
-      verify(exactly = 1) {
-        prefsEditor.putString(context.getString(R.string.audio_bitrate_key), input.bitrate)
-      }
-    }
-  }
-
-  @Test
-  fun getAudioQualityAsFlow() = runTest {
-    val inputs = arrayOf(
-      null,
-      AudioQuality.LOW.bitrate,
-      AudioQuality.HIGH.bitrate,
-    )
-
-    val outputs = arrayOf(
-      AudioQuality.MEDIUM,
-      AudioQuality.LOW,
-      AudioQuality.HIGH,
-    )
-
-    for (i in inputs.indices) {
-      every {
-        prefs.getString(context.getString(R.string.audio_bitrate_key), any())
-      } answers { inputs[i] ?: secondArg() }
-
-      assertEquals(outputs[i], settingsRepository.getAudioQualityAsFlow().firstOrNull())
     }
   }
 

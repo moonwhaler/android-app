@@ -69,10 +69,6 @@ class PresetShortcutHandlerActivity : AppCompatActivity() {
   }
 
   private fun reportShortcutUsage(shortcutID: String) {
-    if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.N_MR1) {
-      return
-    }
-
     getSystemService(ShortcutManager::class.java).also {
       it.reportShortcutUsed(shortcutID)
     }

@@ -126,23 +126,13 @@ class CountdownTextView @JvmOverloads constructor(
       R.style.TextAppearance_App_CountdownTextView
     }
 
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-      setTextAppearance(style)
-    } else {
-      @Suppress("DEPRECATION")
-      setTextAppearance(context, style)
-    }
+    setTextAppearance(style)
   }
 
   /**
    * Converts the HTML string to [Spanned]
    */
   private fun String.toSpanned(): Spanned {
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-      Html.fromHtml(this, Html.FROM_HTML_MODE_LEGACY)
-    } else {
-      @Suppress("DEPRECATION")
-      Html.fromHtml(this)
-    }
+    return Html.fromHtml(this, Html.FROM_HTML_MODE_LEGACY)
   }
 }

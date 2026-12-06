@@ -7,8 +7,6 @@ class FakeSoundPlayer private constructor() : SoundPlayer() {
 
   var fadeInDuration = Duration.ZERO; private set
   var fadeOutDuration = Duration.ZERO; private set
-  var isPremiumSegmentsEnabled = false; private set
-  var audioBitrate: String = "128k"; private set
   var audioAttributes: AudioAttributes? = null; private set
   var volume = 1F; private set
 
@@ -18,14 +16,6 @@ class FakeSoundPlayer private constructor() : SoundPlayer() {
 
   override fun setFadeOutDuration(duration: Duration) {
     fadeOutDuration = duration
-  }
-
-  override fun setPremiumSegmentsEnabled(enabled: Boolean) {
-    isPremiumSegmentsEnabled = enabled
-  }
-
-  override fun setAudioBitrate(bitrate: String) {
-    audioBitrate = bitrate
   }
 
   override fun setAudioAttributes(attrs: AudioAttributes) {

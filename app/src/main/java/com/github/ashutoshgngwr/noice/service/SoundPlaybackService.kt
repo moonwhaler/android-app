@@ -425,15 +425,11 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
       foreground: Boolean,
       intentBuilder: Intent.() -> Unit,
     ): PendingIntent {
-      val piFlags = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-        PendingIntent.FLAG_UPDATE_CURRENT
-      } else {
-        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-      }
+      val piFlags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 
       val intent = Intent(context, SoundPlaybackService::class.java)
       intentBuilder.invoke(intent)
-      return if (foreground && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      return if (foreground) {
         PendingIntent.getForegroundService(context, requestCode, intent, piFlags)
       } else {
         PendingIntent.getService(context, requestCode, intent, piFlags)

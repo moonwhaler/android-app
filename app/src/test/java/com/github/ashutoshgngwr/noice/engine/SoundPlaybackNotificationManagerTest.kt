@@ -28,7 +28,6 @@ class SoundPlaybackNotificationManagerTest {
   private lateinit var resumePiMock: PendingIntent
   private lateinit var pausePiMock: PendingIntent
   private lateinit var stopPiMock: PendingIntent
-  private lateinit var randomPresetPiMock: PendingIntent
   private lateinit var skipToNextPresetPiMock: PendingIntent
   private lateinit var skipToPrevPresetPiMock: PendingIntent
   private lateinit var manager: SoundPlaybackNotificationManager
@@ -45,7 +44,6 @@ class SoundPlaybackNotificationManagerTest {
     resumePiMock = mockk(relaxed = true)
     pausePiMock = mockk(relaxed = true)
     stopPiMock = mockk(relaxed = true)
-    randomPresetPiMock = mockk(relaxed = true)
     skipToNextPresetPiMock = mockk(relaxed = true)
     skipToPrevPresetPiMock = mockk(relaxed = true)
     manager = SoundPlaybackNotificationManager(
@@ -55,7 +53,6 @@ class SoundPlaybackNotificationManagerTest {
       resumePi = resumePiMock,
       pausePi = pausePiMock,
       stopPi = stopPiMock,
-      randomPresetPi = randomPresetPiMock,
       skipToNextPresetPi = skipToNextPresetPiMock,
       skipToPrevPresetPi = skipToPrevPresetPiMock,
     )
@@ -146,7 +143,7 @@ class SoundPlaybackNotificationManagerTest {
       TestCase(
         presetName = null,
         expectedContentTitle = context.getString(R.string.unsaved_preset),
-        expectedActionPis = listOf(randomPresetPiMock),
+        expectedActionPis = listOf(pausePiMock, stopPiMock),
       )
     ).forEach { testCase ->
       manager.setState(SoundPlayerManager.State.PLAYING)

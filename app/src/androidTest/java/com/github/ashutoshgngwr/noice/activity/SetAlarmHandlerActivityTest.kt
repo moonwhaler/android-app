@@ -4,14 +4,11 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.provider.AlarmClock
-import android.util.Log
 import androidx.test.core.app.ActivityScenario.launch
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.intent.Intents
 import androidx.test.espresso.intent.matcher.BundleMatchers.*
 import androidx.test.espresso.intent.matcher.IntentMatchers.*
-import androidx.work.Configuration
-import androidx.work.testing.WorkManagerTestInitHelper
 import com.github.ashutoshgngwr.noice.R
 import com.github.ashutoshgngwr.noice.di.AlarmRepositoryModule
 import com.github.ashutoshgngwr.noice.models.Alarm
@@ -44,14 +41,6 @@ class SetAlarmHandlerActivityTest {
 
   @Before
   fun setUp() {
-    // initialise work manager with a no-op executor
-    val context = ApplicationProvider.getApplicationContext<Context>()
-    Configuration.Builder()
-      .setMinimumLoggingLevel(Log.ERROR)
-      .setExecutor { } // no-op
-      .build()
-      .also { WorkManagerTestInitHelper.initializeTestWorkManager(context, it) }
-
     alarmRepositoryMock = mockk(relaxed = true)
   }
 

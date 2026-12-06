@@ -161,8 +161,6 @@ class PresetsFragment : Fragment(), PresetViewHolder.ViewController {
       ShortcutManagerCompat.requestPinShortcut(requireContext(), info, null)
     if (!result) {
       showErrorSnackBar(R.string.pinned_shortcut_creation_failed, snackBarAnchorView())
-    } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-      showSuccessSnackBar(R.string.pinned_shortcut_created, snackBarAnchorView())
     }
   }
 

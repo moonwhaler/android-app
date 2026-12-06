@@ -3,29 +3,18 @@ package com.github.ashutoshgngwr.noice.service
 import android.content.Intent
 import android.content.ServiceConnection
 import android.media.AudioManager
-import com.github.ashutoshgngwr.noice.cast.CastApiProvider
-import com.github.ashutoshgngwr.noice.cast.CastReceiverUiManager
-import com.github.ashutoshgngwr.noice.di.ApiClientModule
-import com.github.ashutoshgngwr.noice.di.CastApiProviderModule
 import com.github.ashutoshgngwr.noice.engine.AudioFocusManager
-import com.github.ashutoshgngwr.noice.engine.LocalSoundPlayer
 import com.github.ashutoshgngwr.noice.engine.SoundPlaybackMediaSession
 import com.github.ashutoshgngwr.noice.engine.SoundPlaybackNotificationManager
 import com.github.ashutoshgngwr.noice.engine.SoundPlayer
 import com.github.ashutoshgngwr.noice.engine.SoundPlayerManager
-import com.github.ashutoshgngwr.noice.engine.media.SoundDataSourceFactory
-import com.github.ashutoshgngwr.noice.models.AudioQuality
 import com.github.ashutoshgngwr.noice.models.Preset
 import com.github.ashutoshgngwr.noice.repository.PresetRepository
 import com.github.ashutoshgngwr.noice.repository.SettingsRepository
 import com.github.ashutoshgngwr.noice.repository.SoundRepository
-import com.github.ashutoshgngwr.noice.repository.SubscriptionRepository
-import com.trynoice.api.client.NoiceApiClient
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
-import dagger.hilt.android.testing.UninstallModules
-import io.mockk.clearMocks
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -34,7 +23,6 @@ import io.mockk.mockkConstructor
 import io.mockk.spyk
 import io.mockk.unmockkAll
 import io.mockk.verify
-import io.mockk.verifyOrder
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
@@ -56,10 +44,6 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 
 @HiltAndroidTest
-@UninstallModules(
-  CastApiProviderModule::class,
-  ApiClientModule::class,
-)
 @RunWith(RobolectricTestRunner::class)
 class SoundPlaybackServiceTest {
 
@@ -73,16 +57,7 @@ class SoundPlaybackServiceTest {
   internal lateinit var soundRepositoryMock: SoundRepository
 
   @BindValue
-  internal lateinit var subscriptionRepositoryMock: SubscriptionRepository
-
-  @BindValue
   internal lateinit var settingsRepositoryMock: SettingsRepository
-
-  @BindValue
-  internal lateinit var apiClientMock: NoiceApiClient
-
-  @BindValue
-  internal lateinit var castApiProviderMock: CastApiProvider
 
   private lateinit var robolectricServiceController: ServiceController<SoundPlaybackService>
   private lateinit var service: SoundPlaybackService
@@ -92,7 +67,6 @@ class SoundPlaybackServiceTest {
   fun setUp() {
     mockkConstructor(
       AudioFocusManager::class,
-      SoundDataSourceFactory::class,
       SoundPlaybackMediaSession::class,
       SoundPlaybackNotificationManager::class,
       SoundPlayerManager::class,
@@ -100,10 +74,7 @@ class SoundPlaybackServiceTest {
 
     presetRepositoryMock = mockk(relaxed = true)
     soundRepositoryMock = mockk(relaxed = true)
-    subscriptionRepositoryMock = mockk(relaxed = true)
     settingsRepositoryMock = mockk(relaxed = true)
-    apiClientMock = mockk(relaxed = true)
-    castApiProviderMock = mockk(relaxed = true)
   }
 
   @After
@@ -119,29 +90,6 @@ class SoundPlaybackServiceTest {
     service.sendBroadcast(Intent(AudioManager.ACTION_AUDIO_BECOMING_NOISY))
     ShadowLooper.idleMainLooper()
     verify(exactly = 1) { anyConstructed<SoundPlayerManager>().pause(any()) }
-  }
-
-  @Test
-  fun service_premiumStatusChange() {
-    val isSubscribedStateFlow = MutableStateFlow(false)
-    every { subscriptionRepositoryMock.isSubscribed() } returns isSubscribedStateFlow
-    every { settingsRepositoryMock.getAudioQualityAsFlow() } returns flowOf(AudioQuality.HIGH)
-    every { anyConstructed<SoundPlayerManager>().setPremiumSegmentsEnabled(any()) } returns Unit
-    every { anyConstructed<SoundDataSourceFactory>() setProperty "enableDownloadedSounds" value any<Boolean>() } returns Unit
-    every { anyConstructed<SoundPlayerManager>().setAudioBitrate(any()) } returns Unit
-    setUpServiceAndController()
-    verify(exactly = 1) {
-      anyConstructed<SoundPlayerManager>().setPremiumSegmentsEnabled(false)
-      anyConstructed<SoundDataSourceFactory>() setProperty "enableDownloadedSounds" value false
-      anyConstructed<SoundPlayerManager>().setAudioBitrate(SettingsRepository.FREE_AUDIO_QUALITY.bitrate)
-    }
-
-    isSubscribedStateFlow.value = true
-    verify(exactly = 1) {
-      anyConstructed<SoundPlayerManager>().setPremiumSegmentsEnabled(true)
-      anyConstructed<SoundDataSourceFactory>() setProperty "enableDownloadedSounds" value true
-      anyConstructed<SoundPlayerManager>().setAudioBitrate(AudioQuality.HIGH.bitrate)
-    }
   }
 
   @Test
@@ -226,105 +174,7 @@ class SoundPlaybackServiceTest {
   }
 
   @Test
-  fun service_audioQuality() {
-    val audioQualityStateFlow = MutableStateFlow(AudioQuality.LOW)
-    every { settingsRepositoryMock.getAudioQualityAsFlow() } returns audioQualityStateFlow
-    every { subscriptionRepositoryMock.isSubscribed() } returns flowOf(true)
-    every { anyConstructed<SoundPlayerManager>().setAudioBitrate(any()) } returns Unit
-
-    setUpServiceAndController()
-    listOf(
-      AudioQuality.LOW,
-      AudioQuality.MEDIUM,
-      AudioQuality.HIGH,
-      AudioQuality.ULTRA_HIGH,
-    ).forEach { audioQuality ->
-      audioQualityStateFlow.value = audioQuality
-      ShadowLooper.idleMainLooper()
-      verify(exactly = 1) { anyConstructed<SoundPlayerManager>().setAudioBitrate(audioQuality.bitrate) }
-    }
-  }
-
-  @Test
-  fun service_castSession() {
-    val castReceiverUiManagerMock = mockk<CastReceiverUiManager>(relaxed = true)
-    val castSoundPlayerFactoryMock = mockk<SoundPlayer.Factory>(relaxed = true)
-
-
-    every { castApiProviderMock.getReceiverUiManager() } returns castReceiverUiManagerMock
-    every { castApiProviderMock.getSoundPlayerFactory() } returns castSoundPlayerFactoryMock
-
-    lateinit var castSessionListener: CastApiProvider.SessionListener
-    every { castApiProviderMock.addSessionListener(any()) } answers {
-      castSessionListener = firstArg()
-    }
-
-    setUpServiceAndController()
-    every { anyConstructed<SoundPlayerManager>().setSoundPlayerFactory(any()) } returns Unit
-    castSessionListener.onCastSessionBegin()
-    verify(exactly = 1) {
-      anyConstructed<SoundPlayerManager>().setSoundPlayerFactory(castSoundPlayerFactoryMock)
-    }
-
-    listOf(
-      Pair(SoundPlayerManager.State.PLAYING, 0.2F),
-      Pair(SoundPlayerManager.State.PAUSING, 0.4F),
-      Pair(SoundPlayerManager.State.PAUSED, 0.6F),
-      Pair(SoundPlayerManager.State.STOPPING, 0.8F),
-      Pair(SoundPlayerManager.State.STOPPED, 1F),
-    ).forEach { (managerState, managerVolume) ->
-      clearMocks(castReceiverUiManagerMock)
-      service.onSoundPlayerManagerStateChange(managerState)
-      service.onSoundPlayerManagerVolumeChange(managerVolume)
-      verify(atLeast = 1) {
-        castReceiverUiManagerMock.setSoundPlayerManagerState(managerState, managerVolume)
-      }
-    }
-
-    listOf(
-      Triple("sound-1", SoundPlayer.State.BUFFERING, 0F),
-      Triple("sound-2", SoundPlayer.State.PLAYING, 0.2F),
-      Triple("sound-3", SoundPlayer.State.PAUSING, 0.4F),
-      Triple("sound-4", SoundPlayer.State.PAUSED, 0.6F),
-      Triple("sound-5", SoundPlayer.State.STOPPING, 0.8F),
-      Triple("sound-6", SoundPlayer.State.STOPPED, 1F),
-    ).forEach { (soundId, soundState, soundVolume) ->
-      clearMocks(castReceiverUiManagerMock)
-      service.onSoundStateChange(soundId, soundState)
-      service.onSoundVolumeChange(soundId, soundVolume)
-      verify(atLeast = 1) {
-        castReceiverUiManagerMock.setSoundPlayerState(soundId, soundState, soundVolume)
-      }
-    }
-
-    listOf(
-      Pair(Preset("test-preset-1", sortedMapOf("sound-1" to 1F, "sound-2" to 0.8F)), true),
-      Pair(Preset("test-preset-2", sortedMapOf("sound-3" to 0.6F, "sound-4" to 0.4F)), false),
-      Pair(Preset("test-preset-3", sortedMapOf("sound-5" to 0.2F, "sound-6" to 0F)), true),
-    ).forEach { (preset, isSaved) ->
-      clearMocks(castReceiverUiManagerMock, presetRepositoryMock)
-      every { anyConstructed<SoundPlayerManager>().getCurrentPreset() } returns preset.soundStates
-      every {
-        presetRepositoryMock.getBySoundStatesFlow(preset.soundStates)
-      } answers { flowOf(if (isSaved) preset else null) }
-
-      service.onCurrentPresetChange()
-      verify(atLeast = 1) { castReceiverUiManagerMock.setPresetName(if (isSaved) preset.name else null) }
-    }
-
-    castSessionListener.onCastSessionEnd()
-    verify(atLeast = 1) {
-      anyConstructed<SoundPlayerManager>().setSoundPlayerFactory(ofType(LocalSoundPlayer.Factory::class))
-    }
-  }
-
-  @Test
   fun service_mediaSession() {
-    lateinit var castSessionListener: CastApiProvider.SessionListener
-    every { castApiProviderMock.addSessionListener(any()) } answers {
-      castSessionListener = firstArg()
-    }
-
     every { anyConstructed<SoundPlaybackMediaSession>().setPresetName(any()) } returns Unit
     setUpServiceAndController()
     listOf(
@@ -342,19 +192,6 @@ class SoundPlaybackServiceTest {
         anyConstructed<SoundPlaybackMediaSession>()
           .setPresetName(if (isSaved) preset.name else null)
       }
-    }
-
-    val castVolumeProviderMock =
-      mockk<SoundPlaybackMediaSession.RemoteDeviceVolumeProvider>(relaxed = true)
-
-    every { castApiProviderMock.getVolumeProvider() } returns castVolumeProviderMock
-    every { anyConstructed<SoundPlaybackMediaSession>().setPlaybackToRemote(any()) } returns Unit
-    every { anyConstructed<SoundPlaybackMediaSession>().setPlaybackToLocal() } returns Unit
-    castSessionListener.onCastSessionBegin()
-    castSessionListener.onCastSessionEnd()
-    verifyOrder {
-      anyConstructed<SoundPlaybackMediaSession>().setPlaybackToRemote(castVolumeProviderMock)
-      anyConstructed<SoundPlaybackMediaSession>().setPlaybackToLocal()
     }
   }
 

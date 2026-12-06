@@ -8,8 +8,6 @@ import androidx.paging.map
 import androidx.room.withTransaction
 import com.github.ashutoshgngwr.noice.AppDispatchers
 import com.github.ashutoshgngwr.noice.data.AppDatabase
-import com.github.ashutoshgngwr.noice.data.models.DefaultPresetsSyncVersionDto
-import com.github.ashutoshgngwr.noice.di.AppCoroutineScope
 import com.github.ashutoshgngwr.noice.models.Preset
 import com.github.ashutoshgngwr.noice.models.PresetsExport
 import com.github.ashutoshgngwr.noice.models.toDomainEntity
@@ -18,10 +16,8 @@ import com.google.gson.Gson
 import com.google.gson.JsonIOException
 import com.google.gson.JsonParseException
 import com.google.gson.JsonSyntaxException
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.InputStream
 import java.io.InputStreamReader
@@ -36,13 +32,8 @@ import javax.inject.Singleton
 class PresetRepository @Inject constructor(
   private val appDb: AppDatabase,
   private val gson: Gson,
-  @AppCoroutineScope appScope: CoroutineScope,
   private val appDispatchers: AppDispatchers,
 ) {
-
-  init {
-    appScope.launch(appDispatchers.io) { syncDefaultPresets() }
-  }
 
   /**
    * Saves the given preset. It overwrites the existing preset with the same id if it exists.
@@ -199,17 +190,6 @@ class PresetRepository @Inject constructor(
       .toString()
   }
 
-  private suspend fun syncDefaultPresets() = appDb.withTransaction {
-    val syncFrom = 1 + (appDb.presets().getDefaultPresetsSyncedVersion() ?: -1)
-
-    DEFAULT_PRESETS.subList(syncFrom, DEFAULT_PRESETS.size)
-      .flatMap { gson.fromJson(it, Array<Preset>::class.java).toList() }
-      .forEach { save(it) }
-
-    appDb.presets()
-      .saveDefaultPresetsSyncVersion(DefaultPresetsSyncVersionDto(DEFAULT_PRESETS.size - 1))
-  }
-
   companion object {
     private const val URI_PARAM_VERSION = "v"
     private const val URI_PARAM_NAME = "n"
@@ -219,11 +199,5 @@ class PresetRepository @Inject constructor(
 
     const val URI_SCHEME = "noice"
     const val URI_AUTHORITY_PRESET = "preset"
-
-    /**
-     * A versioned map of default presets such that presets added in later versions can be added to
-     * an existing user's saved presets without recreating the ones that user had already deleted.
-     */
-    private val DEFAULT_PRESETS = emptyList<String>()
   }
 }

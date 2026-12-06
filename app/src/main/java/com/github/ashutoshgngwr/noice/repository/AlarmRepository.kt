@@ -61,13 +61,7 @@ class AlarmRepository(
       }
   }
 
-  fun canScheduleAlarms(): Boolean {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-      return alarmManager.canScheduleExactAlarms()
-    }
-
-    return true
-  }
+  fun canScheduleAlarms(): Boolean = alarmManager.canScheduleExactAlarms()
 
   suspend fun reportTrigger(alarmId: Int, isSnoozed: Boolean) {
     val alarm = get(alarmId) ?: return

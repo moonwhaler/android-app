@@ -35,8 +35,6 @@ class LocalSoundPlayerTest {
       name = "test-sound-name-1",
       iconSvg = "",
       maxSilence = 0,
-      isPremium = false,
-      hasPremiumSegments = true,
       tags = listOf(),
       sources = listOf(),
     ),
@@ -44,19 +42,16 @@ class LocalSoundPlayerTest {
       SoundSegment(
         name = "test-segment-1",
         basePath = "test-path-1",
-        isFree = true,
         isBridgeSegment = false,
       ),
       SoundSegment(
         name = "test-segment-2",
         basePath = "test-path-2",
-        isFree = false,
         isBridgeSegment = false,
       ),
       SoundSegment(
         name = "test-bridge-1",
         basePath = "test-bridge-path-1",
-        isFree = true,
         isBridgeSegment = true,
         from = "test-segment-1",
         to = "test-segment-1",
@@ -64,7 +59,6 @@ class LocalSoundPlayerTest {
       SoundSegment(
         name = "test-bridge-2",
         basePath = "test-bridge-path-2",
-        isFree = false,
         isBridgeSegment = true,
         from = "test-segment-1",
         to = "test-segment-2",
@@ -72,7 +66,6 @@ class LocalSoundPlayerTest {
       SoundSegment(
         name = "test-bridge-3",
         basePath = "test-bridge-path-3",
-        isFree = false,
         isBridgeSegment = true,
         from = "test-segment-2",
         to = "test-segment-2",
@@ -80,7 +73,6 @@ class LocalSoundPlayerTest {
       SoundSegment(
         name = "test-bridge-4",
         basePath = "test-bridge-path-4",
-        isFree = false,
         isBridgeSegment = true,
         from = "test-segment-2",
         to = "test-segment-1",
@@ -95,8 +87,6 @@ class LocalSoundPlayerTest {
       name = "test-sound-name-2",
       iconSvg = "",
       maxSilence = 60,
-      isPremium = false,
-      hasPremiumSegments = true,
       tags = listOf(),
       sources = listOf(),
     ),
@@ -104,13 +94,11 @@ class LocalSoundPlayerTest {
       SoundSegment(
         name = "test-segment-1",
         basePath = "test-path-1",
-        isFree = true,
         isBridgeSegment = false,
       ),
       SoundSegment(
         name = "test-segment-2",
         basePath = "test-path-2",
-        isFree = false,
         isBridgeSegment = false,
       ),
     )
@@ -162,56 +150,16 @@ class LocalSoundPlayerTest {
   }
 
   @Test
-  fun setPremiumSegmentsEnabled_setAudioBitrate() = runTest {
-    data class TestCase(
-      val isPremiumSegmentsEnabled: Boolean,
-      val bitrate: String,
-      val expectedPlaylistUriSuffixes: List<String>
-    )
+  fun queuedSegmentUris() = runTest {
+    val expectedPlaylistUris = contiguousSound.segments.map { "asset:///library/${it.path()}" }
+    val fakeMediaPlayer = FakeMediaPlayer()
+    LocalSoundPlayer(metadataSourceMock, fakeMediaPlayer, this).play()
+    advanceUntilIdle()
 
-    listOf(
-      TestCase(
-        isPremiumSegmentsEnabled = false,
-        bitrate = "128k",
-        expectedPlaylistUriSuffixes = contiguousSound.segments
-          .filter { it.isFree }
-          .map { it.path("128k") },
-      ),
-      TestCase(
-        isPremiumSegmentsEnabled = true,
-        bitrate = "128k",
-        expectedPlaylistUriSuffixes = contiguousSound.segments
-          .map { it.path("128k") },
-      ),
-      TestCase(
-        isPremiumSegmentsEnabled = false,
-        bitrate = "256k",
-        expectedPlaylistUriSuffixes = contiguousSound.segments
-          .filter { it.isFree }
-          .map { it.path("256k") },
-      ),
-      TestCase(
-        isPremiumSegmentsEnabled = true,
-        bitrate = "320k",
-        expectedPlaylistUriSuffixes = contiguousSound.segments
-          .map { it.path("320k") },
-      ),
-    ).forEach { testCase ->
-      val fakeMediaPlayer = FakeMediaPlayer()
-      val soundPlayer = LocalSoundPlayer(metadataSourceMock, fakeMediaPlayer, this)
-      advanceUntilIdle()
-      soundPlayer.play()
-      assertNotNull(fakeMediaPlayer.nextPlaylistItem())
-
-      soundPlayer.setPremiumSegmentsEnabled(testCase.isPremiumSegmentsEnabled)
-      soundPlayer.setAudioBitrate(testCase.bitrate)
-
-      repeat(10) {// ensure that random selection actually picks a premium segment.
-        val queuedUri = fakeMediaPlayer.nextPlaylistItem()
-        assertNotNull(queuedUri)
-        assertTrue(testCase.expectedPlaylistUriSuffixes.any { queuedUri?.endsWith(it) ?: false })
-        fakeMediaPlayer.consumeNextPlaylistItem()
-      }
+    repeat(10) {
+      val queuedUri = fakeMediaPlayer.nextPlaylistItem()
+      assertTrue(queuedUri in expectedPlaylistUris)
+      fakeMediaPlayer.consumeNextPlaylistItem()
     }
   }
 

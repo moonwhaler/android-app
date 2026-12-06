@@ -72,11 +72,7 @@ class AlarmRingerService : LifecycleService(), AudioFocusManager.Listener {
 
   private val notificationManager: NotificationManager by lazy { requireNotNull(getSystemService()) }
   private val vibrator: Vibrator by lazy {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-      requireNotNull(getSystemService<VibratorManager>()).defaultVibrator
-    } else {
-      requireNotNull(getSystemService())
-    }
+    requireNotNull(getSystemService<VibratorManager>()).defaultVibrator
   }
 
   private val wakeLock: PowerManager.WakeLock by lazy {
@@ -94,29 +90,27 @@ class AlarmRingerService : LifecycleService(), AudioFocusManager.Listener {
 
   override fun onCreate() {
     super.onCreate()
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-      Log.d(LOG_TAG, "onCreate: init notification channels")
-      createNotificationChannel(
-        channelId = CHANNEL_ID_RINGER,
-        importance = NotificationManager.IMPORTANCE_HIGH,
-        nameResId = R.string.notification_channel_alarm_primary__name,
-        descriptionResId = R.string.notification_channel_alarm_primary__description,
-      )
+    Log.d(LOG_TAG, "onCreate: init notification channels")
+    createNotificationChannel(
+      channelId = CHANNEL_ID_RINGER,
+      importance = NotificationManager.IMPORTANCE_HIGH,
+      nameResId = R.string.notification_channel_alarm_primary__name,
+      descriptionResId = R.string.notification_channel_alarm_primary__description,
+    )
 
-      createNotificationChannel(
-        channelId = CHANNEL_ID_PRIMING,
-        importance = NotificationManager.IMPORTANCE_LOW,
-        nameResId = R.string.notification_channel_alarm_priming__name,
-        descriptionResId = R.string.notification_channel_alarm_priming__description,
-      )
+    createNotificationChannel(
+      channelId = CHANNEL_ID_PRIMING,
+      importance = NotificationManager.IMPORTANCE_LOW,
+      nameResId = R.string.notification_channel_alarm_priming__name,
+      descriptionResId = R.string.notification_channel_alarm_priming__description,
+    )
 
-      createNotificationChannel(
-        channelId = CHANNEL_ID_MISSED,
-        importance = NotificationManager.IMPORTANCE_LOW,
-        nameResId = R.string.notification_channel_missed_alarms__name,
-        descriptionResId = R.string.notification_channel_missed_alarms__description,
-      )
-    }
+    createNotificationChannel(
+      channelId = CHANNEL_ID_MISSED,
+      importance = NotificationManager.IMPORTANCE_LOW,
+      nameResId = R.string.notification_channel_missed_alarms__name,
+      descriptionResId = R.string.notification_channel_missed_alarms__description,
+    )
   }
 
   override fun onDestroy() {
@@ -150,7 +144,6 @@ class AlarmRingerService : LifecycleService(), AudioFocusManager.Listener {
     defaultRingtonePlayer?.pause()
   }
 
-  @RequiresApi(Build.VERSION_CODES.O)
   private fun createNotificationChannel(
     channelId: String,
     importance: Int,
@@ -257,7 +250,7 @@ class AlarmRingerService : LifecycleService(), AudioFocusManager.Listener {
         .setUsage(VibrationAttributes.USAGE_ALARM)
         .build()
         .also { vibrator.vibrate(VibrationEffect.createWaveform(DEFAULT_VIBRATION_PATTERN, 0), it) }
-    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+    } else {
       AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_ALARM)
         .build()
@@ -265,11 +258,6 @@ class AlarmRingerService : LifecycleService(), AudioFocusManager.Listener {
           @Suppress("DEPRECATION")
           vibrator.vibrate(VibrationEffect.createWaveform(DEFAULT_VIBRATION_PATTERN, 0), it)
         }
-    } else {
-      AudioAttributes.Builder()
-        .setUsage(AudioAttributes.USAGE_ALARM)
-        .build()
-        .also { @Suppress("DEPRECATION") vibrator.vibrate(DEFAULT_VIBRATION_PATTERN, 0, it) }
     }
   }
 
@@ -391,9 +379,7 @@ class AlarmRingerService : LifecycleService(), AudioFocusManager.Listener {
     internal const val NOTIFICATION_ID_MISSED = 0x5
 
     private val DEFAULT_VIBRATION_PATTERN = longArrayOf(500, 500, 500, 500, 500)
-    private val PI_FLAGS = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-    } else PendingIntent.FLAG_UPDATE_CURRENT
+    private const val PI_FLAGS = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 
     fun buildRingIntent(context: Context, alarmId: Int): Intent {
       return Intent(context, AlarmRingerService::class.java)

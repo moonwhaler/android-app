@@ -5,7 +5,6 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import com.github.ashutoshgngwr.noice.data.models.DefaultPresetsSyncVersionDto
 import com.github.ashutoshgngwr.noice.data.models.PresetDto
 import kotlinx.coroutines.flow.Flow
 
@@ -50,10 +49,4 @@ abstract class PresetDao {
 
   @Query("SELECT COUNT(*) FROM preset WHERE name = :name")
   abstract suspend fun countByName(name: String): Int
-
-  @Insert(onConflict = OnConflictStrategy.REPLACE)
-  abstract suspend fun saveDefaultPresetsSyncVersion(dto: DefaultPresetsSyncVersionDto)
-
-  @Query("SELECT version FROM default_presets_sync_version LIMIT 1")
-  abstract suspend fun getDefaultPresetsSyncedVersion(): Int?
 }

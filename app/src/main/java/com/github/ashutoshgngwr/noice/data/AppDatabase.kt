@@ -5,7 +5,6 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverter
 import androidx.room.TypeConverters
 import com.github.ashutoshgngwr.noice.data.models.AlarmDto
-import com.github.ashutoshgngwr.noice.data.models.DefaultPresetsSyncVersionDto
 import com.github.ashutoshgngwr.noice.data.models.PresetDto
 import com.github.ashutoshgngwr.noice.data.models.SoundGroupDto
 import com.github.ashutoshgngwr.noice.data.models.SoundMetadataDto
@@ -25,7 +24,6 @@ import java.util.*
     SoundSourceDto::class,
     AlarmDto::class,
     PresetDto::class,
-    DefaultPresetsSyncVersionDto::class,
   ],
   version = 1,
 )

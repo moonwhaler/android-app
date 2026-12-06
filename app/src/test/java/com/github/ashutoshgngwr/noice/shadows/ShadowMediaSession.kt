@@ -47,12 +47,17 @@ class ShadowMediaSession : Player.Listener {
     player: Player,
     sessionActivity: PendingIntent?,
     customLayout: ImmutableList<CommandButton>,
+    mediaButtonPreferences: ImmutableList<CommandButton>,
+    commandButtonsForMediaItems: ImmutableList<CommandButton>,
     callback: MediaSession.Callback,
     tokenExtras: Bundle,
     sessionExtras: Bundle,
     bitmapLoader: BitmapLoader,
     playIfSuppressed: Boolean,
     isPeriodicPositionUpdateEnabled: Boolean,
+    libraryErrorReplicationMode: Int,
+    useLegacySurfaceHandling: Boolean,
+    sessionTag: String?,
   ) {
     invokeConstructor(
       MediaSession::class.java,
@@ -62,6 +67,8 @@ class ShadowMediaSession : Player.Listener {
       ReflectionHelpers.ClassParameter.from(Player::class.java, player),
       ReflectionHelpers.ClassParameter.from(PendingIntent::class.java, sessionActivity),
       ReflectionHelpers.ClassParameter.from(ImmutableList::class.java, customLayout),
+      ReflectionHelpers.ClassParameter.from(ImmutableList::class.java, mediaButtonPreferences),
+      ReflectionHelpers.ClassParameter.from(ImmutableList::class.java, commandButtonsForMediaItems),
       ReflectionHelpers.ClassParameter.from(MediaSession.Callback::class.java, callback),
       ReflectionHelpers.ClassParameter.from(Bundle::class.java, tokenExtras),
       ReflectionHelpers.ClassParameter.from(Bundle::class.java, sessionExtras),
@@ -71,6 +78,9 @@ class ShadowMediaSession : Player.Listener {
         Boolean::class.javaPrimitiveType,
         isPeriodicPositionUpdateEnabled,
       ),
+      ReflectionHelpers.ClassParameter.from(Int::class.javaPrimitiveType, libraryErrorReplicationMode),
+      ReflectionHelpers.ClassParameter.from(Boolean::class.javaPrimitiveType, useLegacySurfaceHandling),
+      ReflectionHelpers.ClassParameter.from(String::class.java, sessionTag),
     )
 
     this.player = player

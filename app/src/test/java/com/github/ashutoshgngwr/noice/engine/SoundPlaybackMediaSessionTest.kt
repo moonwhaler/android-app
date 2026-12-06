@@ -1,6 +1,8 @@
 package com.github.ashutoshgngwr.noice.engine
 
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.DeviceInfo
@@ -31,7 +33,7 @@ class SoundPlaybackMediaSessionTest {
     val context = ApplicationProvider.getApplicationContext<Context>()
     session = SoundPlaybackMediaSession(
       context = context,
-      sessionActivityPi = mockk(relaxed = true),
+      sessionActivityPi = PendingIntent.getActivity(context, 0, Intent(), PendingIntent.FLAG_IMMUTABLE),
     )
     mediaSessionShadow = Shadow.extract(session.session)
   }

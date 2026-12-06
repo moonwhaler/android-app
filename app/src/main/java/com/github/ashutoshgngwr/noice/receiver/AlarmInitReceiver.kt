@@ -39,9 +39,7 @@ class AlarmInitReceiver : BroadcastReceiver() {
     private const val LOG_TAG = "AlarmInitReceiver"
     private val ACCEPTABLE_INTENT_ACTIONS = setOfNotNull(
       ACTION_INIT,
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
-        AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED
-      else null,
+      AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED,
       Intent.ACTION_BOOT_COMPLETED,
       "android.intent.action.QUICKBOOT_POWERON",
       Intent.ACTION_TIME_CHANGED,

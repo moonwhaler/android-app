@@ -1,0 +1,94 @@
+# A synthetic pack for testing pack installation. Build: python3 tools/sounds/pack.py tools/sounds/test-pack
+[pack]
+id = "test_tones"
+version = 1
+name = "Test tones"
+description = "Synthetic tones and noise for testing sound packs."
+author = "Hush"
+homepage = "https://github.com/moonwhaler/android-app"
+
+[[sound]]
+key = "hum"
+name = "Low hum"
+description = "A steady low hum with a slow beat."
+group = "HOME"
+icon = "rumble"
+
+[sound.bed]
+lavfi = "sine=frequency=110:duration=40,volume=0.5,tremolo=f=0.5:d=0.3"
+length = 30.0
+crossfade = 3.0
+channels = 1
+
+[sound.bed.credit]
+title = "Synthetic test tone"
+author = "Hush"
+license = "CC0 1.0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+url = "https://github.com/moonwhaler/android-app/tree/main/tools/sounds/test-pack"
+
+[[sound]]
+key = "chimes"
+name = "Soft chimes"
+description = "Pink noise with chimes at random times."
+group = "NATURE"
+icon = "wind"
+
+[sound.bed]
+lavfi = "anoisesrc=color=pink:duration=30:amplitude=0.3"
+length = 20.0
+crossfade = 2.0
+
+[sound.bed.credit]
+title = "Synthetic test tone"
+author = "Hush"
+license = "CC0 1.0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+url = "https://github.com/moonwhaler/android-app/tree/main/tools/sounds/test-pack"
+
+[[sound.layer]]
+min_gap = 3.0
+max_gap = 8.0
+min_gain_db = -6.0
+max_pan = 0.8
+
+[[sound.layer.clip]]
+lavfi = "sine=frequency=880:duration=2,afade=t=out:st=0:d=2"
+length = 1.5
+
+[sound.layer.clip.credit]
+title = "Synthetic test tone"
+author = "Hush"
+license = "CC0 1.0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+url = "https://github.com/moonwhaler/android-app/tree/main/tools/sounds/test-pack"
+
+[[sound.layer.clip]]
+lavfi = "sine=frequency=1320:duration=2,afade=t=out:st=0:d=2"
+length = 1.5
+
+[sound.layer.clip.credit]
+title = "Synthetic test tone"
+author = "Hush"
+license = "CC0 1.0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+url = "https://github.com/moonwhaler/android-app/tree/main/tools/sounds/test-pack"
+
+[[sound]]
+key = "surf"
+name = "Brown surf"
+description = "Brown noise that swells like waves."
+group = "WATER"
+icon = "surf"
+
+[sound.bed]
+lavfi = "anoisesrc=color=brown:duration=40:amplitude=0.5,tremolo=f=0.1:d=0.6"
+length = 30.0
+crossfade = 4.0
+
+[sound.bed.credit]
+title = "Synthetic test tone"
+author = "Hush"
+license = "CC0 1.0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+url = "https://github.com/moonwhaler/android-app/tree/main/tools/sounds/test-pack"

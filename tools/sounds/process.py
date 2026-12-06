@@ -11,61 +11,20 @@ their crossfade length; the app crossfades it into the head at load time.
 import json
 import re
 import shutil
-import subprocess
 import sys
 import tomllib
-from pathlib import Path
 from xml.sax.saxutils import escape
 
-ROOT = Path(__file__).resolve().parent
-CACHE = ROOT / "cache"
+from common import ROOT, render_sound, validate_sound
+
 APP = ROOT.parent.parent / "app" / "src" / "main"
 ASSETS = APP / "assets" / "sounds"
 KOTLIN = APP / "java" / "com" / "nordinary" / "hush" / "engine" / "RecordedSounds.kt"
 STRINGS = APP / "res" / "values" / "strings_recorded_sounds.xml"
-RATE = 48_000
-BED_LOUDNESS = -23.0
-CLIP_LOUDNESS = -20.0
-PEAK_LIMIT = 0.89
 MAX_BYTES = 18 * 1024 * 1024
 GROUPS = {"WATER", "NATURE", "PLACES", "HOME"}
 ID_PATTERN = re.compile(r"^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$")
 ICON_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")
-MIN_CLIP_SECONDS = 0.1
-
-
-def ffmpeg(*args):
-    result = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-y", *args], capture_output=True, text=True)
-    if result.returncode != 0:
-        sys.exit(result.stderr)
-    return result.stderr
-
-
-def loudness(path):
-    """Integrated loudness in LUFS (ITU-R BS.1770 with gating)."""
-    log = ffmpeg("-i", str(path), "-af", "ebur128=framelog=quiet", "-f", "null", "-")
-    values = re.findall(r"I:\s+(-?[\d.]+) LUFS", log)
-    if not values or float(values[-1]) <= -70:
-        sys.exit(f"{path.name}: silent")
-    return float(values[-1])
-
-
-def render(source, start, frames, channels, target, gain_db, fades, out):
-    """Cuts frames at RATE from source, sets its loudness to target + gain_db and encodes Opus."""
-    raw = out.with_suffix(".wav")
-    cut = f"aresample={RATE},atrim=start_sample={round(start * RATE)},asetpts=PTS-STARTPTS,"
-    cut += f"atrim=end_sample={frames},apad=whole_len={frames}{fades}"
-    ffmpeg("-i", str(source), "-af", cut, "-ac", str(channels), "-c:a", "pcm_s16le", str(raw))
-    gain = target + gain_db - loudness(raw)
-    level = f"volume={gain:.2f}dB,alimiter=limit={PEAK_LIMIT}:level=false:latency=true"
-    bitrate = "80k" if channels == 2 else "48k"
-    ffmpeg("-i", str(raw), "-af", level, "-c:a", "libopus", "-b:a", bitrate, "-application", "audio", str(out))
-    raw.unlink()
-
-
-def credit(sound_id):
-    meta = json.loads((CACHE / f"{sound_id}.json").read_text())
-    return meta["name"], meta["username"], meta["spdx"], meta["license"], meta["url"]
 
 
 def android_text(text):
@@ -85,56 +44,27 @@ def validate(sounds):
         if not ID_PATTERN.match(sound_id) or sound_id in ids:
             sys.exit(f"invalid or duplicate id: {sound_id!r}")
         ids.add(sound_id)
-        if sound.get("group") not in GROUPS or not ICON_PATTERN.match(sound.get("icon", "")):
-            sys.exit(f"{sound_id}: invalid group or icon")
-        if "bed" not in sound and not sound.get("layer"):
-            sys.exit(f"{sound_id}: needs a bed or a layer")
-        if "bed" in sound:
-            bed = sound["bed"]
-            if not 0 < bed["crossfade"] <= bed["length"]:
-                sys.exit(f"{sound_id}: crossfade must be positive and at most the loop length")
-        for layer in sound.get("layer", []):
-            if not 0 <= layer["min_gap"] <= layer["max_gap"] or layer["max_gap"] <= 0:
-                sys.exit(f"{sound_id}: invalid gap range")
-            if layer.get("min_gain_db", 0.0) > layer.get("max_gain_db", 0.0) or layer.get("max_overlap", 2) < 1:
-                sys.exit(f"{sound_id}: invalid layer level or overlap")
-            if not 0 <= layer.get("max_pan", 0.5) <= 1:
-                sys.exit(f"{sound_id}: max_pan must be within 0 and 1")
-            if not layer.get("clip") or any(clip["length"] < MIN_CLIP_SECONDS for clip in layer["clip"]):
-                sys.exit(f"{sound_id}: layers need clips of at least {MIN_CLIP_SECONDS} s")
+        if not ICON_PATTERN.match(sound.get("icon", "")):
+            sys.exit(f"{sound_id}: invalid icon")
+        validate_sound(sound_id, sound, GROUPS)
 
 
 def process_sound(sound):
     sound_id = sound["id"]
-    folder = ASSETS / sound_id
-    folder.mkdir(parents=True)
-    credits = []
-    bed_code = "null"
-    if "bed" in sound:
-        bed = sound["bed"]
-        frames = round((bed["length"] + bed["crossfade"]) * RATE)
-        path = folder / "bed.opus"
-        render(CACHE / f"{bed['freesound']}.ogg", bed.get("start", 0.0), frames, bed.get("channels", 2),
-               BED_LOUDNESS, bed.get("gain_db", 0.0), "", path)
-        credits.append(credit(bed["freesound"]))
-        bed_code = (f'BedSpec(ClipRef(ClipSource.Asset("sounds/{sound_id}/bed.opus"), {frames}), '
-                    f'{round(bed["crossfade"] * RATE)})')
+
+    def names(kind, layer, clip):
+        return "bed.opus" if kind == "bed" else f"layer{layer}-{clip}.opus"
+
+    bed, layers, credits = render_sound(sound, ROOT, ASSETS / sound_id, names)
+    asset = f'ClipSource.Asset("sounds/{sound_id}/{{}}")'
+    bed_code = "null" if bed is None else f"BedSpec(ClipRef({asset.format(bed[0])}, {bed[1]}), {bed[2]})"
     layer_codes = []
-    for layer_index, layer in enumerate(sound.get("layer", [])):
-        clip_codes = []
-        for clip_index, clip in enumerate(layer["clip"]):
-            frames = round(clip["length"] * RATE)
-            path = folder / f"layer{layer_index}-{clip_index}.opus"
-            fades = f",afade=t=in:d=0.005,afade=t=out:st={clip['length'] - 0.05:.3f}:d=0.05"
-            render(CACHE / f"{clip['freesound']}.ogg", clip.get("start", 0.0), frames, clip.get("channels", 1),
-                   CLIP_LOUDNESS, clip.get("gain_db", 0.0), fades, path)
-            credits.append(credit(clip["freesound"]))
-            clip_codes.append(f'ClipRef(ClipSource.Asset("sounds/{sound_id}/{path.name}"), {frames})')
-        params = (f'LayerParams({layer["min_gap"]}F, {layer["max_gap"]}F, {layer.get("min_gain_db", 0.0)}F, '
-                  f'{layer.get("max_gain_db", 0.0)}F, {layer.get("max_pan", 0.5)}F, {layer.get("max_overlap", 2)})')
-        layer_codes.append(f"LayerSpec(listOf({', '.join(clip_codes)}), {params})")
-    unique = list(dict.fromkeys(credits))
-    credit_code = ", ".join(f"Credit({', '.join(kotlin_string(part) for part in c)})" for c in unique)
+    for params, clips in layers:
+        clip_codes = ", ".join(f"ClipRef({asset.format(file)}, {frames})" for file, frames in clips)
+        params_code = (f'LayerParams({params["min_gap"]}F, {params["max_gap"]}F, {params["min_gain_db"]}F, '
+                       f'{params["max_gain_db"]}F, {params["max_pan"]}F, {params["max_overlap"]})')
+        layer_codes.append(f"LayerSpec(listOf({clip_codes}), {params_code})")
+    credit_code = ", ".join(f"Credit({', '.join(kotlin_string(part) for part in c)})" for c in credits)
     key = sound_id.replace(".", "_")
     return f"""  SoundCatalog.recorded(
     id = "{sound_id}",
@@ -154,6 +84,7 @@ def main():
     validate(sounds)
     if ASSETS.exists():
         shutil.rmtree(ASSETS)
+    ASSETS.mkdir(parents=True)
     entries = "".join(process_sound(sound) for sound in sounds)
     size = sum(f.stat().st_size for f in ASSETS.rglob("*.opus"))
     if size > MAX_BYTES:

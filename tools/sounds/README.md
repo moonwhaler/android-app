@@ -1,4 +1,4 @@
-# Bundled sounds
+# Bundled sounds and sound packs
 
 Recorded sounds are built from Freesound recordings licensed under CC0 1.0, CC BY 3.0 or CC BY 4.0. `sounds.toml`
 lists them; two scripts turn the list into Opus files in `app/src/main/assets/sounds` and the matching catalog
@@ -51,7 +51,7 @@ max_pan = 0.6                  # random stereo position in [-max_pan, max_pan], 
 max_overlap = 2                # events that may sound at once, default 2
 
 [[sound.layer.clip]]           # repeatable
-freesound = 234567
+freesound = 234567             # or file = "path" or lavfi = "ffmpeg source", see Clip sources
 start = 12.5                   # default 0
 length = 3.0                   # at least 0.1
 channels = 1                   # default 1
@@ -60,3 +60,55 @@ gain_db = 0.0                  # level relative to -20 LUFS, default 0
 
 Beds are normalised to an integrated loudness of -23 LUFS and layer clips to -20 LUFS; both are limited to a sample
 peak of -1 dBFS before encoding. Stereo files are encoded at 80 kbit/s, mono files at 48 kbit/s.
+
+## Clip sources
+
+Every bed and clip takes exactly one source:
+
+- `freesound = <id>`: a recording fetched by `fetch.py`, credited from its Freesound metadata.
+- `file = "path"`: an audio file, relative to the directory of the TOML file.
+- `lavfi = "..."`: an ffmpeg lavfi source, for synthetic audio.
+
+`file` and `lavfi` sources need a credit table:
+
+```toml
+[sound.bed.credit]             # or [sound.layer.clip.credit]
+title = "Night garden"
+author = "Jane Doe"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0/"
+url = "https://example.com/night-garden"
+```
+
+## Sound packs
+
+A sound pack is a `.hushpack` file: a zip archive with `manifest.json` and Opus clips. Hush installs packs from its
+pack index and from the latest release of a GitHub repository that has a `.hushpack` asset.
+
+```sh
+python3 tools/sounds/pack.py <pack dir> [output dir]
+```
+
+`pack.py` reads `<pack dir>/pack.toml`, renders the sounds with the rules above, writes
+`<id>-<version>.hushpack` to the output directory (default `<pack dir>/build`) and prints the pack's index entry with
+its size and SHA-256. Packs are limited to 200 sounds and 300 MiB. `test-pack` holds a synthetic pack.
+
+```toml
+[pack]
+id = "night_garden"            # lowercase letters, digits and _, at most 40 characters; never change it
+version = 1                    # increase for every release; Hush offers higher versions as updates
+name = "Night garden"
+description = "Crickets, a fountain and wind in the trees."
+author = "Jane Doe"
+homepage = "https://example.com" # optional
+
+[[sound]]
+key = "crickets"               # unique in the pack; stored in presets, never change it
+name = "Crickets"
+description = "Crickets on a warm night."
+group = "NATURE"               # NOISE, WATER, NATURE, PLACES or HOME
+icon = "wind"                  # optional: noise, rain, rumble, surf or wind; default: the group's icon
+                               # bed and layers as for bundled sounds
+```
+
+A sound dropped in a new version is removed from presets when the update is installed.

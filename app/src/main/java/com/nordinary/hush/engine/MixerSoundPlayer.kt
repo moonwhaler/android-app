@@ -6,6 +6,7 @@ import androidx.media3.common.AudioAttributes
 import com.nordinary.hush.engine.mixer.FadeEnd
 import com.nordinary.hush.engine.mixer.Mixer
 import com.nordinary.hush.engine.source.SoundSourceFactory
+import com.nordinary.hush.engine.source.recorded.ClipLoader
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -110,13 +111,18 @@ class MixerSoundPlayer @VisibleForTesting constructor(
   private fun gain(): Float = volume * volume
 
   /**
-   * Builds [MixerSoundPlayer]s for the sounds in [SoundCatalog].
+   * Builds [MixerSoundPlayer]s for the sounds in [SoundCatalog], loading recorded clips through
+   * [clipLoader].
    */
-  class Factory(private val mixer: Mixer, private val scope: CoroutineScope) : SoundPlayer.Factory {
+  class Factory(
+    private val mixer: Mixer,
+    private val scope: CoroutineScope,
+    private val clipLoader: ClipLoader,
+  ) : SoundPlayer.Factory {
 
     override fun buildPlayer(soundId: String): SoundPlayer? {
       val entry = SoundCatalog.find(soundId) ?: return null
-      return MixerSoundPlayer(entry.sourceFactory, mixer, scope, Random.nextLong())
+      return MixerSoundPlayer(entry.sourceFactory(clipLoader), mixer, scope, Random.nextLong())
     }
   }
 

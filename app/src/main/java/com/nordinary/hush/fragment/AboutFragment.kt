@@ -15,6 +15,7 @@ import com.mikepenz.aboutlibraries.entity.Library
 import com.mikepenz.aboutlibraries.util.SpecialButton
 import com.nordinary.hush.BuildConfig
 import com.nordinary.hush.R
+import com.nordinary.hush.engine.SoundCatalog
 import com.nordinary.hush.ext.startCustomTab
 import mehdi.sakout.aboutpage.AboutPage
 import mehdi.sakout.aboutpage.Element
@@ -61,6 +62,18 @@ class AboutFragment : Fragment(), LibsConfiguration.LibsListener {
           getString(R.string.upstream_github_url),
         ),
       )
+
+      val credits = SoundCatalog.entries.flatMap { it.info.credits }.distinctBy { it.url }
+      if (credits.isNotEmpty()) addGroup(getString(R.string.sound_recordings))
+      credits.forEach { credit ->
+        addItem(
+          buildElement(
+            R.drawable.round_copyright_24,
+            getString(R.string.sound_credit, credit.title, credit.author, credit.license),
+            credit.url,
+          ),
+        )
+      }
 
       addGroup(getString(R.string.third_party_attributions))
       addItem(

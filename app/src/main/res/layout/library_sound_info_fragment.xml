@@ -35,11 +35,27 @@
       android:layout_height="16dp" />
 
     <TextView
+      android:id="@+id/generated"
       style="@style/Widget.App.LibrarySoundInfo.LineItem"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
       android:text="@string/sound_generated"
       app:drawableStartCompat="@drawable/round_repeat_24" />
+
+    <LinearLayout
+      android:id="@+id/credits"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:orientation="vertical">
+
+      <TextView
+        style="@style/Widget.App.LibrarySoundInfo.LineItem"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/sound_recorded"
+        app:drawableStartCompat="@drawable/round_copyright_24" />
+
+    </LinearLayout>
 
     <Space
       android:layout_width="match_parent"

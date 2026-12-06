@@ -49,10 +49,12 @@ class LibraryFragmentTest {
     onView(withId(R.id.sound_list))
       .check(matches(hasDescendant(withText(R.string.sound_group_noise))))
       .check(matches(hasDescendant(withText(R.string.sound_noise_white))))
-      .perform(RecyclerViewActions.scrollToPosition<RecyclerView.ViewHolder>(11))
-      .check(matches(hasDescendant(withText(R.string.sound_texture_rain))))
+      .perform(RecyclerViewActions.scrollToPosition<RecyclerView.ViewHolder>(12))
+      .check(matches(hasDescendant(withText(R.string.sound_group_nature))))
+      .check(matches(hasDescendant(withText(R.string.sound_texture_wind))))
       .perform(RecyclerViewActions.scrollToPosition<RecyclerView.ViewHolder>(7))
-      .check(matches(hasDescendant(withText(R.string.sound_group_texture))))
+      .check(matches(hasDescendant(withText(R.string.sound_group_water))))
+      .check(matches(hasDescendant(withText(R.string.sound_texture_rain))))
   }
 
   @Test

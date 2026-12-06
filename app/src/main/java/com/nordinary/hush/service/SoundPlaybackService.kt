@@ -30,6 +30,7 @@ import com.nordinary.hush.engine.SoundPlayer
 import com.nordinary.hush.engine.SoundPlayerManager
 import com.nordinary.hush.engine.mixer.AudioMixer
 import com.nordinary.hush.engine.mixer.AudioTrackSink
+import com.nordinary.hush.engine.source.recorded.AssetClipLoader
 import com.nordinary.hush.ext.bindServiceCallbackFlow
 import com.nordinary.hush.ext.getSerializableCompat
 import com.nordinary.hush.models.Preset
@@ -107,7 +108,7 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
   private val audioFocusManager: AudioFocusManager by lazy { AudioFocusManager(this) }
   private val soundPlayerManager: SoundPlayerManager by lazy {
     SoundPlayerManager(
-      soundPlayerFactory = MixerSoundPlayer.Factory(audioMixer, lifecycleScope),
+      soundPlayerFactory = MixerSoundPlayer.Factory(audioMixer, lifecycleScope, AssetClipLoader(assets)),
       audioFocusManager = audioFocusManager,
       listener = this,
     )

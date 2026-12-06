@@ -17,6 +17,14 @@
     <item name="icon">@drawable/round_add_24</item>
   </style>
 
+  <style name="Widget.App.LibrarySoundInfo.Credit" parent="android:Widget.TextView">
+    <item name="android:gravity">center_vertical</item>
+    <item name="android:minHeight">48dp</item>
+    <item name="android:paddingStart">36dp</item>
+    <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+    <item name="android:textColorLink">?attr/colorPrimary</item>
+  </style>
+
   <style name="Widget.App.LibrarySoundInfo.LineItem" parent="android:Widget.TextView">
     <item name="android:drawablePadding">12dp</item>
     <item name="android:gravity">center_vertical</item>

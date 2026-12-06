@@ -15,6 +15,10 @@ import com.nordinary.hush.engine.source.SurfSource
 import com.nordinary.hush.engine.source.VioletNoise
 import com.nordinary.hush.engine.source.WhiteNoise
 import com.nordinary.hush.engine.source.WindSource
+import com.nordinary.hush.engine.source.recorded.ClipLoader
+import com.nordinary.hush.engine.source.recorded.RecordedSourceFactory
+import com.nordinary.hush.engine.source.recorded.RecordedSpec
+import com.nordinary.hush.models.Credit
 import com.nordinary.hush.models.Preset
 import com.nordinary.hush.models.SoundGroup
 import com.nordinary.hush.models.SoundInfo
@@ -31,29 +35,33 @@ object SoundCatalog {
     noise("noise.grey", R.string.sound_noise_grey, R.string.sound_noise_grey_description, ::GreyNoise),
     noise("noise.blue", R.string.sound_noise_blue, R.string.sound_noise_blue_description, ::BlueNoise),
     noise("noise.violet", R.string.sound_noise_violet, R.string.sound_noise_violet_description, ::VioletNoise),
-    texture(
+    generated(
       "texture.wind",
+      SoundGroup.NATURE,
       R.string.sound_texture_wind,
       R.string.sound_texture_wind_description,
       R.drawable.ic_sound_wind,
       ::WindSource,
     ),
-    texture(
+    generated(
       "texture.rumble",
+      SoundGroup.WATER,
       R.string.sound_texture_rumble,
       R.string.sound_texture_rumble_description,
       R.drawable.ic_sound_rumble,
       ::RumbleSource,
     ),
-    texture(
+    generated(
       "texture.surf",
+      SoundGroup.WATER,
       R.string.sound_texture_surf,
       R.string.sound_texture_surf_description,
       R.drawable.ic_sound_surf,
       ::SurfSource,
     ),
-    texture(
+    generated(
       "texture.rain",
+      SoundGroup.WATER,
       R.string.sound_texture_rain,
       R.string.sound_texture_rain_description,
       R.drawable.ic_sound_rain,
@@ -79,27 +87,45 @@ object SoundCatalog {
     @StringRes nameRes: Int,
     @StringRes descriptionRes: Int,
     generator: (Int, Long) -> SoundSource,
-  ) = entry(id, SoundGroup.NOISE, nameRes, descriptionRes, R.drawable.ic_sound_noise, generator)
+  ) = generated(id, SoundGroup.NOISE, nameRes, descriptionRes, R.drawable.ic_sound_noise, generator)
 
-  private fun texture(
-    id: String,
-    @StringRes nameRes: Int,
-    @StringRes descriptionRes: Int,
-    @DrawableRes iconRes: Int,
-    generator: (Int, Long) -> SoundSource,
-  ) = entry(id, SoundGroup.TEXTURE, nameRes, descriptionRes, iconRes, generator)
-
-  private fun entry(
+  private fun generated(
     id: String,
     group: SoundGroup,
     @StringRes nameRes: Int,
     @StringRes descriptionRes: Int,
     @DrawableRes iconRes: Int,
     generator: (Int, Long) -> SoundSource,
-  ) = Entry(
-    SoundInfo(id, group, nameRes, descriptionRes, iconRes),
-    SoundSourceFactory { sampleRate, seed -> generator(sampleRate, seed) },
-  )
+  ) = Entry(SoundInfo(id, group, nameRes, descriptionRes, iconRes), Source.Generated(generator))
 
-  class Entry(val info: SoundInfo, val sourceFactory: SoundSourceFactory)
+  /**
+   * A sound recorded from the works in [credits].
+   */
+  internal fun recorded(
+    id: String,
+    group: SoundGroup,
+    @StringRes nameRes: Int,
+    @StringRes descriptionRes: Int,
+    @DrawableRes iconRes: Int,
+    credits: List<Credit>,
+    spec: RecordedSpec,
+  ) = Entry(SoundInfo(id, group, nameRes, descriptionRes, iconRes, credits), Source.Recorded(spec))
+
+  class Entry(val info: SoundInfo, val source: Source) {
+
+    /**
+     * Returns the factory of this sound's sources. Recorded sounds load their clips through
+     * [loader].
+     */
+    fun sourceFactory(loader: ClipLoader): SoundSourceFactory = when (source) {
+      is Source.Generated -> SoundSourceFactory { sampleRate, seed -> source.generator(sampleRate, seed) }
+      is Source.Recorded -> RecordedSourceFactory(source.spec, loader)
+    }
+  }
+
+  sealed interface Source {
+    class Generated(val generator: (Int, Long) -> SoundSource) : Source
+
+    class Recorded(val spec: RecordedSpec) : Source
+  }
 }

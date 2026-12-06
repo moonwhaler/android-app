@@ -1,11 +1,17 @@
 package com.nordinary.hush.fragment
 
 import android.os.Bundle
+import android.text.TextUtils
+import android.text.method.LinkMovementMethod
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
+import androidx.core.text.HtmlCompat
+import androidx.core.view.isVisible
 import androidx.navigation.fragment.navArgs
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.nordinary.hush.R
 import com.nordinary.hush.databinding.LibrarySoundInfoFragmentBinding
 
 class LibrarySoundInfoFragment : BottomSheetDialogFragment() {
@@ -19,8 +25,28 @@ class LibrarySoundInfoFragment : BottomSheetDialogFragment() {
   }
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-    binding.name.setText(args.info.nameRes)
-    binding.description.setText(args.info.descriptionRes)
+    val info = args.info
+    binding.name.setText(info.nameRes)
+    binding.description.setText(info.descriptionRes)
+    binding.generated.isVisible = info.credits.isEmpty()
+    binding.credits.isVisible = info.credits.isNotEmpty()
+    info.credits.forEach { credit ->
+      binding.credits.addView(
+        TextView(requireContext(), null, 0, R.style.Widget_App_LibrarySoundInfo_Credit).apply {
+          val html = getString(
+            R.string.sound_credit_html,
+            credit.url,
+            TextUtils.htmlEncode(credit.title),
+            TextUtils.htmlEncode(credit.author),
+            credit.licenseUrl,
+            TextUtils.htmlEncode(credit.license),
+          )
+          text = HtmlCompat.fromHtml(html, HtmlCompat.FROM_HTML_MODE_COMPACT)
+          movementMethod = LinkMovementMethod.getInstance()
+        },
+      )
+    }
+
     binding.dismiss.setOnClickListener { dismiss() }
   }
 }

@@ -23,7 +23,7 @@ class EngineIntegrationTest {
   private val mixer = AudioMixer(sinks, Executor { mainQueue.add(it) }, idleTimeout = 50.milliseconds)
   private val listener = mockk<SoundPlayerManager.Listener>(relaxed = true)
   private val manager = SoundPlayerManager(
-    MixerSoundPlayer.Factory(mixer, CoroutineScope(Job())),
+    MixerSoundPlayer.Factory(mixer, CoroutineScope(Job())) { error("no recorded sounds in this test") },
     mockk(relaxed = true) { every { hasFocus } returns true },
     listener,
   )

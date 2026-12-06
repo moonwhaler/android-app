@@ -132,7 +132,10 @@
     <string name="browser_app_not_found">Uh-oh! It looks like you don\'t have a browser app on your device.</string>
     <string name="based_on">Based on</string>
     <string name="sound_group_noise">Noise</string>
-    <string name="sound_group_texture">Textures</string>
+    <string name="sound_group_water">Water &amp; weather</string>
+    <string name="sound_group_nature">Nature</string>
+    <string name="sound_group_places">Places &amp; transport</string>
+    <string name="sound_group_home">Home &amp; mechanical</string>
     <string name="sound_noise_white">White noise</string>
     <string name="sound_noise_white_description">Equal energy at every frequency. A bright, even hiss that masks sudden noises.</string>
     <string name="sound_noise_pink">Pink noise</string>
@@ -154,4 +157,8 @@
     <string name="sound_texture_rain">Rain</string>
     <string name="sound_texture_rain_description">Steady rain with drops pattering close by.</string>
     <string name="sound_generated">Generated on your device. It plays endlessly and never repeats.</string>
+    <string name="sound_recorded">Adapted from these recordings:</string>
+    <string name="sound_credit">%1$s by %2$s (%3$s)</string>
+    <string name="sound_credit_html">&lt;a href="%1$s"&gt;%2$s&lt;/a&gt; by %3$s (&lt;a href="%4$s"&gt;%5$s&lt;/a&gt;)</string>
+    <string name="sound_recordings">Sound recordings</string>
 </resources>

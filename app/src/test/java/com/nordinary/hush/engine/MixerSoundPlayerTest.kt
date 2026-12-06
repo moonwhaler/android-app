@@ -186,7 +186,7 @@ class MixerSoundPlayerTest {
 
   @Test
   fun factory_buildsPlayersForCatalogSoundsOnly() {
-    val factory = MixerSoundPlayer.Factory(mixer, scope)
+    val factory = MixerSoundPlayer.Factory(mixer, scope) { error("no recorded sounds in this test") }
     assertNotNull(factory.buildPlayer("noise.white"))
     assertNull(factory.buildPlayer("crickets"))
   }

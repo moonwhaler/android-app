@@ -23,9 +23,6 @@ abstract class PresetDao {
   @Query("SELECT * FROM preset WHERE id = :presetId")
   abstract suspend fun getById(presetId: String): PresetDto?
 
-  @Query("SELECT * FROM preset ORDER BY RANDOM() LIMIT 1")
-  abstract suspend fun getRandom(): PresetDto?
-
   @Query("SELECT * FROM preset WHERE soundStatesJson = :soundStatesJson LIMIT 1")
   abstract fun getBySoundStatesJsonFlow(soundStatesJson: String): Flow<PresetDto?>
 

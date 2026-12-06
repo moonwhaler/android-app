@@ -1,14 +1,9 @@
 package com.nordinary.hush.models
 
-import com.nordinary.hush.data.models.SoundGroupDto
-import java.io.Serializable
+import androidx.annotation.StringRes
+import com.nordinary.hush.R
 
-data class SoundGroup(val id: String, val name: String) : Serializable
-
-fun SoundGroupDto.toDomainEntity(): SoundGroup {
-  return SoundGroup(id = id, name = name)
-}
-
-fun List<SoundGroupDto>.toDomainEntity(): List<SoundGroup> {
-  return map { it.toDomainEntity() }
+enum class SoundGroup(@StringRes val titleRes: Int) {
+  NOISE(R.string.sound_group_noise),
+  TEXTURE(R.string.sound_group_texture),
 }

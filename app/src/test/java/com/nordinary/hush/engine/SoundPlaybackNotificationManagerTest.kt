@@ -3,9 +3,10 @@ package com.nordinary.hush.engine
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.os.Looper
 import androidx.core.content.getSystemService
+import androidx.media3.common.SimpleBasePlayer
 import androidx.media3.session.MediaSession
-import androidx.media3.test.utils.TestExoPlayerBuilder
 import androidx.test.core.app.ApplicationProvider
 import com.nordinary.hush.R
 import com.nordinary.hush.StubService
@@ -36,10 +37,10 @@ class SoundPlaybackNotificationManagerTest {
   @Before
   fun setUp() {
     val service = Robolectric.buildService(StubService::class.java).get()
-    mediaSession = TestExoPlayerBuilder(ApplicationProvider.getApplicationContext())
-      .build()
-      .let { MediaSession.Builder(service, it) }
-      .build()
+    val player = object : SimpleBasePlayer(Looper.getMainLooper()) {
+      override fun getState() = State.Builder().build()
+    }
+    mediaSession = MediaSession.Builder(service, player).build()
     contentPiMock = mockk(relaxed = true)
     resumePiMock = mockk(relaxed = true)
     pausePiMock = mockk(relaxed = true)

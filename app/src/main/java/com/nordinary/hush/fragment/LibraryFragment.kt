@@ -16,8 +16,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.Navigation
 import androidx.recyclerview.widget.RecyclerView
-import com.caverock.androidsvg.PreserveAspectRatio
-import com.caverock.androidsvg.SVG
 import com.google.android.material.divider.MaterialDividerItemDecoration
 import com.nordinary.hush.R
 import com.nordinary.hush.databinding.LibraryFragmentBinding
@@ -26,7 +24,6 @@ import com.nordinary.hush.databinding.LibrarySoundListItemBinding
 import com.nordinary.hush.engine.SoundPlayer
 import com.nordinary.hush.engine.SoundPlayerManager
 import com.nordinary.hush.ext.launchAndRepeatOnStarted
-import com.nordinary.hush.ext.resolveColorAttributeValue
 import com.nordinary.hush.ext.showSuccessSnackBar
 import com.nordinary.hush.models.SoundGroup
 import com.nordinary.hush.models.SoundInfo
@@ -74,10 +71,7 @@ class LibraryFragment : Fragment(), SoundViewHolder.ViewController {
     }
 
     viewLifecycleOwner.launchAndRepeatOnStarted {
-      viewModel.libraryItems.collect { items ->
-        adapter.setLibraryItems(items)
-        binding.emptyLibraryIndicator.isVisible = items.isEmpty()
-      }
+      viewModel.libraryItems.collect(adapter::setLibraryItems)
     }
 
     viewLifecycleOwner.launchAndRepeatOnStarted {
@@ -144,7 +138,7 @@ class LibraryFragment : Fragment(), SoundViewHolder.ViewController {
 
   override fun onSoundVolumeClicked(soundInfo: SoundInfo, volume: Float) {
     DialogFragment.show(childFragmentManager) {
-      title(soundInfo.name)
+      title(soundInfo.nameRes)
       message(
         resId = R.string.volume,
         textAppearance = com.google.android.material.R.style.TextAppearance_Material3_TitleLarge,
@@ -188,22 +182,13 @@ class LibraryViewModel @Inject constructor(
     .getSoundVolumes()
     .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
-  val libraryItems: StateFlow<List<LibraryListItem>> = soundRepository.listInfo().map { r ->
-    var lastGroupId: String? = null
-    val dataSet = mutableListOf<LibraryListItem>()
-    r.data
-      ?.sortedWith(compareBy({ it.group.id }, SoundInfo::name))
-      ?.forEach { soundInfo ->
-        if (lastGroupId != soundInfo.group.id) {
-          lastGroupId = soundInfo.group.id
-          LibraryListItem(R.layout.library_sound_group_list_item, group = soundInfo.group)
-            .also { dataSet.add(it) }
-        }
-
-        dataSet.add(LibraryListItem(R.layout.library_sound_list_item, soundInfo = soundInfo))
+  val libraryItems: StateFlow<List<LibraryListItem>> = soundRepository.listInfo().map { sounds ->
+    sounds.groupBy { it.group }
+      .toSortedMap()
+      .flatMap { (group, groupSounds) ->
+        listOf(LibraryListItem(R.layout.library_sound_group_list_item, group = group)) +
+          groupSounds.map { LibraryListItem(R.layout.library_sound_list_item, soundInfo = it) }
       }
-
-    dataSet
   }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
   val isSavePresetButtonVisible: StateFlow<Boolean> = playbackServiceController.getCurrentPreset()
@@ -347,7 +332,7 @@ class SoundGroupViewHolder(
 ) : LibraryListItemViewHolder(binding.root) {
 
   override fun bind(soundGroup: SoundGroup) {
-    binding.root.text = soundGroup.name
+    binding.root.setText(soundGroup.titleRes)
   }
 
   override fun bind(
@@ -399,21 +384,9 @@ class SoundViewHolder(
     this.soundVolume = soundVolume
 
     binding.bufferingIndicator.isInvisible = soundState != SoundPlayer.State.BUFFERING
-    binding.title.text = soundInfo.name
+    binding.title.setText(soundInfo.nameRes)
     binding.icon.isVisible = isIconsEnabled
-    if (isIconsEnabled) {
-      val iconColor = binding.icon.context.resolveColorAttributeValue(
-        com.google.android.material.R.attr.colorSurfaceContainerHigh,
-      )
-
-      binding.icon.post {
-        val icon = SVG.getFromString(this.soundInfo.iconSvg)
-        icon.documentPreserveAspectRatio = PreserveAspectRatio.END
-        icon.documentWidth = binding.icon.width.toFloat()
-        icon.documentHeight = binding.icon.height.toFloat()
-        binding.icon.setSVG(icon, "svg { fill: #${Integer.toHexString(iconColor and 0x00ffffff)} }")
-      }
-    }
+    binding.icon.setImageResource(soundInfo.iconRes)
 
     binding.play.setIconResource(
       if (soundState == SoundPlayer.State.STOPPING || soundState == SoundPlayer.State.STOPPED) {

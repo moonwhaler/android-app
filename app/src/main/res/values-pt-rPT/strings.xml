@@ -81,9 +81,6 @@
     <string name="should_display_sound_icons">Mostrar ícones dos sons</string>
     <string name="enable_media_buttons">Ativar botões de média</string>
     <string name="enable_media_buttons_summary">Usar os botões de média de hardware para controlar a reprodução</string>
-    <string name="looping_sound">Repete-se na perfeição</string>
-    <string name="non_looping_sound">Repetição com um atraso aleatório</string>
-    <string name="media_sources">Fontes de mídias</string>
     <string name="playback">Reprodução</string>
     <string name="preset_url_invalid">O URL predefinido parece ser inválido!</string>
     <string name="playing">Tocando</string>

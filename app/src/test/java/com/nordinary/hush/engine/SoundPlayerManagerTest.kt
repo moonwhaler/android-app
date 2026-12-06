@@ -357,6 +357,31 @@ class SoundPlayerManagerTest {
   }
 
   @Test
+  fun playSound_unknownSound() {
+    val manager = SoundPlayerManager(FakeSoundPlayer.Factory(setOf("unknown")), focusManagerMock, listenerMock)
+    manager.playSound("unknown")
+    assertEquals(SoundPlayerManager.State.STOPPED, manager.state)
+    verify(exactly = 0) {
+      focusManagerMock.requestFocus()
+      listenerMock.onSoundStateChange(any(), any())
+    }
+  }
+
+  @Test
+  fun playPreset_skipsUnknownSounds() {
+    val factory = FakeSoundPlayer.Factory(setOf("unknown"))
+    val manager = SoundPlayerManager(factory, focusManagerMock, listenerMock)
+    manager.playSound("test-sound-id-1")
+    manager.playPreset(sortedMapOf("unknown" to 0.5F, "test-sound-id-2" to 0.7F))
+
+    assertEquals(SoundPlayer.State.STOPPING, factory.builtInstances.getValue("test-sound-id-1").state)
+    assertEquals(0.7F, factory.builtInstances.getValue("test-sound-id-2").volume)
+    assertFalse("unknown" in factory.builtInstances)
+    verify(exactly = 0) { listenerMock.onSoundVolumeChange("unknown", any()) }
+    assertEquals(sortedMapOf("test-sound-id-2" to 0.7F), manager.getCurrentPreset())
+  }
+
+  @Test
   fun getCurrentPreset_duringNormalPlayback() {
     data class SoundSpec(
       val soundId: String,

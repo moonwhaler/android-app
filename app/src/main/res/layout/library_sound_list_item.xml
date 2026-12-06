@@ -5,13 +5,15 @@
   android:layout_width="match_parent"
   android:layout_height="wrap_content">
 
-  <com.caverock.androidsvg.SVGImageView
+  <ImageView
     android:id="@+id/icon"
     android:layout_width="match_parent"
     android:layout_height="112dp"
     android:layout_marginHorizontal="16dp"
     android:layout_marginTop="16dp"
+    android:importantForAccessibility="no"
     android:scaleType="fitEnd"
+    app:tint="?attr/colorSurfaceContainerHigh"
     app:layout_constraintBottom_toBottomOf="parent"
     app:layout_constraintEnd_toEndOf="parent"
     app:layout_constraintStart_toStartOf="parent"

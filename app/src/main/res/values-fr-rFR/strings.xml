@@ -85,10 +85,7 @@
     <string name="third_party_attributions">Attributions à des tiers</string>
     <string name="use_material_you_colors_summary">Utilisez la même palette de couleurs que les paramètres de votre appareil</string>
     <string name="sound_fade_out_duration_summary">Durée en secondes de l\'atténuation des sons</string>
-    <string name="looping_sound">Se répète sans interruption</string>
     <string name="preset_url_invalid">L\'URL prédéfinie semble être invalide !</string>
-    <string name="non_looping_sound">Se répète avec un retard aléatoire</string>
-    <string name="media_sources">Sources multimédias</string>
     <string name="use_material_you_colors">Utiliser des couleurs Material You</string>
     <string name="alarms">Alarmes</string>
     <string name="add_alarm">Ajouter une alarme</string>

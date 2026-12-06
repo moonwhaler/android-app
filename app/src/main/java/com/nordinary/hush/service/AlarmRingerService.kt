@@ -30,6 +30,7 @@ import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import com.nordinary.hush.R
 import com.nordinary.hush.engine.AudioFocusManager
+import com.nordinary.hush.engine.SoundCatalog
 import com.nordinary.hush.engine.SoundPlayerManager
 import com.nordinary.hush.models.Alarm
 import com.nordinary.hush.models.Preset
@@ -177,8 +178,7 @@ class AlarmRingerService : LifecycleService(), AudioFocusManager.Listener {
     // since loading the preset may take some time, show a notification.
     startForeground(NOTIFICATION_ID_ALARM, buildLoadingNotification(alarmTriggerTime))
 
-    val preset: Preset? = alarm.preset // use the alarm's selected preset if it has one
-      ?: presetRepository.getRandom() // or pick one at random from the saved presets
+    val preset: Preset? = alarm.preset?.let(SoundCatalog::playable) ?: presetRepository.getRandom()
 
     val fadeDurationMillis = min(
       settingsRepository.getAlarmVolumeRampDuration().inWholeMilliseconds,

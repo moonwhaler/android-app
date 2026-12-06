@@ -80,7 +80,6 @@ class PresetDaoTest {
   fun saveThenGet() = runTest {
     presets.forEach { presetDao.save(it) }
     presets.forEach { assertEquals(it, presetDao.getById(it.id)) }
-    assertTrue(presets.contains(presetDao.getRandom()))
     presets.forEach {
       assertEquals(it, presetDao.getBySoundStatesJsonFlow(it.soundStatesJson).firstOrNull())
     }

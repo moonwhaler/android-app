@@ -74,8 +74,6 @@
     <string name="enable_media_buttons_summary">Usar os botões de média de hardware para controlar a reprodução</string>
     <string name="enable_media_buttons">Ativar botões de média</string>
     <string name="sound_info">Sobre este som</string>
-    <string name="non_looping_sound">Repetição com um atraso aleatório</string>
-    <string name="media_sources">Fontes de mídias</string>
     <string name="preset_url_invalid">O URL predefinido parece ser inválido!</string>
     <string name="playing">Tocando</string>
     <string name="paused">Pausado</string>
@@ -83,7 +81,6 @@
     <string name="app_license">Distribuído sobre a licença GNU GPL-3.0</string>
     <string name="use_material_you_colors_summary">Utilize o mesmo esquema de cores das definições do seu dispositivo</string>
     <string name="notification_channel_alarm_priming__description">Notificações mostradas ao preparar a acionar um alarme agendado.</string>
-    <string name="looping_sound">Repete-se na perfeição</string>
     <string name="playback">Reprodução</string>
     <string name="pausing">Pausando</string>
     <string name="sound_fade_out_duration">Duração do fade-out do som</string>

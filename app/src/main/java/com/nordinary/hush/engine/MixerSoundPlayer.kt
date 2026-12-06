@@ -1,0 +1,126 @@
+package com.nordinary.hush.engine
+
+import android.util.Log
+import androidx.annotation.VisibleForTesting
+import androidx.media3.common.AudioAttributes
+import com.nordinary.hush.engine.mixer.FadeEnd
+import com.nordinary.hush.engine.mixer.Mixer
+import com.nordinary.hush.engine.source.SoundSourceFactory
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlin.random.Random
+import kotlin.time.Duration
+
+/**
+ * A [SoundPlayer] that plays one voice on a [Mixer]. It creates the voice's source on the first
+ * [play] and stays in [SoundPlayer.State.BUFFERING] until the source is ready.
+ */
+class MixerSoundPlayer @VisibleForTesting constructor(
+  private val sourceFactory: SoundSourceFactory,
+  private val mixer: Mixer,
+  private val scope: CoroutineScope,
+  private val seed: Long,
+) : SoundPlayer() {
+
+  private var fadeInDuration = Duration.ZERO
+  private var fadeOutDuration = Duration.ZERO
+  private var volume = 1F
+  private var voiceId: Int? = null
+  private var sourceJob: Job? = null
+
+  override fun setFadeInDuration(duration: Duration) {
+    fadeInDuration = duration
+  }
+
+  override fun setFadeOutDuration(duration: Duration) {
+    fadeOutDuration = duration
+  }
+
+  override fun setAudioAttributes(attrs: AudioAttributes) {
+    mixer.setAudioAttributes(attrs)
+  }
+
+  override fun setVolume(volume: Float) {
+    this.volume = volume
+    voiceId?.let { mixer.setGain(it, gain()) }
+  }
+
+  override fun play() {
+    check(state != State.STOPPED) { "cannot re-use a stopped sound player" }
+    val voiceId = voiceId
+    if (voiceId != null) {
+      state = State.PLAYING
+      mixer.fade(voiceId, 1F, fadeInDuration, FadeEnd.NONE)
+    } else if (sourceJob == null) {
+      state = State.BUFFERING
+      sourceJob = scope.launch(start = CoroutineStart.UNDISPATCHED) { createVoice() }
+    }
+  }
+
+  override fun pause(immediate: Boolean) {
+    fadeOut(immediate, FadeEnd.PAUSE, State.PAUSING, State.PAUSED)
+  }
+
+  override fun stop(immediate: Boolean) {
+    fadeOut(immediate, FadeEnd.REMOVE, State.STOPPING, State.STOPPED)
+  }
+
+  private fun fadeOut(immediate: Boolean, end: FadeEnd, transitionState: State, endState: State) {
+    if (state == State.STOPPED) return
+    if (!immediate && (state == transitionState || state == endState)) return
+    sourceJob?.cancel()
+    sourceJob = null
+    val voiceId = voiceId
+    if (voiceId != null && !immediate && state != State.PAUSED) {
+      state = transitionState
+      mixer.fade(voiceId, 0F, fadeOutDuration, end) { state = endState }
+      return
+    }
+
+    voiceId?.let { mixer.fade(it, 0F, Duration.ZERO, end) }
+    state = endState
+  }
+
+  private suspend fun createVoice() {
+    val source = try {
+      sourceFactory.create(mixer.sampleRate, seed)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      Log.w(LOG_TAG, "createVoice: failed to create the sound source", e)
+      state = State.STOPPED
+      return
+    }
+
+    val voiceId = mixer.addVoice(source, gain()) { onVoiceFailed() }
+    this.voiceId = voiceId
+    sourceJob = null
+    state = State.PLAYING
+    mixer.fade(voiceId, 1F, fadeInDuration, FadeEnd.NONE)
+  }
+
+  private fun onVoiceFailed() {
+    voiceId = null
+    state = State.STOPPED
+  }
+
+  private fun gain(): Float = volume * volume
+
+  /**
+   * Builds [MixerSoundPlayer]s for the sounds in [SoundCatalog].
+   */
+  class Factory(private val mixer: Mixer, private val scope: CoroutineScope) : SoundPlayer.Factory {
+
+    override fun buildPlayer(soundId: String): SoundPlayer? {
+      val entry = SoundCatalog.find(soundId) ?: return null
+      return MixerSoundPlayer(entry.sourceFactory, mixer, scope, Random.nextLong())
+    }
+  }
+
+  private companion object {
+    const val LOG_TAG = "MixerSoundPlayer"
+  }
+}

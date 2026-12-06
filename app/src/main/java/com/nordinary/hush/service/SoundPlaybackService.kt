@@ -19,22 +19,22 @@ import androidx.core.content.getSystemService
 import androidx.core.os.postDelayed
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
-import androidx.media3.datasource.DefaultDataSource
 import androidx.preference.PreferenceManager
 import com.nordinary.hush.activity.MainActivity
 import com.nordinary.hush.engine.AudioFocusManager
-import com.nordinary.hush.engine.LocalSoundPlayer
+import com.nordinary.hush.engine.MixerSoundPlayer
+import com.nordinary.hush.engine.SoundCatalog
 import com.nordinary.hush.engine.SoundPlaybackMediaSession
 import com.nordinary.hush.engine.SoundPlaybackNotificationManager
 import com.nordinary.hush.engine.SoundPlayer
 import com.nordinary.hush.engine.SoundPlayerManager
-import com.nordinary.hush.engine.media.DefaultMediaPlayer
+import com.nordinary.hush.engine.mixer.AudioMixer
+import com.nordinary.hush.engine.mixer.AudioTrackSink
 import com.nordinary.hush.ext.bindServiceCallbackFlow
 import com.nordinary.hush.ext.getSerializableCompat
 import com.nordinary.hush.models.Preset
 import com.nordinary.hush.repository.PresetRepository
 import com.nordinary.hush.repository.SettingsRepository
-import com.nordinary.hush.repository.SoundRepository
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
@@ -53,9 +53,6 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
 
   @set:Inject
   internal lateinit var presetRepository: PresetRepository
-
-  @set:Inject
-  internal lateinit var soundRepository: SoundRepository
 
   @set:Inject
   internal lateinit var settingsRepository: SettingsRepository
@@ -103,18 +100,14 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
     )
   }
 
-  private val localSoundPlayerFactory: SoundPlayer.Factory by lazy {
-    LocalSoundPlayer.Factory(
-      soundRepository = soundRepository,
-      mediaPlayerFactory = DefaultMediaPlayer.Factory(this, DefaultDataSource.Factory(this)),
-      defaultScope = lifecycleScope,
-    )
+  private val audioMixer: AudioMixer by lazy {
+    AudioMixer(AudioTrackSink.Factory(this), ContextCompat.getMainExecutor(this))
   }
 
   private val audioFocusManager: AudioFocusManager by lazy { AudioFocusManager(this) }
   private val soundPlayerManager: SoundPlayerManager by lazy {
     SoundPlayerManager(
-      soundPlayerFactory = localSoundPlayerFactory,
+      soundPlayerFactory = MixerSoundPlayer.Factory(audioMixer, lifecycleScope),
       audioFocusManager = audioFocusManager,
       listener = this,
     )
@@ -274,6 +267,7 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
   override fun onDestroy() {
     Log.d(LOG_TAG, "onDestroy: releasing acquired resources")
     soundPlayerManager.stop(true)
+    audioMixer.release()
     mediaSession.release()
     unregisterReceiver(becomingNoisyReceiver)
     if (wakeLock.isHeld) {
@@ -462,6 +456,11 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
      * Sends the start command to the service with [ACTION_PLAY_SOUND].
      */
     fun playSound(soundId: String) {
+      if (SoundCatalog.find(soundId) == null) {
+        Log.w(LOG_TAG, "playSound: ignoring unknown sound $soundId")
+        return
+      }
+
       commandSoundPlaybackService(true) {
         action = ACTION_PLAY_SOUND
         putExtra(INTENT_EXTRA_SOUND_ID, soundId)
@@ -526,12 +525,19 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
     }
 
     /**
-     * Sends the start command to the service with [ACTION_PLAY_PRESET].
+     * Sends the start command to the service with [ACTION_PLAY_PRESET]. Sounds of the [preset]
+     * that don't exist are left out, and nothing is sent if none remain.
      */
     fun playPreset(preset: Preset) {
+      val playable = SoundCatalog.playable(preset)
+      if (playable == null) {
+        Log.w(LOG_TAG, "playPreset: preset ${preset.id} has no playable sounds")
+        return
+      }
+
       commandSoundPlaybackService(true) {
         action = ACTION_PLAY_PRESET
-        putExtra(INTENT_EXTRA_PRESET, preset)
+        putExtra(INTENT_EXTRA_PRESET, playable)
       }
     }
 

@@ -104,14 +104,20 @@ class AlarmRingerServiceTest {
     val testCases = arrayOf(
       TestCase(
         alarm = buildAlarm(preset = null, true),
-        getRandomPreset = Preset("preset-2", sortedMapOf()),
+        getRandomPreset = Preset("preset-2", sortedMapOf("noise.brown" to 1F)),
         expectedPresetType = presetTypeRandom,
         expectVibrate = true,
       ),
       TestCase(
-        alarm = buildAlarm(preset = Preset("test-preset", sortedMapOf()), false),
-        getRandomPreset = Preset("preset-1", sortedMapOf()),
+        alarm = buildAlarm(preset = Preset("test-preset", sortedMapOf("noise.pink" to 1F)), false),
+        getRandomPreset = Preset("preset-1", sortedMapOf("noise.white" to 1F)),
         expectedPresetType = presetTypePredefined,
+        expectVibrate = false,
+      ),
+      TestCase(
+        alarm = buildAlarm(preset = Preset("dead-preset", sortedMapOf("crickets" to 1F)), false),
+        getRandomPreset = Preset("preset-3", sortedMapOf("texture.rain" to 1F)),
+        expectedPresetType = presetTypeRandom,
         expectVibrate = false,
       ),
     )

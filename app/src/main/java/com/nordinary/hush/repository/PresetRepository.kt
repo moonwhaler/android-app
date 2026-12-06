@@ -11,6 +11,7 @@ import com.google.gson.JsonIOException
 import com.google.gson.JsonSyntaxException
 import com.nordinary.hush.AppDispatchers
 import com.nordinary.hush.data.AppDatabase
+import com.nordinary.hush.engine.SoundCatalog
 import com.nordinary.hush.models.Preset
 import com.nordinary.hush.models.PresetsExport
 import com.nordinary.hush.models.toDomainEntity
@@ -79,13 +80,14 @@ class PresetRepository @Inject constructor(
   }
 
   /**
-   * @return a [Preset] randomly picked from the saved presets or `null` if there are no saved
-   * presets.
+   * @return a [Preset] randomly picked from the saved presets that have sounds in the
+   * [SoundCatalog], without the sounds that are not, or `null` if there is no such preset.
    */
   suspend fun getRandom(): Preset? {
     return appDb.presets()
-      .getRandom()
-      ?.toDomainEntity(gson)
+      .list()
+      .mapNotNull { SoundCatalog.playable(it.toDomainEntity(gson)) }
+      .randomOrNull()
   }
 
   /**

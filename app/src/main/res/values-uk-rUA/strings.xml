@@ -73,12 +73,9 @@
     <string name="export_presets_successful">Поєднання успішно експортовано, насолоджуйтеся!</string>
     <string name="enable_media_buttons_summary">Використовувати апаратні медіакнопки для керування відтворенням</string>
     <string name="enable_media_buttons">Увімкнути медіакнопки</string>
-    <string name="non_looping_sound">Повторюється з випадковою затримкою</string>
     <string name="sound_fade_out_duration">Тривалість загасання звуку</string>
     <string name="sound_fade_out_duration_summary">Тривалість загасання звуків у секундах</string>
     <string name="sound_info">Про цей звук</string>
-    <string name="looping_sound">Повторюється плавно</string>
-    <string name="media_sources">Медіаджерела</string>
     <string name="app_license">Під ліцензією GNU GPL-3.0</string>
     <string name="playback">Відтворення</string>
     <string name="preset_url_invalid">Попередньо встановлена URL-адреса недійсна!</string>

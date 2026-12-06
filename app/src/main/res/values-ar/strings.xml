@@ -92,7 +92,6 @@
     <string name="alarm">المنبه</string>
     <string name="notification_channel_missed_alarms__name">المنبهات الفائتة</string>
     <string name="sound_info">حول هذا الصوت</string>
-    <string name="media_sources">مصادر الوسائط</string>
     <string name="use_material_you_colors_summary">استخدام نفس مخطط الألوان الذي تم ضبطه في إعدادات جهازك</string>
     <string name="no_alarms">لا يوجد أي منبهات</string>
     <string name="proceed">متابعة</string>
@@ -118,8 +117,6 @@
     <string name="alarm_gradually_increase_volume_summary">مدة زيادة مستوى صوت المنبه تدريجيًا عند الرنين بالدقائق</string>
     <string name="app_license">مُرخص بموجب GNU GPL-3.0</string>
     <string name="no_alarms_description">قم بإضافة منبه جديد عن طريق الضغط على زر \"+\"!</string>
-    <string name="non_looping_sound">تكرار بتأخير عشوائي</string>
-    <string name="looping_sound">تكرار سلس</string>
     <string name="about_github">قم بتقييمنا على GitHub</string>
     <string name="now_playing">مشغل حاليًا</string>
     <string name="search_preset">البحث في الإعدادات المسبقة</string>

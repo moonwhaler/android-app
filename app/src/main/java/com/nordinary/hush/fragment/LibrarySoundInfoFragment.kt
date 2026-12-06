@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.view.isVisible
 import androidx.navigation.fragment.navArgs
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.nordinary.hush.databinding.LibrarySoundInfoFragmentBinding
@@ -20,10 +19,8 @@ class LibrarySoundInfoFragment : BottomSheetDialogFragment() {
   }
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-    binding.name.text = args.info.name
-    binding.looping.isVisible = args.info.isContiguous
-    binding.nonLooping.isVisible = !args.info.isContiguous
-    binding.sources.setMarkdown(args.info.sourcesToMarkdown())
+    binding.name.setText(args.info.nameRes)
+    binding.description.setText(args.info.descriptionRes)
     binding.dismiss.setOnClickListener { dismiss() }
   }
 }

@@ -132,5 +132,4 @@
     <string name="main_volume">مستوى الصوت الرئيسي</string>
     <string name="preset_url_invalid">الرابط الخاص بالإعداد المسبق غير صالح!</string>
     <string name="alarm_permission_rationale_description">نحتاج إلى إذن إضافي لجدولة المنبهات على جهازك. يرجى تمكين إذن \"المنبهات والتذكيرات\" لتطبيق Hush في صفحة معلومات التطبيق داخل إعدادات نظام جهازك.</string>
-    <string name="browser_app_not_found">استمتع بأصوات مريحة في أي وقت وفي أي مكان مع تنزيلات الصوت غير المتصلة بالإنترنت في Hush - لا يلزم اتصال بالإنترنت.</string>
 </resources>

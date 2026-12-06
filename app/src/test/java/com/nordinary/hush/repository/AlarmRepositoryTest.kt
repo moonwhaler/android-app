@@ -41,8 +41,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowAlarmManager
 import java.util.*
-import kotlin.math.ceil
-import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.minutes
 
 @RunWith(RobolectricTestRunner::class)
@@ -225,56 +223,59 @@ class AlarmRepositoryTest {
       val alarm: Alarm,
       val isSnoozed: Boolean,
       val expectDisabled: Boolean,
-      val nextTriggerAfterMinutes: Int?,
+      val expectSnooze: Boolean = false,
+      val expectTriggerAtMs: Long? = null,
     )
 
-    val snoozeLengthMinutes = 10
+    val snoozeLength = 10.minutes
+    val nextSixAm = Calendar.getInstance()
+      .apply {
+        if (get(Calendar.HOUR_OF_DAY) * 60 + get(Calendar.MINUTE) >= 360) {
+          add(Calendar.DAY_OF_MONTH, 1)
+        }
+
+        set(Calendar.HOUR_OF_DAY, 6)
+        set(Calendar.MINUTE, 0)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+      }
+      .timeInMillis
+
     val testCases = listOf(
       TestCase(
         alarm = buildAlarm(id = 1, minuteOfDay = 120, isEnabled = true, weeklySchedule = 0),
         isSnoozed = false,
         expectDisabled = true,
-        nextTriggerAfterMinutes = null,
       ),
       TestCase(
         alarm = buildAlarm(id = 2, minuteOfDay = 240, isEnabled = true, weeklySchedule = 0),
         isSnoozed = true,
         expectDisabled = true,
-        nextTriggerAfterMinutes = snoozeLengthMinutes,
+        expectSnooze = true,
       ),
       TestCase(
         alarm = buildAlarm(id = 3, minuteOfDay = 360, isEnabled = true, weeklySchedule = 0b1111111),
         isSnoozed = false,
         expectDisabled = false,
-        nextTriggerAfterMinutes = Calendar.getInstance()
-          .apply {
-            if (get(Calendar.HOUR_OF_DAY) * 60 + get(Calendar.MINUTE) >= 360) {
-              add(Calendar.DAY_OF_MONTH, 1)
-            }
-          }
-          .apply { set(Calendar.HOUR_OF_DAY, 6) }
-          .apply { set(Calendar.MINUTE, 0) }
-          .apply { set(Calendar.SECOND, 0) }
-          .apply { set(Calendar.MILLISECOND, 0) }
-          .timeInMillis
-          .let { ceil((it - System.currentTimeMillis()) / 60000.0) }
-          .roundToInt(),
+        expectTriggerAtMs = nextSixAm,
       ),
       TestCase(
         alarm = buildAlarm(id = 4, minuteOfDay = 480, isEnabled = true, weeklySchedule = 0b1111111),
         isSnoozed = true,
         expectDisabled = false,
-        nextTriggerAfterMinutes = snoozeLengthMinutes,
+        expectSnooze = true,
       ),
     )
 
-    every { settingsRepositoryMock.getAlarmSnoozeDuration() } returns snoozeLengthMinutes.minutes
+    every { settingsRepositoryMock.getAlarmSnoozeDuration() } returns snoozeLength
 
     testCases.forEachIndexed { index, testCase ->
       clearMocks(alarmDaoMock)
 
       coEvery { alarmDaoMock.getById(testCase.alarm.id) } returns testCase.alarm.toRoomDto()
+      val before = System.currentTimeMillis()
       repository.reportTrigger(testCase.alarm.id, testCase.isSnoozed)
+      val after = System.currentTimeMillis()
 
       coVerify(exactly = if (testCase.expectDisabled) 1 else 0, timeout = 5000L) {
         alarmDaoMock.save(
@@ -286,20 +287,21 @@ class AlarmRepositoryTest {
       }
 
       val nextAlarm = shadowAlarmManager.peekNextScheduledAlarm()
-      if (testCase.nextTriggerAfterMinutes == null) {
-        assertNull("Testcase #$index failed", nextAlarm)
-      } else {
-        assertNotNull("Testcase #$index failed", nextAlarm)
-        assertEquals(
-          "Testcase #$index failed",
-          testCase.nextTriggerAfterMinutes.toDouble(),
-          ceil((requireNotNull(nextAlarm).triggerAtMs - System.currentTimeMillis()) / 60000.0),
-          1.0,
-        )
+      when {
+        testCase.expectSnooze -> {
+          val snoozeMs = snoozeLength.inWholeMilliseconds
+          val triggerAtMs = requireNotNull(nextAlarm) { "Testcase #$index failed" }.triggerAtMs
+          assertTrue("Testcase #$index failed", triggerAtMs in (before + snoozeMs)..(after + snoozeMs))
+        }
 
-        // consume the scheduled alarm
-        shadowAlarmManager.fireAlarm(nextAlarm)
+        testCase.expectTriggerAtMs != null -> {
+          assertEquals("Testcase #$index failed", testCase.expectTriggerAtMs, nextAlarm?.triggerAtMs)
+        }
+
+        else -> assertNull("Testcase #$index failed", nextAlarm)
       }
+
+      nextAlarm?.also { shadowAlarmManager.fireAlarm(it) }
     }
   }
 

@@ -31,6 +31,10 @@ android {
     }
   }
 
+  androidResources {
+    noCompress += "opus"
+  }
+
   buildFeatures {
     buildConfig = true
     viewBinding = true

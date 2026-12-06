@@ -5,6 +5,7 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 
 /**
@@ -16,6 +17,16 @@ import kotlinx.coroutines.flow.onStart
  */
 fun SharedPreferences.getMutableStringSet(key: String): MutableSet<String> {
   return getStringSet(key, null)?.toMutableSet() ?: mutableSetOf()
+}
+
+/**
+ * Returns a [Flow] that emits once on collection and again whenever one of [keys] changes.
+ */
+fun SharedPreferences.keysFlow(keys: Collection<String>): Flow<Unit> {
+  return keysFlow()
+    .filter { it in keys }
+    .map { }
+    .onStart { emit(Unit) }
 }
 
 /**

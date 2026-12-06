@@ -1,4 +1,4 @@
-package com.nordinary.hush.fragment
+package com.nordinary.hush.ui
 
 import android.content.Context
 import com.nordinary.hush.R

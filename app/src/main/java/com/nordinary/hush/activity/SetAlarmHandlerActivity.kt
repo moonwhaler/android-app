@@ -6,9 +6,9 @@ import android.provider.AlarmClock
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.nordinary.hush.R
-import com.nordinary.hush.fragment.AlarmsFragmentArgs
 import com.nordinary.hush.models.Alarm
 import com.nordinary.hush.repository.AlarmRepository
+import com.nordinary.hush.repository.SettingsRepository
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -42,17 +42,7 @@ class SetAlarmHandlerActivity : AppCompatActivity() {
   }
 
   private fun startAlarmsFragment(alarmId: Int?) {
-    Intent(this, MainActivity::class.java)
-      .putExtra(MainActivity.EXTRA_HOME_DESTINATION, R.id.alarms)
-      .apply {
-        if (alarmId != null) {
-          putExtra(
-            MainActivity.EXTRA_HOME_DESTINATION_ARGS,
-            AlarmsFragmentArgs(alarmId).toBundle(),
-          )
-        }
-      }
-      .also { startActivity(it) }
+    startActivity(MainActivity.intent(this, SettingsRepository.HomeTab.ALARMS, alarmId))
   }
 
   private fun buildAlarmFromIntent(): Alarm? {

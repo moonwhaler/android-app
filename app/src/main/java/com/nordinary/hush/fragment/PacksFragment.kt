@@ -41,6 +41,7 @@ import com.nordinary.hush.packs.PackRepository
 import com.nordinary.hush.packs.PackSource
 import com.nordinary.hush.packs.RepoPack
 import com.nordinary.hush.repository.PresetSoundRemover
+import com.nordinary.hush.ui.onlineErrorText
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException

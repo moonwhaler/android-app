@@ -8,7 +8,6 @@ import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
 import com.nordinary.hush.R
-import com.nordinary.hush.activity.MainActivity
 import com.nordinary.hush.widget.SnackBar
 import java.util.*
 
@@ -26,7 +25,7 @@ fun Fragment.showInfoSnackBar(@StringRes msgResId: Int, anchorView: View? = null
  */
 fun Fragment.showInfoSnackBar(msg: String, anchorView: View? = null): Snackbar {
   return SnackBar.info(snackBarView(), msg)
-    .setAnchorView(anchorView ?: (activity as? MainActivity)?.findSnackBarAnchorView())
+    .setAnchorView(anchorView)
     .apply { show() }
 }
 
@@ -44,7 +43,7 @@ fun Fragment.showSuccessSnackBar(@StringRes msgResId: Int, anchorView: View? = n
  */
 fun Fragment.showSuccessSnackBar(msg: String, anchorView: View? = null): Snackbar {
   return SnackBar.success(snackBarView(), msg)
-    .setAnchorView(anchorView ?: (activity as? MainActivity)?.findSnackBarAnchorView())
+    .setAnchorView(anchorView)
     .apply { show() }
 }
 
@@ -62,7 +61,7 @@ fun Fragment.showErrorSnackBar(@StringRes msgResId: Int, anchorView: View? = nul
  */
 fun Fragment.showErrorSnackBar(msg: String, anchorView: View? = null): Snackbar {
   return SnackBar.error(snackBarView(), msg)
-    .setAnchorView(anchorView ?: (activity as? MainActivity)?.findSnackBarAnchorView())
+    .setAnchorView(anchorView)
     .apply { show() }
 }
 

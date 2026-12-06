@@ -8,7 +8,6 @@ import androidx.core.content.getSystemService
 import com.nordinary.hush.R
 import com.nordinary.hush.activity.MainActivity
 import com.nordinary.hush.data.AppDatabase
-import com.nordinary.hush.fragment.AlarmsFragmentArgs
 import com.nordinary.hush.models.Alarm
 import com.nordinary.hush.repository.AlarmRepository
 import com.nordinary.hush.repository.PresetRepository
@@ -37,10 +36,7 @@ object AlarmRepositoryModule {
 
     val piBuilder = object : AlarmRepository.PendingIntentBuilder {
       override fun buildShowIntent(alarm: Alarm): PendingIntent {
-        val alarmsFragmentArgs = AlarmsFragmentArgs(alarm.id).toBundle()
-        return Intent(context, MainActivity::class.java)
-          .putExtra(MainActivity.EXTRA_HOME_DESTINATION, R.id.alarms)
-          .putExtra(MainActivity.EXTRA_HOME_DESTINATION_ARGS, alarmsFragmentArgs)
+        return MainActivity.intent(context, SettingsRepository.HomeTab.ALARMS, alarm.id)
           .let { PendingIntent.getActivity(context, alarm.id, it, piFlags) }
       }
 

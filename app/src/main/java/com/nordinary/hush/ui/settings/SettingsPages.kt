@@ -1,0 +1,387 @@
+package com.nordinary.hush.ui.settings
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedSecureTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nordinary.hush.BuildConfig
+import com.nordinary.hush.R
+import com.nordinary.hush.ui.components.ActionRow
+import com.nordinary.hush.ui.components.ConfirmDialog
+import com.nordinary.hush.ui.components.RowGroup
+import com.nordinary.hush.ui.components.SliderRow
+import com.nordinary.hush.ui.components.SwitchRow
+import com.nordinary.hush.ui.components.rememberOpenUrl
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
+
+@Composable
+internal fun PlaybackPage(viewModel: SettingsViewModel) {
+  val playback by viewModel.playback.collectAsStateWithLifecycle()
+  val isPlaying by viewModel.isPlaying.collectAsStateWithLifecycle()
+  val settings = playback ?: return
+  val seconds = @Composable { value: Int -> stringResource(R.string.seconds_value, value) }
+
+  RowGroup(title = stringResource(R.string.fades)) {
+    row {
+      SliderRow(
+        title = stringResource(R.string.sound_fade_in_duration),
+        value = settings.fadeInSeconds,
+        range = 0..30,
+        valueLabel = { seconds(it) },
+        onValueChangeFinished = { viewModel.setInt(R.string.sound_fade_in_duration_key, it) },
+      )
+    }
+
+    row {
+      SliderRow(
+        title = stringResource(R.string.sound_fade_out_duration),
+        value = settings.fadeOutSeconds,
+        range = 0..30,
+        valueLabel = { seconds(it) },
+        onValueChangeFinished = { viewModel.setInt(R.string.sound_fade_out_duration_key, it) },
+      )
+    }
+
+    row {
+      ActionRow(
+        title = stringResource(R.string.preview_fades),
+        summary = stringResource(if (isPlaying) R.string.preview_fades_summary else R.string.preview_fades_unavailable),
+        icon = R.drawable.sym_play_arrow,
+        enabled = isPlaying,
+        onClick = viewModel::previewFades,
+      )
+    }
+  }
+
+  RowGroup(title = stringResource(R.string.playback_behaviour)) {
+    row {
+      SwitchRow(
+        title = stringResource(R.string.ignore_audio_focus_changes),
+        summary = stringResource(R.string.ignore_audio_focus_changes_summary),
+        checked = settings.ignoreAudioFocusChanges,
+        onCheckedChange = { viewModel.setBoolean(R.string.ignore_audio_focus_changes_key, it) },
+      )
+    }
+
+    row {
+      SwitchRow(
+        title = stringResource(R.string.enable_media_buttons),
+        summary = stringResource(R.string.enable_media_buttons_summary),
+        checked = settings.mediaButtons,
+        onCheckedChange = { viewModel.setBoolean(R.string.enable_media_buttons_key, it) },
+      )
+    }
+  }
+}
+
+@Composable
+internal fun PresetsPage(viewModel: SettingsViewModel) {
+  var confirmRemoveShortcuts by rememberSaveable { mutableStateOf(false) }
+  val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+    uri?.also(viewModel::exportPresets)
+  }
+
+  val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    uri?.also(viewModel::importPresets)
+  }
+
+  RowGroup(title = stringResource(R.string.backup)) {
+    row {
+      ActionRow(
+        title = stringResource(R.string.export_presets),
+        summary = stringResource(R.string.export_presets_summary),
+        icon = R.drawable.sym_file_save,
+        onClick = { export.launch("hush-presets.json") },
+      )
+    }
+
+    row {
+      ActionRow(
+        title = stringResource(R.string.import_presets),
+        summary = stringResource(R.string.import_presets_summary),
+        icon = R.drawable.sym_file_open,
+        onClick = { import.launch(arrayOf("application/json")) },
+      )
+    }
+  }
+
+  RowGroup(title = stringResource(R.string.shortcuts)) {
+    row {
+      ActionRow(
+        title = stringResource(R.string.remove_all_app_shortcuts),
+        summary = stringResource(R.string.remove_all_app_shortcuts_summary),
+        icon = R.drawable.sym_app_shortcut,
+        onClick = { confirmRemoveShortcuts = true },
+      )
+    }
+  }
+
+  if (confirmRemoveShortcuts) {
+    ConfirmDialog(
+      title = stringResource(R.string.remove_all_app_shortcuts),
+      text = stringResource(R.string.remove_all_app_shortcuts_confirmation),
+      confirmLabel = stringResource(R.string.delete),
+      onConfirm = viewModel::removeAllAppShortcuts,
+      onDismiss = { confirmRemoveShortcuts = false },
+    )
+  }
+}
+
+@Composable
+internal fun OnlineSourcesPage(viewModel: SettingsViewModel) {
+  val savedKey by viewModel.freesoundApiKey.collectAsStateWithLifecycle()
+  val keyTest by viewModel.keyTest.collectAsStateWithLifecycle()
+  val keyState = rememberTextFieldState(savedKey.orEmpty())
+  var revealed by rememberSaveable { mutableStateOf(false) }
+  val clipboard = LocalClipboard.current
+  val scope = rememberCoroutineScope()
+  val openUrl = rememberOpenUrl()
+  val applyUrl = stringResource(R.string.freesound_apply_url)
+
+  LaunchedEffect(keyState) {
+    snapshotFlow { keyState.text.toString() }.drop(1).collect(viewModel::setFreesoundApiKey)
+  }
+
+  RowGroup(title = stringResource(R.string.freesound)) {
+    row {
+      Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+          text = stringResource(R.string.freesound_api_key_dialog_message),
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
+        OutlinedSecureTextField(
+          state = keyState,
+          label = { Text(stringResource(R.string.freesound_api_key)) },
+          textObfuscationMode = if (revealed) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
+          modifier = Modifier.fillMaxWidth(),
+          trailingIcon = {
+            Row {
+              IconButton(
+                onClick = {
+                  scope.launch {
+                    val text = clipboard.getClipEntry()?.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text
+                    if (text != null) keyState.setTextAndPlaceCursorAtEnd(text.toString().trim())
+                  }
+                },
+              ) {
+                Icon(painterResource(R.drawable.sym_content_paste), stringResource(R.string.paste))
+              }
+
+              IconButton(onClick = { revealed = !revealed }) {
+                Icon(
+                  painterResource(if (revealed) R.drawable.sym_visibility_off else R.drawable.sym_visibility),
+                  stringResource(if (revealed) R.string.hide_key else R.string.show_key),
+                )
+              }
+            }
+          },
+        )
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          Button(
+            onClick = viewModel::testFreesoundApiKey,
+            enabled = keyState.text.isNotBlank() && keyTest != SettingsViewModel.KeyTest.Running,
+          ) {
+            Text(stringResource(R.string.test_key))
+          }
+
+          Spacer(Modifier.width(16.dp))
+          when (val test = keyTest) {
+            SettingsViewModel.KeyTest.Idle -> Unit
+
+            SettingsViewModel.KeyTest.Running -> LoadingIndicator(Modifier.size(32.dp))
+
+            SettingsViewModel.KeyTest.Passed -> KeyTestResult(
+              R.drawable.sym_check_circle_fill,
+              stringResource(R.string.key_works),
+              false,
+            )
+
+            is SettingsViewModel.KeyTest.Failed -> KeyTestResult(R.drawable.sym_error_fill, test.message, true)
+          }
+        }
+      }
+    }
+
+    row {
+      ActionRow(
+        title = stringResource(R.string.freesound_get_api_key),
+        summary = stringResource(R.string.freesound_get_api_key_summary),
+        icon = R.drawable.sym_open_in_new,
+        onClick = { openUrl(applyUrl) },
+      )
+    }
+  }
+}
+
+@Composable
+private fun KeyTestResult(icon: Int, text: String, error: Boolean) {
+  val color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+  Row(verticalAlignment = Alignment.CenterVertically) {
+    Icon(painterResource(icon), contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
+    Spacer(Modifier.width(8.dp))
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = color)
+  }
+}
+
+@Composable
+internal fun AlarmsPage(viewModel: SettingsViewModel) {
+  val alarms by viewModel.alarms.collectAsStateWithLifecycle()
+  val settings = alarms ?: return
+  val minutes = @Composable { value: Int -> stringResource(R.string.minutes_value, value) }
+
+  RowGroup(title = stringResource(R.string.ringing)) {
+    row {
+      SliderRow(
+        title = stringResource(R.string.alarm_ringer_max_duration),
+        summary = stringResource(R.string.alarm_ringer_max_duration_summary),
+        value = settings.ringerMaxMinutes,
+        range = 1..60,
+        valueLabel = { minutes(it) },
+        onValueChangeFinished = { viewModel.setInt(R.string.alarm_ringer_max_duration_key, it) },
+      )
+    }
+
+    row {
+      SliderRow(
+        title = stringResource(R.string.alarm_snooze_length),
+        value = settings.snoozeMinutes,
+        range = 1..60,
+        valueLabel = { minutes(it) },
+        onValueChangeFinished = { viewModel.setInt(R.string.alarm_snooze_length_key, it) },
+      )
+    }
+
+    row {
+      SliderRow(
+        title = stringResource(R.string.alarm_gradually_increase_volume),
+        value = settings.volumeRampMinutes,
+        range = 0..30,
+        valueLabel = { minutes(it) },
+        onValueChangeFinished = { viewModel.setInt(R.string.alarm_gradually_increase_volume_key, it) },
+      )
+    }
+  }
+}
+
+@Composable
+internal fun AboutPage(viewModel: SettingsViewModel, onOpenLicenses: () -> Unit) {
+  val credits by viewModel.credits.collectAsStateWithLifecycle()
+  val openUrl = rememberOpenUrl()
+  val githubUrl = stringResource(R.string.app_github_url)
+  val licenseUrl = stringResource(R.string.app_license_url)
+  val upstreamUrl = stringResource(R.string.upstream_github_url)
+
+  Column(
+    horizontalAlignment = Alignment.CenterHorizontally,
+    modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
+  ) {
+    Image(
+      painterResource(R.mipmap.ic_launcher_round),
+      contentDescription = null,
+      modifier = Modifier.size(88.dp).clip(CircleShape),
+    )
+
+    Spacer(Modifier.height(12.dp))
+    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
+    Text(
+      text = stringResource(R.string.version_summary, BuildConfig.VERSION_NAME),
+      style = MaterialTheme.typography.bodyMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+
+    Spacer(Modifier.height(8.dp))
+    Text(
+      text = stringResource(R.string.app_description),
+      style = MaterialTheme.typography.bodyLarge,
+      modifier = Modifier.padding(horizontal = 32.dp),
+    )
+  }
+
+  RowGroup {
+    row {
+      ActionRow(stringResource(R.string.source_code), icon = R.drawable.sym_code, onClick = { openUrl(githubUrl) })
+    }
+    row {
+      ActionRow(stringResource(R.string.app_license), icon = R.drawable.sym_description, onClick = {
+        openUrl(licenseUrl)
+      })
+    }
+
+    row {
+      ActionRow(
+        title = stringResource(R.string.based_on),
+        summary = stringResource(R.string.upstream_copyright),
+        icon = R.drawable.sym_favorite,
+        onClick = { openUrl(upstreamUrl) },
+      )
+    }
+  }
+
+  if (credits.isNotEmpty()) {
+    RowGroup(title = stringResource(R.string.sound_recordings)) {
+      credits.forEach { credit ->
+        row {
+          ActionRow(
+            title = credit.title,
+            summary = stringResource(R.string.credit_author_license, credit.author, credit.license),
+            onClick = { openUrl(credit.url) },
+          )
+        }
+      }
+    }
+  }
+
+  RowGroup(title = stringResource(R.string.third_party_attributions)) {
+    row { ActionRow(stringResource(R.string.oss_licenses), icon = R.drawable.sym_code, onClick = onOpenLicenses) }
+    NOUN_PROJECT_ICONS.forEach { (title, url) ->
+      row { ActionRow(title, onClick = { openUrl(url) }) }
+    }
+  }
+}
+
+private val NOUN_PROJECT_ICONS = listOf(
+  "white noise icon by Juraj Sedlák" to "https://thenounproject.com/term/white-noise/1287855/",
+  "Ecosystem icon by Made x Made" to "https://thenounproject.com/term/ecosystem/2318259",
+  "Equalizer icon by Souvik Bhattacharjee" to "https://thenounproject.com/term/equalizer/1596234",
+  "Sleeping icon by Koson Rattanaphan, TH" to "https://thenounproject.com/term/sleeping/3434765",
+)

@@ -8,6 +8,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.nordinary.hush.R
 import com.nordinary.hush.repository.PresetRepository
+import com.nordinary.hush.repository.SettingsRepository
 import com.nordinary.hush.service.SoundPlaybackService
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -35,9 +36,7 @@ class PresetShortcutHandlerActivity : AppCompatActivity() {
       return
     }
 
-    Intent(this, MainActivity::class.java)
-      .putExtra(MainActivity.EXTRA_HOME_DESTINATION, R.id.presets)
-      .also { startActivity(it) }
+    startActivity(MainActivity.intent(this, SettingsRepository.HomeTab.PRESETS))
 
     intent.getStringExtra(EXTRA_SHORTCUT_ID)?.also {
       getSystemService(ShortcutManager::class.java).reportShortcutUsed(it)

@@ -135,7 +135,7 @@ class PackInstaller internal constructor(
 
   private suspend fun stage(download: PackDownload): Staged {
     val needed = download.size * 2 + SPARE_BYTES
-    if (downloadDir.apply { mkdirs() }.usableSpace < needed) throw IOException("not enough free space")
+    if (downloadDir.apply { mkdirs() }.usableSpace < needed) throw NotEnoughSpaceException()
     val archive = File(downloadDir, "${UUID.randomUUID()}.zip")
     try {
       httpClient.download(download.url, archive, MAX_ARCHIVE_BYTES) { written, total ->
@@ -178,7 +178,7 @@ class PackInstaller internal constructor(
 
   private suspend fun confirmationFor(staged: Staged): State.AwaitingConfirmation? {
     val installed = packRepository.get(staged.pack.id) ?: return null
-    val replacesOtherSource = installed.source != staged.source
+    val replacesOtherSource = installed.source.repoUrl != staged.source.repoUrl
     val dropped = installed.soundIds - InstalledPack(staged.pack, staged.source, staged.dir).soundIds
     val affectedPresets = presetSoundRemover.presetsUsing(dropped).map { it.name }
     if (!replacesOtherSource && affectedPresets.isEmpty()) return null
@@ -238,6 +238,8 @@ class PackInstaller internal constructor(
     const val SPARE_BYTES = 16L * 1024 * 1024
   }
 }
+
+class NotEnoughSpaceException : IOException("not enough free space")
 
 /**
  * A pack archive to download from [url]. [packId] is the id the pack must have, if known before the

@@ -38,7 +38,17 @@
       android:id="@id/recorder"
       app:destination="@id/recorder" />
 
+    <action
+      android:id="@id/packs"
+      app:destination="@id/packs" />
+
   </fragment>
+
+  <fragment
+    android:id="@+id/packs"
+    android:name="com.nordinary.hush.fragment.PacksFragment"
+    android:label="@string/packs"
+    tools:layout="@layout/packs_fragment" />
 
   <fragment
     android:id="@+id/user_sound_editor"

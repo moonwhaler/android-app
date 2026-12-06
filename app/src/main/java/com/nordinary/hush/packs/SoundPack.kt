@@ -37,8 +37,13 @@ data class PackBed(val clip: PackClip, val crossfadeFrames: Int)
 data class PackLayer(val params: LayerParams, val clips: List<PackClip>)
 
 /**
- * Where an installed pack came from: the built-in index, or the GitHub repository at [repoUrl].
+ * Where an installed pack came from: the built-in index, or the release asset [assetId] of the
+ * GitHub repository at [repoUrl].
  */
-data class PackSource(val repoUrl: String?)
+data class PackSource(val repoUrl: String?, val assetId: Long?) {
+  companion object {
+    val INDEX = PackSource(null, null)
+  }
+}
 
 class InvalidPackException(message: String) : Exception(message)

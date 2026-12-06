@@ -113,7 +113,7 @@ class PackInstallerTest {
     installer.settle()
 
     val fromRepo = download(serve(PackFixtures.manifest(version = 2)))
-      .copy(key = "https://github.com/a/b", packId = null, source = PackSource("https://github.com/a/b"))
+      .copy(key = "https://github.com/a/b", packId = null, source = PackSource("https://github.com/a/b", 1))
     installer.install(fromRepo)
     installer.settle()
     val state = installer.states.value[fromRepo.key] as PackInstaller.State.AwaitingConfirmation
@@ -189,7 +189,7 @@ class PackInstallerTest {
     url = served.first,
     sha256 = served.second,
     size = -1,
-    source = PackSource(null),
+    source = PackSource.INDEX,
   )
 
   private fun stagingLeftovers(): List<String> {

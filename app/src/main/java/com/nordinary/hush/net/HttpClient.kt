@@ -70,16 +70,21 @@ class HttpClient(private val userAgent: String, private val allowLoopbackHttp: B
     }
   }
 
+  /**
+   * @return whether this client fetches [url].
+   */
+  fun accepts(url: String): Boolean {
+    val parsed = runCatching { URL(url) }.getOrNull() ?: return false
+    return parsed.protocol == "https" || (allowLoopbackHttp && parsed.protocol == "http" && parsed.host in LOOPBACK)
+  }
+
   private suspend fun <T> request(
     url: String,
     headers: Map<String, String>,
     read: suspend (HttpURLConnection) -> T,
   ): T = withContext(Dispatchers.IO) {
+    require(accepts(url)) { "refusing to fetch $url" }
     val parsed = URL(url)
-    require(parsed.protocol == "https" || (allowLoopbackHttp && parsed.protocol == "http" && parsed.host in LOOPBACK)) {
-      "refusing to fetch ${parsed.protocol}://${parsed.host}"
-    }
-
     val connection = parsed.openConnection() as HttpURLConnection
     try {
       connection.connectTimeout = TIMEOUT_MS

@@ -9,4 +9,8 @@
     android:id="@+id/record"
     android:title="@string/user_sound_record" />
 
+  <item
+    android:id="@+id/browse_packs"
+    android:title="@string/user_sound_browse_packs" />
+
 </menu>

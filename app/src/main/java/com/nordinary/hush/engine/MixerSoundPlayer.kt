@@ -12,6 +12,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import java.io.IOException
 import kotlin.random.Random
 import kotlin.time.Duration
 
@@ -111,18 +112,25 @@ class MixerSoundPlayer @VisibleForTesting constructor(
   private fun gain(): Float = volume * volume
 
   /**
-   * Builds [MixerSoundPlayer]s for the sounds in [SoundCatalog], loading recorded clips through
-   * [clipLoader].
+   * Builds [MixerSoundPlayer]s for the sounds in [library], loading recorded clips through
+   * [clipLoader]. A player resolves its sound when it creates the source, after the library has
+   * loaded the user's sounds, and stops if the sound does not exist.
    */
   class Factory(
     private val mixer: Mixer,
     private val scope: CoroutineScope,
+    private val library: SoundLibrary,
     private val clipLoader: ClipLoader,
   ) : SoundPlayer.Factory {
 
     override fun buildPlayer(soundId: String): SoundPlayer? {
-      val entry = SoundCatalog.find(soundId) ?: return null
-      return MixerSoundPlayer(entry.sourceFactory(clipLoader), mixer, scope, Random.nextLong())
+      if (!library.mayPlay(soundId)) return null
+      val sourceFactory = SoundSourceFactory { sampleRate, seed ->
+        val entry = library.find(soundId) ?: throw IOException("unknown sound $soundId")
+        entry.sourceFactory(clipLoader).create(sampleRate, seed)
+      }
+
+      return MixerSoundPlayer(sourceFactory, mixer, scope, Random.nextLong())
     }
   }
 

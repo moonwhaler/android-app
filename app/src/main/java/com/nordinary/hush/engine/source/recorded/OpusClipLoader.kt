@@ -13,24 +13,29 @@ import java.nio.ByteOrder
 import kotlin.coroutines.coroutineContext
 
 /**
- * Decodes Opus clips from [assets] with the platform decoder. Clips must be stored uncompressed in
- * the APK.
+ * Decodes Opus clips from [assets] or from files with the platform decoder.
  */
-class AssetClipLoader(private val assets: AssetManager) : ClipLoader {
+class OpusClipLoader(private val assets: AssetManager) : ClipLoader {
 
-  override suspend fun load(clip: AssetClip): PcmClip = withContext(Dispatchers.IO) {
+  override suspend fun load(clip: ClipRef): PcmClip = withContext(Dispatchers.IO) {
     val extractor = MediaExtractor()
     var codec: MediaCodec? = null
     try {
-      assets.openFd(clip.path).use { extractor.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
+      when (val source = clip.source) {
+        is ClipSource.Asset -> assets.openFd(source.path)
+          .use { extractor.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
+
+        is ClipSource.File -> extractor.setDataSource(source.path)
+      }
+
       val track = (0 until extractor.trackCount).firstOrNull {
         extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true
-      } ?: throw IOException("${clip.path}: no audio track")
+      } ?: throw IOException("${clip.source}: no audio track")
 
       extractor.selectTrack(track)
       val format = extractor.getTrackFormat(track)
-      if (format.getInteger(MediaFormat.KEY_SAMPLE_RATE) != ASSET_SAMPLE_RATE) {
-        throw IOException("${clip.path}: unsupported format $format")
+      if (format.getInteger(MediaFormat.KEY_SAMPLE_RATE) != CLIP_SAMPLE_RATE) {
+        throw IOException("${clip.source}: unsupported format $format")
       }
 
       val decoder = MediaCodec.createDecoderByType(requireNotNull(format.getString(MediaFormat.KEY_MIME)))
@@ -45,7 +50,7 @@ class AssetClipLoader(private val assets: AssetManager) : ClipLoader {
     }
   }
 
-  private suspend fun decode(extractor: MediaExtractor, codec: MediaCodec, clip: AssetClip): ShortArray {
+  private suspend fun decode(extractor: MediaExtractor, codec: MediaCodec, clip: ClipRef): ShortArray {
     val out = ShortArray(clip.frames * 2)
     val info = MediaCodec.BufferInfo()
     var channels = 0
@@ -74,7 +79,7 @@ class AssetClipLoader(private val assets: AssetManager) : ClipLoader {
       }
 
       if (index < 0) {
-        if (++idlePolls > MAX_IDLE_POLLS) throw IOException("${clip.path}: decoder stalled")
+        if (++idlePolls > MAX_IDLE_POLLS) throw IOException("${clip.source}: decoder stalled")
         continue
       }
 
@@ -91,7 +96,7 @@ class AssetClipLoader(private val assets: AssetManager) : ClipLoader {
 
       codec.releaseOutputBuffer(index, false)
       if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0 && written < out.size) {
-        throw IOException("${clip.path}: decoded ${written / 2} of ${clip.frames} frames")
+        throw IOException("${clip.source}: decoded ${written / 2} of ${clip.frames} frames")
       }
     }
 
@@ -101,11 +106,11 @@ class AssetClipLoader(private val assets: AssetManager) : ClipLoader {
   /**
    * Returns the channel count of the decoder's output, which must be 16-bit mono or stereo.
    */
-  private fun checkOutputFormat(format: MediaFormat, clip: AssetClip): Int {
+  private fun checkOutputFormat(format: MediaFormat, clip: ClipRef): Int {
     val channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
     val encoding = format.getInteger(MediaFormat.KEY_PCM_ENCODING, AudioFormat.ENCODING_PCM_16BIT)
     if (channels !in 1..2 || encoding != AudioFormat.ENCODING_PCM_16BIT) {
-      throw IOException("${clip.path}: unsupported decoder output $format")
+      throw IOException("${clip.source}: unsupported decoder output $format")
     }
 
     return channels

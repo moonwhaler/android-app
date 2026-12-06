@@ -528,6 +528,7 @@ class SoundPlaybackServiceTest {
           true
         }
       },
+      service.soundLibrary,
     )
   }
 }

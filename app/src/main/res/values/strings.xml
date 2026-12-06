@@ -131,6 +131,7 @@
     <string name="now_playing">Now Playing</string>
     <string name="browser_app_not_found">Uh-oh! It looks like you don\'t have a browser app on your device.</string>
     <string name="based_on">Based on</string>
+    <string name="sound_group_user">My sounds</string>
     <string name="sound_group_noise">Noise</string>
     <string name="sound_group_water">Water &amp; weather</string>
     <string name="sound_group_nature">Nature</string>
@@ -161,4 +162,7 @@
     <string name="sound_credit">%1$s by %2$s (%3$s)</string>
     <string name="sound_credit_html">&lt;a href="%1$s"&gt;%2$s&lt;/a&gt; by %3$s (&lt;a href="%4$s"&gt;%5$s&lt;/a&gt;)</string>
     <string name="sound_recordings">Sound recordings</string>
+    <string name="user_sound_recorded_on">Recorded on %1$s.</string>
+    <string name="user_sound_imported_from">Imported from %1$s.</string>
+    <string name="user_sound_imported">Imported from an audio file.</string>
 </resources>

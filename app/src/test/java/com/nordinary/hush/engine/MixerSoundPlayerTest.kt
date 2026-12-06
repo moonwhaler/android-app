@@ -4,10 +4,16 @@ import com.nordinary.hush.engine.mixer.ConstantSource
 import com.nordinary.hush.engine.mixer.FadeEnd
 import com.nordinary.hush.engine.source.SoundSource
 import com.nordinary.hush.engine.source.SoundSourceFactory
+import com.nordinary.hush.models.SoundGroup
+import com.nordinary.hush.models.SoundInfo
+import com.nordinary.hush.models.Text
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -185,10 +191,31 @@ class MixerSoundPlayerTest {
   }
 
   @Test
-  fun factory_buildsPlayersForCatalogSoundsOnly() {
-    val factory = MixerSoundPlayer.Factory(mixer, scope) { error("no recorded sounds in this test") }
+  fun factory_buildsPlayersForLibrarySoundsOnly() {
+    val library = SoundLibrary(flowOf(emptyList()), scope)
+    val factory = MixerSoundPlayer.Factory(mixer, scope, library) { error("no recorded sounds in this test") }
     assertNotNull(factory.buildPlayer("noise.white"))
     assertNull(factory.buildPlayer("crickets"))
+    assertNull(factory.buildPlayer("user.missing"))
+  }
+
+  @Test
+  fun factory_resolvesUserSoundsOnceLoaded() = runTest {
+    val userSounds = MutableSharedFlow<List<SoundCatalog.Entry>>()
+    val library = SoundLibrary(userSounds, backgroundScope)
+    runCurrent()
+    val factory = MixerSoundPlayer.Factory(mixer, this, library) { error("no recorded sounds in this test") }
+    val player = requireNotNull(factory.buildPlayer("user.a"))
+    val missing = requireNotNull(factory.buildPlayer("user.b"))
+    player.play()
+    missing.play()
+    assertEquals(SoundPlayer.State.BUFFERING, player.state)
+
+    val info = SoundInfo("user.a", SoundGroup.USER, Text.Plain("a"), Text.Plain("a"), 0)
+    userSounds.emit(listOf(SoundCatalog.Entry(info, SoundCatalog.Source.Generated { _, _ -> source })))
+    advanceUntilIdle()
+    assertEquals(SoundPlayer.State.PLAYING, player.state)
+    assertEquals(SoundPlayer.State.STOPPED, missing.state)
   }
 
   private fun player() = MixerSoundPlayer({ _, _ -> source }, mixer, scope, 1L)

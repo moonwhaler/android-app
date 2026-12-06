@@ -1,0 +1,26 @@
+package com.nordinary.hush.data
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
+import com.nordinary.hush.data.models.UserSoundDto
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+abstract class UserSoundDao {
+
+  @Insert
+  abstract suspend fun insert(sound: UserSoundDto)
+
+  @Query("UPDATE user_sound SET name = :name WHERE id = :id")
+  abstract suspend fun rename(id: String, name: String)
+
+  @Query("DELETE FROM user_sound WHERE id = :id")
+  abstract suspend fun deleteById(id: String)
+
+  @Query("SELECT * FROM user_sound WHERE id = :id")
+  abstract suspend fun getById(id: String): UserSoundDto?
+
+  @Query("SELECT * FROM user_sound ORDER BY name COLLATE NOCASE ASC")
+  abstract fun listFlow(): Flow<List<UserSoundDto>>
+}

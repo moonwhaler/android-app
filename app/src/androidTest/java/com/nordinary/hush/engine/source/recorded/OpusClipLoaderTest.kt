@@ -13,13 +13,13 @@ import kotlin.math.abs
 import kotlin.math.sin
 
 @RunWith(AndroidJUnit4::class)
-class AssetClipLoaderTest {
+class OpusClipLoaderTest {
 
-  private val loader = AssetClipLoader(InstrumentationRegistry.getInstrumentation().context.assets)
+  private val loader = OpusClipLoader(InstrumentationRegistry.getInstrumentation().context.assets)
 
   @Test
   fun stereoClip_decodesAlignedToTheSource() = runBlocking {
-    val clip = loader.load(AssetClip("sounds/stereo-100hz.opus", 48_000))
+    val clip = loader.load(ClipRef(ClipSource.Asset("sounds/stereo-100hz.opus"), 48_000))
     assertEquals(48_000, clip.frames)
     assertEquals(0, bestLag(clip, channel = 0, sign = 1))
     assertEquals(0, bestLag(clip, channel = 1, sign = -1))
@@ -27,7 +27,7 @@ class AssetClipLoaderTest {
 
   @Test
   fun monoClip_isDuplicatedToBothChannels() = runBlocking {
-    val clip = loader.load(AssetClip("sounds/mono-100hz.opus", 24_000))
+    val clip = loader.load(ClipRef(ClipSource.Asset("sounds/mono-100hz.opus"), 24_000))
     assertEquals(24_000, clip.frames)
     for (frame in 0 until clip.frames) assertEquals(clip.samples[frame * 2], clip.samples[frame * 2 + 1])
     assertEquals(0, bestLag(clip, channel = 0, sign = 1))
@@ -36,7 +36,7 @@ class AssetClipLoaderTest {
   @Test
   fun clipLongerThanFile_fails() {
     assertThrows(IOException::class.java) {
-      runBlocking { loader.load(AssetClip("sounds/mono-100hz.opus", 48_000)) }
+      runBlocking { loader.load(ClipRef(ClipSource.Asset("sounds/mono-100hz.opus"), 48_000)) }
     }
   }
 

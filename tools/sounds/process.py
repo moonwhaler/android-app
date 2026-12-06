@@ -117,7 +117,7 @@ def process_sound(sound):
         render(CACHE / f"{bed['freesound']}.ogg", bed.get("start", 0.0), frames, bed.get("channels", 2),
                BED_LOUDNESS, bed.get("gain_db", 0.0), "", path)
         credits.append(credit(bed["freesound"]))
-        bed_code = (f'BedSpec(AssetClip("sounds/{sound_id}/bed.opus", {frames}), '
+        bed_code = (f'BedSpec(ClipRef(ClipSource.Asset("sounds/{sound_id}/bed.opus"), {frames}), '
                     f'{round(bed["crossfade"] * RATE)})')
     layer_codes = []
     for layer_index, layer in enumerate(sound.get("layer", [])):
@@ -129,7 +129,7 @@ def process_sound(sound):
             render(CACHE / f"{clip['freesound']}.ogg", clip.get("start", 0.0), frames, clip.get("channels", 1),
                    CLIP_LOUDNESS, clip.get("gain_db", 0.0), fades, path)
             credits.append(credit(clip["freesound"]))
-            clip_codes.append(f'AssetClip("sounds/{sound_id}/{path.name}", {frames})')
+            clip_codes.append(f'ClipRef(ClipSource.Asset("sounds/{sound_id}/{path.name}"), {frames})')
         params = (f'LayerParams({layer["min_gap"]}F, {layer["max_gap"]}F, {layer.get("min_gain_db", 0.0)}F, '
                   f'{layer.get("max_gain_db", 0.0)}F, {layer.get("max_pan", 0.5)}F, {layer.get("max_overlap", 2)})')
         layer_codes.append(f"LayerSpec(listOf({', '.join(clip_codes)}), {params})")
@@ -160,8 +160,9 @@ def main():
         sys.exit(f"bundled sounds take {size} bytes, more than 18 MiB")
     imports = "" if not sounds else """
 import com.nordinary.hush.R
-import com.nordinary.hush.engine.source.recorded.AssetClip
 import com.nordinary.hush.engine.source.recorded.BedSpec
+import com.nordinary.hush.engine.source.recorded.ClipRef
+import com.nordinary.hush.engine.source.recorded.ClipSource
 import com.nordinary.hush.engine.source.recorded.LayerParams
 import com.nordinary.hush.engine.source.recorded.LayerSpec
 import com.nordinary.hush.engine.source.recorded.RecordedSpec

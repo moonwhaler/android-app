@@ -27,6 +27,7 @@ import com.nordinary.hush.ext.launchAndRepeatOnStarted
 import com.nordinary.hush.ext.showSuccessSnackBar
 import com.nordinary.hush.models.SoundGroup
 import com.nordinary.hush.models.SoundInfo
+import com.nordinary.hush.models.getString
 import com.nordinary.hush.repository.PresetRepository
 import com.nordinary.hush.repository.SettingsRepository
 import com.nordinary.hush.repository.SoundRepository
@@ -138,7 +139,7 @@ class LibraryFragment : Fragment(), SoundViewHolder.ViewController {
 
   override fun onSoundVolumeClicked(soundInfo: SoundInfo, volume: Float) {
     DialogFragment.show(childFragmentManager) {
-      title(soundInfo.nameRes)
+      title(requireContext().getString(soundInfo.name))
       message(
         resId = R.string.volume,
         textAppearance = com.google.android.material.R.style.TextAppearance_Material3_TitleLarge,
@@ -384,7 +385,7 @@ class SoundViewHolder(
     this.soundVolume = soundVolume
 
     binding.bufferingIndicator.isInvisible = soundState != SoundPlayer.State.BUFFERING
-    binding.title.setText(soundInfo.nameRes)
+    binding.title.text = binding.root.context.getString(soundInfo.name)
     binding.icon.isVisible = isIconsEnabled
     binding.icon.setImageResource(soundInfo.iconRes)
 

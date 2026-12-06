@@ -6,6 +6,7 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -22,8 +23,11 @@ class EngineIntegrationTest {
   private val mainQueue = LinkedBlockingQueue<Runnable>()
   private val mixer = AudioMixer(sinks, Executor { mainQueue.add(it) }, idleTimeout = 50.milliseconds)
   private val listener = mockk<SoundPlayerManager.Listener>(relaxed = true)
+  private val scope = CoroutineScope(Job())
   private val manager = SoundPlayerManager(
-    MixerSoundPlayer.Factory(mixer, CoroutineScope(Job())) { error("no recorded sounds in this test") },
+    MixerSoundPlayer.Factory(mixer, scope, SoundLibrary(flowOf(emptyList()), scope)) {
+      error("no recorded sounds in this test")
+    },
     mockk(relaxed = true) { every { hasFocus } returns true },
     listener,
   )

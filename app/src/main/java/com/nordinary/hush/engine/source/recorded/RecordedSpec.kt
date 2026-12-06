@@ -1,14 +1,25 @@
 package com.nordinary.hush.engine.source.recorded
 
 /**
- * An Opus file in the app's assets at [ASSET_SAMPLE_RATE], [frames] long.
+ * Where an Opus clip is stored.
  */
-data class AssetClip(val path: String, val frames: Int)
+sealed interface ClipSource {
+  /** A file in the app's assets, stored uncompressed in the APK. */
+  data class Asset(val path: String) : ClipSource
+
+  /** A file on the device. */
+  data class File(val path: String) : ClipSource
+}
+
+/**
+ * An Opus clip at [CLIP_SAMPLE_RATE], [frames] long.
+ */
+data class ClipRef(val source: ClipSource, val frames: Int)
 
 /**
  * A looping bed: [clip] runs [crossfadeFrames] past its loop length.
  */
-data class BedSpec(val clip: AssetClip, val crossfadeFrames: Int)
+data class BedSpec(val clip: ClipRef, val crossfadeFrames: Int)
 
 /**
  * Timing, level and placement of the one-shots in a layer.
@@ -27,7 +38,7 @@ data class LayerParams(
   }
 }
 
-data class LayerSpec(val clips: List<AssetClip>, val params: LayerParams) {
+data class LayerSpec(val clips: List<ClipRef>, val params: LayerParams) {
   init {
     require(clips.isNotEmpty()) { "a layer needs clips" }
   }
@@ -36,10 +47,10 @@ data class LayerSpec(val clips: List<AssetClip>, val params: LayerParams) {
 data class RecordedSpec(val bed: BedSpec?, val layers: List<LayerSpec>)
 
 /**
- * Decodes an [AssetClip] to PCM at [ASSET_SAMPLE_RATE].
+ * Decodes a [ClipRef] to PCM at [CLIP_SAMPLE_RATE].
  */
 fun interface ClipLoader {
-  suspend fun load(clip: AssetClip): PcmClip
+  suspend fun load(clip: ClipRef): PcmClip
 }
 
-const val ASSET_SAMPLE_RATE = 48_000
+const val CLIP_SAMPLE_RATE = 48_000

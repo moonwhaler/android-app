@@ -13,6 +13,7 @@ import androidx.navigation.fragment.navArgs
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.nordinary.hush.R
 import com.nordinary.hush.databinding.LibrarySoundInfoFragmentBinding
+import com.nordinary.hush.models.getString
 
 class LibrarySoundInfoFragment : BottomSheetDialogFragment() {
 
@@ -26,8 +27,8 @@ class LibrarySoundInfoFragment : BottomSheetDialogFragment() {
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     val info = args.info
-    binding.name.setText(info.nameRes)
-    binding.description.setText(info.descriptionRes)
+    binding.name.text = requireContext().getString(info.name)
+    binding.description.text = requireContext().getString(info.description)
     binding.generated.isVisible = info.credits.isEmpty()
     binding.credits.isVisible = info.credits.isNotEmpty()
     info.credits.forEach { credit ->

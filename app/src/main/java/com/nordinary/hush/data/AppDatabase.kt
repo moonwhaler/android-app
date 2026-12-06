@@ -7,15 +7,18 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.AutoMigrationSpec
 import com.nordinary.hush.data.models.AlarmDto
 import com.nordinary.hush.data.models.PresetDto
+import com.nordinary.hush.data.models.UserSoundDto
 
 @Database(
   entities = [
     AlarmDto::class,
     PresetDto::class,
+    UserSoundDto::class,
   ],
-  version = 2,
+  version = 3,
   autoMigrations = [
     AutoMigration(from = 1, to = 2, spec = AppDatabase.DropSoundLibrary::class),
+    AutoMigration(from = 2, to = 3),
   ],
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -23,6 +26,8 @@ abstract class AppDatabase : RoomDatabase() {
   abstract fun alarms(): AlarmDao
 
   abstract fun presets(): PresetDao
+
+  abstract fun userSounds(): UserSoundDao
 
   @DeleteTable(tableName = "sound_group")
   @DeleteTable(tableName = "sound_metadata")

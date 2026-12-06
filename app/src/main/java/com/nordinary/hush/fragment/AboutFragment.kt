@@ -27,7 +27,7 @@ class AboutFragment : Fragment(), LibsConfiguration.LibsListener {
 
   override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?): View {
     return AboutPage(context).run {
-      setImage(R.drawable.app_banner)
+      setImage(R.mipmap.ic_launcher_round)
       setDescription(getString(R.string.app_description))
       addItem(
         buildElement(

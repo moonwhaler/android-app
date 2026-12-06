@@ -4,7 +4,6 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -21,6 +20,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.nordinary.hush.R
 import com.nordinary.hush.repository.SettingsRepository.HomeTab
 import com.nordinary.hush.ui.components.LocalSnackbarHostState
+import com.nordinary.hush.ui.sounds.AddSoundActions
+import com.nordinary.hush.ui.sounds.SoundsTab
 
 private enum class TabItem(
   val tab: HomeTab,
@@ -38,6 +39,7 @@ fun HomeScreen(
   tab: HomeTab,
   onTabChange: (HomeTab) -> Unit,
   focusedAlarmId: Int?,
+  addSoundActions: AddSoundActions,
   onOpenSettings: () -> Unit,
   viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -68,7 +70,10 @@ fun HomeScreen(
       },
       snackbarHost = { SnackbarHost(LocalSnackbarHostState.current) },
     ) { padding ->
-      Box(Modifier.fillMaxSize().padding(padding))
+      when (tab) {
+        HomeTab.SOUNDS -> SoundsTab(addSoundActions, contentPadding = padding)
+        HomeTab.PRESETS, HomeTab.ALARMS -> Box(Modifier.fillMaxSize())
+      }
     }
   }
 }

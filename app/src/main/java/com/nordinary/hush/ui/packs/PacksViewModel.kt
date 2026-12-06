@@ -1,0 +1,224 @@
+package com.nordinary.hush.ui.packs
+
+import android.content.Context
+import android.util.Log
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.nordinary.hush.R
+import com.nordinary.hush.models.Preset
+import com.nordinary.hush.packs.IndexPack
+import com.nordinary.hush.packs.InstalledPack
+import com.nordinary.hush.packs.InvalidPackException
+import com.nordinary.hush.packs.InvalidRepoUrlException
+import com.nordinary.hush.packs.NoPackInReleaseException
+import com.nordinary.hush.packs.NotEnoughSpaceException
+import com.nordinary.hush.packs.PackCatalog
+import com.nordinary.hush.packs.PackDownload
+import com.nordinary.hush.packs.PackInstaller
+import com.nordinary.hush.packs.PackRepository
+import com.nordinary.hush.packs.PackSource
+import com.nordinary.hush.packs.RepoPack
+import com.nordinary.hush.repository.PresetSoundRemover
+import com.nordinary.hush.ui.onlineErrorText
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class PacksViewModel @Inject constructor(
+  private val catalog: PackCatalog,
+  packRepository: PackRepository,
+  private val installer: PackInstaller,
+  private val presetSoundRemover: PresetSoundRemover,
+) : ViewModel() {
+
+  private val indexStateFlow = MutableStateFlow(IndexState.LOADING)
+  val indexState: StateFlow<IndexState> = indexStateFlow
+
+  private val indexPacks = MutableStateFlow<List<IndexPack>>(emptyList())
+  private val repoPacks = MutableStateFlow<Map<String, RepoPack>>(emptyMap())
+  private val installed = packRepository.installed
+  private var indexJob: Job? = null
+
+  val items: StateFlow<List<PackItem>> = combine(
+    indexPacks,
+    repoPacks,
+    installed,
+    installer.states,
+  ) { index, repos, installed, states -> buildItems(index, repos, installed, states) }
+    .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+  init {
+    loadIndex()
+  }
+
+  fun loadIndex() {
+    indexJob?.cancel()
+    indexStateFlow.value = IndexState.LOADING
+    indexJob = viewModelScope.launch {
+      try {
+        indexPacks.value = catalog.index()
+        indexStateFlow.value = IndexState.LOADED
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        Log.w(LOG_TAG, "loadIndex: failed", e)
+        indexStateFlow.value = IndexState.FAILED
+      }
+
+      checkRepoUpdates()
+    }
+  }
+
+  suspend fun lookUp(url: String): RepoPack {
+    return catalog.latestRelease(url).also { pack -> repoPacks.value += pack.repoUrl to pack }
+  }
+
+  fun install(download: PackDownload) = installer.install(download)
+
+  fun confirm(key: String) = installer.confirm(key)
+
+  fun cancel(key: String) = installer.cancel(key)
+
+  suspend fun remove(pack: InstalledPack) = installer.remove(pack)
+
+  suspend fun presetsUsing(pack: InstalledPack): List<Preset> = presetSoundRemover.presetsUsing(pack.pack.soundIds)
+
+  fun download(pack: RepoPack) = PackDownload(
+    key = pack.repoUrl,
+    packId = null,
+    url = pack.url,
+    sha256 = pack.sha256,
+    size = pack.size,
+    source = PackSource(pack.repoUrl, pack.assetId),
+  )
+
+  private suspend fun checkRepoUpdates() = coroutineScope {
+    installed.first().mapNotNull { it.source.repoUrl }.map { url ->
+      async {
+        try {
+          lookUp(url)
+        } catch (e: CancellationException) {
+          throw e
+        } catch (e: Exception) {
+          Log.w(LOG_TAG, "checkRepoUpdates: $url", e)
+        }
+      }
+    }.awaitAll()
+  }
+
+  private fun buildItems(
+    index: List<IndexPack>,
+    repos: Map<String, RepoPack>,
+    installed: List<InstalledPack>,
+    states: Map<String, PackInstaller.State>,
+  ): List<PackItem> {
+    val installedItems = installed.map { pack ->
+      val repoUrl = pack.source.repoUrl
+      val update = if (repoUrl == null) {
+        index.firstOrNull { it.id == pack.pack.id && it.version > pack.pack.version }?.let(::indexDownload)
+      } else {
+        repos[repoUrl]?.takeIf { it.assetId != pack.source.assetId }?.let(::download)
+      }
+
+      val key = repoUrl ?: pack.pack.id
+      PackItem(
+        key = key,
+        name = pack.pack.name,
+        author = pack.pack.author,
+        description = pack.pack.description,
+        sounds = pack.pack.sounds.size,
+        size = null,
+        licenses = pack.pack.sounds.flatMap { it.credits }.map { it.license }.distinct(),
+        installed = pack,
+        download = update,
+        installState = states[key],
+      )
+    }
+
+    val installedKeys = installedItems.mapTo(HashSet()) { it.key }
+    val installedIds = installed.mapTo(HashSet()) { it.pack.id }
+    val available = index.filter { it.id !in installedIds }.map { pack ->
+      PackItem(
+        key = pack.id,
+        name = pack.name,
+        author = pack.author,
+        description = pack.description,
+        sounds = pack.sounds.takeIf { it > 0 },
+        size = pack.size.takeIf { it > 0 },
+        licenses = pack.licenses,
+        installed = null,
+        download = indexDownload(pack),
+        installState = states[pack.id],
+      )
+    }
+
+    val pendingRepos = repos.values.filter { it.repoUrl !in installedKeys && states[it.repoUrl] != null }.map { pack ->
+      PackItem(
+        key = pack.repoUrl,
+        name = pack.name,
+        author = pack.repoUrl.removePrefix("https://github.com/"),
+        description = "",
+        sounds = null,
+        size = pack.size,
+        licenses = emptyList(),
+        installed = null,
+        download = download(pack),
+        installState = states[pack.repoUrl],
+      )
+    }
+
+    return installedItems + pendingRepos + available
+  }
+
+  private fun indexDownload(pack: IndexPack) = PackDownload(
+    key = pack.id,
+    packId = pack.id,
+    url = pack.url,
+    sha256 = pack.sha256,
+    size = pack.size,
+    source = PackSource.INDEX,
+  )
+
+  enum class IndexState { LOADING, LOADED, FAILED }
+
+  private companion object {
+    const val LOG_TAG = "PacksViewModel"
+  }
+}
+
+/**
+ * A pack on the packs screen: installed, available in the index, or being installed from a
+ * repository. [download] installs or updates it.
+ */
+data class PackItem(
+  val key: String,
+  val name: String,
+  val author: String,
+  val description: String,
+  val sounds: Int?,
+  val size: Long?,
+  val licenses: List<String>,
+  val installed: InstalledPack?,
+  val download: PackDownload?,
+  val installState: PackInstaller.State?,
+)
+
+fun packErrorText(context: Context, error: Throwable): String = when (error) {
+  is NoPackInReleaseException -> context.getString(R.string.packs_error_no_pack)
+  is NotEnoughSpaceException -> context.getString(R.string.packs_error_space)
+  is InvalidPackException -> context.getString(R.string.packs_error_invalid)
+  is InvalidRepoUrlException -> context.getString(R.string.packs_invalid_url)
+  else -> onlineErrorText(context, error)
+}

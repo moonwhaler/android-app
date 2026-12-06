@@ -11,6 +11,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
@@ -18,18 +19,32 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.nordinary.hush.R
+import com.nordinary.hush.data.models.UserSoundDto
 import com.nordinary.hush.repository.SettingsRepository.HomeTab
 import com.nordinary.hush.ui.components.LocalSnackbarHostState
+import com.nordinary.hush.ui.editor.EditorScreen
+import com.nordinary.hush.ui.editor.importRoute
+import com.nordinary.hush.ui.freesound.FreesoundScreen
 import com.nordinary.hush.ui.home.HomeScreen
+import com.nordinary.hush.ui.nav.EditorRoute
+import com.nordinary.hush.ui.nav.FreesoundRoute
 import com.nordinary.hush.ui.nav.HomeRoute
 import com.nordinary.hush.ui.nav.LaunchRequest
 import com.nordinary.hush.ui.nav.LicensesRoute
+import com.nordinary.hush.ui.nav.PacksRoute
+import com.nordinary.hush.ui.nav.RecorderRoute
 import com.nordinary.hush.ui.nav.SettingsPageRoute
 import com.nordinary.hush.ui.nav.SettingsRoute
+import com.nordinary.hush.ui.packs.PacksScreen
+import com.nordinary.hush.ui.recorder.RecorderScreen
 import com.nordinary.hush.ui.settings.LicensesScreen
+import com.nordinary.hush.ui.settings.SettingsPage
 import com.nordinary.hush.ui.settings.SettingsPageScreen
 import com.nordinary.hush.ui.settings.SettingsScreen
+import com.nordinary.hush.ui.sounds.AddSoundActions
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 
 private const val TRANSITION_MILLIS = 350
 
@@ -40,6 +55,15 @@ fun HushApp(initialTab: HomeTab, launchRequests: Flow<LaunchRequest>) {
   val context = LocalContext.current
   var tab by rememberSaveable { mutableStateOf(initialTab) }
   var focusedAlarmId by rememberSaveable { mutableStateOf<Int?>(null) }
+  val scope = rememberCoroutineScope()
+  val addSoundActions = remember(navController) {
+    AddSoundActions(
+      browsePacks = { navController.navigate(PacksRoute) },
+      searchFreesound = { navController.navigate(FreesoundRoute) },
+      record = { navController.navigate(RecorderRoute) },
+      import = { navController.navigate(importRoute(context, it)) },
+    )
+  }
 
   LaunchedEffect(launchRequests) {
     launchRequests.collect { request ->
@@ -71,7 +95,41 @@ fun HushApp(initialTab: HomeTab, launchRequests: Flow<LaunchRequest>) {
           tab = tab,
           onTabChange = { tab = it },
           focusedAlarmId = focusedAlarmId,
+          addSoundActions = addSoundActions,
           onOpenSettings = { navController.navigate(SettingsRoute) },
+        )
+      }
+
+      composable<PacksRoute> {
+        PacksScreen(onBack = navController::navigateUp)
+      }
+
+      composable<FreesoundRoute> {
+        FreesoundScreen(
+          onBack = navController::navigateUp,
+          onOpenSettings = { navController.navigate(SettingsPageRoute(SettingsPage.ONLINE)) },
+          onOpenEditor = { navController.navigate(it) },
+        )
+      }
+
+      composable<RecorderRoute> {
+        RecorderScreen(
+          onBack = navController::navigateUp,
+          onRecorded = { sessionId ->
+            navController.navigate(EditorRoute(sessionId, UserSoundDto.Kind.RECORDING)) {
+              popUpTo<RecorderRoute> { inclusive = true }
+            }
+          },
+        )
+      }
+
+      composable<EditorRoute> {
+        EditorScreen(
+          onBack = navController::navigateUp,
+          onSaved = {
+            navController.popBackStack(HomeRoute, inclusive = false)
+            scope.launch { snackbarHostState.showSnackbar(context.getString(R.string.user_sound_saved)) }
+          },
         )
       }
 

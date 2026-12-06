@@ -12,6 +12,7 @@ import com.google.gson.Gson
 import com.nordinary.hush.AppDispatchers
 import com.nordinary.hush.data.PresetDao
 import com.nordinary.hush.data.models.PresetDto
+import com.nordinary.hush.engine.SoundLibrary
 import com.nordinary.hush.models.Preset
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -342,6 +343,7 @@ class PresetRepositoryTest {
       },
       gson = gson,
       appDispatchers = AppDispatchers(io = dispatcher),
+      soundLibrary = SoundLibrary(flowOf(emptyList()), scope.backgroundScope),
     )
   }
 }

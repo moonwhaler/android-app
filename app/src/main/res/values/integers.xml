@@ -5,4 +5,5 @@
   <integer name="default_alarm_ringer_max_duration_minutes">18</integer>
   <integer name="default_alarm_snooze_length_minutes">9</integer>
   <integer name="default_alarm_gradually_increase_volume_minutes">1</integer>
+  <integer name="user_sound_name_max_length">40</integer>
 </resources>

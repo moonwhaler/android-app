@@ -20,7 +20,7 @@ class RecordedSourceFactory(private val spec: RecordedSpec, private val loader: 
     val bed = spec.bed?.let { bed ->
       val loop = loader.load(bed.clip).loopWithCrossfade(bed.crossfadeFrames)
       coroutineContext.ensureActive()
-      val clip = PcmClip(Resampler.resample(loop.samples, ASSET_SAMPLE_RATE, sampleRate, circular = true))
+      val clip = PcmClip(Resampler.resample(loop.samples, CLIP_SAMPLE_RATE, sampleRate, circular = true))
       ClipLoop(clip, (rng.nextFloat() * clip.frames).toInt().coerceAtMost(clip.frames - 1))
     }
 
@@ -28,7 +28,7 @@ class RecordedSourceFactory(private val spec: RecordedSpec, private val loader: 
       val clips = layer.clips.map {
         val samples = loader.load(it).samples
         coroutineContext.ensureActive()
-        PcmClip(Resampler.resample(samples, ASSET_SAMPLE_RATE, sampleRate, circular = false))
+        PcmClip(Resampler.resample(samples, CLIP_SAMPLE_RATE, sampleRate, circular = false))
       }
 
       ClipLayer(clips, layer.params, sampleRate, rng.nextLong())

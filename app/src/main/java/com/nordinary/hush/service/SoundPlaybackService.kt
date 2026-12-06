@@ -23,14 +23,14 @@ import androidx.preference.PreferenceManager
 import com.nordinary.hush.activity.MainActivity
 import com.nordinary.hush.engine.AudioFocusManager
 import com.nordinary.hush.engine.MixerSoundPlayer
-import com.nordinary.hush.engine.SoundCatalog
+import com.nordinary.hush.engine.SoundLibrary
 import com.nordinary.hush.engine.SoundPlaybackMediaSession
 import com.nordinary.hush.engine.SoundPlaybackNotificationManager
 import com.nordinary.hush.engine.SoundPlayer
 import com.nordinary.hush.engine.SoundPlayerManager
 import com.nordinary.hush.engine.mixer.AudioMixer
 import com.nordinary.hush.engine.mixer.AudioTrackSink
-import com.nordinary.hush.engine.source.recorded.AssetClipLoader
+import com.nordinary.hush.engine.source.recorded.OpusClipLoader
 import com.nordinary.hush.ext.bindServiceCallbackFlow
 import com.nordinary.hush.ext.getSerializableCompat
 import com.nordinary.hush.models.Preset
@@ -57,6 +57,9 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
 
   @set:Inject
   internal lateinit var settingsRepository: SettingsRepository
+
+  @set:Inject
+  internal lateinit var soundLibrary: SoundLibrary
 
   private val handler = Handler(Looper.getMainLooper())
   private val soundPlayerStates = mutableMapOf<String, SoundPlayer.State>()
@@ -108,7 +111,7 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
   private val audioFocusManager: AudioFocusManager by lazy { AudioFocusManager(this) }
   private val soundPlayerManager: SoundPlayerManager by lazy {
     SoundPlayerManager(
-      soundPlayerFactory = MixerSoundPlayer.Factory(audioMixer, lifecycleScope, AssetClipLoader(assets)),
+      soundPlayerFactory = MixerSoundPlayer.Factory(audioMixer, lifecycleScope, soundLibrary, OpusClipLoader(assets)),
       audioFocusManager = audioFocusManager,
       listener = this,
     )
@@ -449,7 +452,10 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
   ) : android.os.Binder()
 
   @Singleton
-  class Controller @Inject constructor(@ApplicationContext private val context: Context) {
+  class Controller @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val soundLibrary: SoundLibrary,
+  ) {
 
     private val prefs by lazy { PreferenceManager.getDefaultSharedPreferences(context) }
 
@@ -457,7 +463,7 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
      * Sends the start command to the service with [ACTION_PLAY_SOUND].
      */
     fun playSound(soundId: String) {
-      if (SoundCatalog.find(soundId) == null) {
+      if (!soundLibrary.mayPlay(soundId)) {
         Log.w(LOG_TAG, "playSound: ignoring unknown sound $soundId")
         return
       }
@@ -530,7 +536,7 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
      * that don't exist are left out, and nothing is sent if none remain.
      */
     fun playPreset(preset: Preset) {
-      val playable = SoundCatalog.playable(preset)
+      val playable = soundLibrary.mayPlay(preset)
       if (playable == null) {
         Log.w(LOG_TAG, "playPreset: preset ${preset.id} has no playable sounds")
         return

@@ -19,12 +19,12 @@ import com.nordinary.hush.engine.source.recorded.ClipLoader
 import com.nordinary.hush.engine.source.recorded.RecordedSourceFactory
 import com.nordinary.hush.engine.source.recorded.RecordedSpec
 import com.nordinary.hush.models.Credit
-import com.nordinary.hush.models.Preset
 import com.nordinary.hush.models.SoundGroup
 import com.nordinary.hush.models.SoundInfo
+import com.nordinary.hush.models.Text
 
 /**
- * The sounds that Hush can play. Sound ids are stored in presets and must never change.
+ * The sounds that ship with Hush. Sound ids are stored in presets and must never change.
  */
 object SoundCatalog {
 
@@ -73,15 +73,6 @@ object SoundCatalog {
 
   fun find(soundId: String): Entry? = entriesById[soundId]
 
-  /**
-   * @return [preset] without the sounds that are not in the catalog, or `null` if none remain.
-   */
-  fun playable(preset: Preset): Preset? {
-    val soundStates = preset.soundStates.filterKeys { it in entriesById }
-    if (soundStates.isEmpty()) return null
-    return preset.copy(soundStates = soundStates.toSortedMap())
-  }
-
   private fun noise(
     id: String,
     @StringRes nameRes: Int,
@@ -96,7 +87,7 @@ object SoundCatalog {
     @StringRes descriptionRes: Int,
     @DrawableRes iconRes: Int,
     generator: (Int, Long) -> SoundSource,
-  ) = Entry(SoundInfo(id, group, nameRes, descriptionRes, iconRes), Source.Generated(generator))
+  ) = Entry(SoundInfo(id, group, Text.Res(nameRes), Text.Res(descriptionRes), iconRes), Source.Generated(generator))
 
   /**
    * A sound recorded from the works in [credits].
@@ -109,7 +100,10 @@ object SoundCatalog {
     @DrawableRes iconRes: Int,
     credits: List<Credit>,
     spec: RecordedSpec,
-  ) = Entry(SoundInfo(id, group, nameRes, descriptionRes, iconRes, credits), Source.Recorded(spec))
+  ) = Entry(
+    SoundInfo(id, group, Text.Res(nameRes), Text.Res(descriptionRes), iconRes, credits),
+    Source.Recorded(spec),
+  )
 
   class Entry(val info: SoundInfo, val source: Source) {
 

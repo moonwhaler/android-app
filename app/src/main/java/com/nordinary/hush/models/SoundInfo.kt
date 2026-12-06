@@ -1,7 +1,6 @@
 package com.nordinary.hush.models
 
 import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
 import java.io.Serializable
 
 /**
@@ -11,8 +10,8 @@ import java.io.Serializable
 data class SoundInfo(
   val id: String,
   val group: SoundGroup,
-  @StringRes val nameRes: Int,
-  @StringRes val descriptionRes: Int,
+  val name: Text,
+  val description: Text,
   @DrawableRes val iconRes: Int,
   val credits: List<Credit> = emptyList(),
 ) : Serializable

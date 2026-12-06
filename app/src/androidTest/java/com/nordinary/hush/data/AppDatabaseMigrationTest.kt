@@ -50,6 +50,25 @@ class AppDatabaseMigrationTest {
     }
   }
 
+  @Test
+  fun migrate2To3_keepsPresetsAndAddsUserSounds() {
+    helper.createDatabase(DB_NAME, 2).use { db ->
+      db.execSQL("INSERT INTO preset (id, name, soundStatesJson) VALUES ('p1', 'Rain', '{\"texture.rain\":1.0}')")
+    }
+
+    helper.runMigrationsAndValidate(DB_NAME, 3, true).use { db ->
+      db.query("SELECT name FROM preset").use {
+        it.moveToFirst()
+        assertEquals("Rain", it.getString(0))
+      }
+
+      db.query("SELECT COUNT(*) FROM user_sound").use {
+        it.moveToFirst()
+        assertEquals(0, it.getInt(0))
+      }
+    }
+  }
+
   private companion object {
     const val DB_NAME = "migration-test"
   }

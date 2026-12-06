@@ -49,10 +49,10 @@ class LibraryFragmentTest {
     onView(withId(R.id.sound_list))
       .check(matches(hasDescendant(withText(R.string.sound_group_noise))))
       .check(matches(hasDescendant(withText(R.string.sound_noise_white))))
-      .perform(RecyclerViewActions.scrollToPosition<RecyclerView.ViewHolder>(12))
+      .perform(RecyclerViewActions.scrollToPosition<RecyclerView.ViewHolder>(14))
       .check(matches(hasDescendant(withText(R.string.sound_group_nature))))
       .check(matches(hasDescendant(withText(R.string.sound_texture_wind))))
-      .perform(RecyclerViewActions.scrollToPosition<RecyclerView.ViewHolder>(7))
+      .perform(RecyclerViewActions.scrollToPosition<RecyclerView.ViewHolder>(9))
       .check(matches(hasDescendant(withText(R.string.sound_group_water))))
       .check(matches(hasDescendant(withText(R.string.sound_texture_rain))))
   }
@@ -60,7 +60,7 @@ class LibraryFragmentTest {
   @Test
   fun playButton_playsSound() {
     onView(withId(R.id.sound_list))
-      .perform(RecyclerViewActions.actionOnItemAtPosition<RecyclerView.ViewHolder>(1, EspressoX.clickOn(R.id.play)))
+      .perform(RecyclerViewActions.actionOnItemAtPosition<RecyclerView.ViewHolder>(3, EspressoX.clickOn(R.id.play)))
 
     verify(exactly = 1) { playbackServiceControllerMock.playSound("noise.white") }
   }

@@ -4,8 +4,9 @@ import android.content.Context
 import androidx.core.content.ContextCompat
 import androidx.test.core.app.ApplicationProvider
 import com.nordinary.hush.engine.source.recorded.ClipLoader
+import com.nordinary.hush.engine.source.recorded.ClipSource
 import com.nordinary.hush.engine.source.recorded.PcmClip
-import com.nordinary.hush.models.Preset
+import com.nordinary.hush.models.getString
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -42,8 +43,8 @@ class SoundCatalogTest {
   fun resources_resolve() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     SoundCatalog.entries.forEach { entry ->
-      assertTrue(context.getString(entry.info.nameRes).isNotBlank())
-      assertTrue(context.getString(entry.info.descriptionRes).isNotBlank())
+      assertTrue(context.getString(entry.info.name).isNotBlank())
+      assertTrue(context.getString(entry.info.description).isNotBlank())
       assertTrue(context.getString(entry.info.group.titleRes).isNotBlank())
       assertNotNull(ContextCompat.getDrawable(context, entry.info.iconRes))
     }
@@ -68,19 +69,13 @@ class SoundCatalogTest {
     SoundCatalog.entries
       .mapNotNull { (it.source as? SoundCatalog.Source.Recorded)?.spec }
       .flatMap { spec -> listOfNotNull(spec.bed?.clip) + spec.layers.flatMap { it.clips } }
-      .forEach { assertTrue(it.path, File("src/main/assets", it.path).isFile) }
+      .map { (it.source as ClipSource.Asset).path }
+      .forEach { assertTrue(it, File("src/main/assets", it).isFile) }
   }
 
   @Test
   fun find() {
     assertEquals("texture.surf", SoundCatalog.find("texture.surf")?.info?.id)
     assertNull(SoundCatalog.find("seashore"))
-  }
-
-  @Test
-  fun playable() {
-    val preset = Preset("id", "name", sortedMapOf("crickets" to 1F, "noise.pink" to 0.4F))
-    assertEquals(preset.copy(soundStates = sortedMapOf("noise.pink" to 0.4F)), SoundCatalog.playable(preset))
-    assertNull(SoundCatalog.playable(Preset("id", "name", sortedMapOf("crickets" to 1F))))
   }
 }

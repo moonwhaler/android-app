@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  xmlns:tools="http://schemas.android.com/tools"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent">
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <LinearLayout
+      android:id="@+id/loading"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:gravity="center"
+      android:orientation="vertical"
+      android:paddingVertical="48dp">
+
+      <com.google.android.material.progressindicator.CircularProgressIndicator
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:indeterminate="true" />
+
+      <TextView
+        android:id="@+id/loading_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:textAppearance="?attr/textAppearanceBodyLarge"
+        tools:text="@string/user_sound_reading" />
+
+    </LinearLayout>
+
+    <TextView
+      android:id="@+id/error"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:paddingVertical="48dp"
+      android:textAppearance="?attr/textAppearanceBodyLarge"
+      android:visibility="gone"
+      tools:text="@string/user_sound_unreadable" />
+
+    <LinearLayout
+      android:id="@+id/content"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:orientation="vertical"
+      android:visibility="gone"
+      tools:visibility="visible">
+
+      <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/name_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/name"
+        app:counterEnabled="true"
+        app:counterMaxLength="@integer/user_sound_name_max_length">
+
+        <com.google.android.material.textfield.TextInputEditText
+          android:id="@+id/name"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:inputType="textCapSentences"
+          android:maxLength="@integer/user_sound_name_max_length" />
+
+      </com.google.android.material.textfield.TextInputLayout>
+
+      <TextView
+        style="@style/Widget.App.UserSoundEditor.Label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/user_sound_loop" />
+
+      <com.nordinary.hush.widget.WaveformView
+        android:id="@+id/waveform"
+        android:layout_width="match_parent"
+        android:layout_height="96dp"
+        android:layout_marginHorizontal="12dp"
+        android:importantForAccessibility="no" />
+
+      <com.google.android.material.slider.RangeSlider
+        android:id="@+id/range"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="@string/user_sound_loop"
+        android:stepSize="0.1"
+        app:tickVisible="false" />
+
+      <TextView
+        android:id="@+id/range_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="12dp"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        tools:text="0:00.0 to 1:00.0 (60.0 s)" />
+
+      <TextView
+        android:id="@+id/crossfade_label"
+        style="@style/Widget.App.UserSoundEditor.Label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        tools:text="@string/user_sound_crossfade" />
+
+      <com.google.android.material.slider.Slider
+        android:id="@+id/crossfade"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="@string/user_sound_crossfade"
+        android:stepSize="0.1"
+        android:valueFrom="0.5"
+        android:valueTo="5"
+        app:tickVisible="false" />
+
+      <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:gravity="end"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+          android:id="@+id/preview"
+          style="?attr/materialButtonOutlinedStyle"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:layout_marginEnd="8dp"
+          android:text="@string/user_sound_preview"
+          app:icon="@drawable/round_play_arrow_24" />
+
+        <com.google.android.material.button.MaterialButton
+          android:id="@+id/save"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:text="@string/save"
+          app:icon="@drawable/round_save_24" />
+
+      </LinearLayout>
+
+    </LinearLayout>
+
+  </LinearLayout>
+
+</androidx.core.widget.NestedScrollView>

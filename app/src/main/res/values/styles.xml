@@ -25,6 +25,12 @@
     <item name="android:textColorLink">?attr/colorPrimary</item>
   </style>
 
+  <style name="Widget.App.UserSoundEditor.Label" parent="android:Widget.TextView">
+    <item name="android:layout_marginTop">24dp</item>
+    <item name="android:paddingHorizontal">12dp</item>
+    <item name="android:textAppearance">?attr/textAppearanceTitleSmall</item>
+  </style>
+
   <style name="Widget.App.LibrarySoundInfo.LineItem" parent="android:Widget.TextView">
     <item name="android:drawablePadding">12dp</item>
     <item name="android:gravity">center_vertical</item>

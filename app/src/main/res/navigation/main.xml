@@ -30,6 +30,56 @@
       android:id="@id/about"
       app:destination="@id/about" />
 
+    <action
+      android:id="@id/user_sound_editor"
+      app:destination="@id/user_sound_editor" />
+
+    <action
+      android:id="@id/recorder"
+      app:destination="@id/recorder" />
+
+  </fragment>
+
+  <fragment
+    android:id="@+id/user_sound_editor"
+    android:name="com.nordinary.hush.fragment.UserSoundEditorFragment"
+    android:label="@string/user_sound_editor"
+    tools:layout="@layout/user_sound_editor_fragment">
+
+    <argument
+      android:name="sessionId"
+      app:argType="string" />
+
+    <argument
+      android:name="kind"
+      app:argType="com.nordinary.hush.data.models.UserSoundDto$Kind" />
+
+    <argument
+      android:name="sourceUri"
+      android:defaultValue="@null"
+      app:argType="string"
+      app:nullable="true" />
+
+    <argument
+      android:name="sourceName"
+      android:defaultValue="@null"
+      app:argType="string"
+      app:nullable="true" />
+
+  </fragment>
+
+  <fragment
+    android:id="@+id/recorder"
+    android:name="com.nordinary.hush.fragment.RecorderFragment"
+    android:label="@string/recorder"
+    tools:layout="@layout/recorder_fragment">
+
+    <action
+      android:id="@+id/action_recorder_to_user_sound_editor"
+      app:destination="@id/user_sound_editor"
+      app:popUpTo="@id/recorder"
+      app:popUpToInclusive="true" />
+
   </fragment>
 
   <fragment

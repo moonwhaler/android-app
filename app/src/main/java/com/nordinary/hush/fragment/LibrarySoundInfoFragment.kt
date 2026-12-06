@@ -9,12 +9,29 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.text.HtmlCompat
 import androidx.core.view.isVisible
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.navArgs
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.nordinary.hush.R
 import com.nordinary.hush.databinding.LibrarySoundInfoFragmentBinding
+import com.nordinary.hush.ext.showSuccessSnackBar
+import com.nordinary.hush.models.SoundGroup
+import com.nordinary.hush.models.SoundInfo
+import com.nordinary.hush.models.getString
+import com.nordinary.hush.repository.UserSoundRepository
+import com.nordinary.hush.service.SoundPlaybackService
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class LibrarySoundInfoFragment : BottomSheetDialogFragment() {
+
+  @set:Inject
+  internal lateinit var userSoundRepository: UserSoundRepository
+
+  @set:Inject
+  internal lateinit var playbackServiceController: SoundPlaybackService.Controller
 
   private lateinit var binding: LibrarySoundInfoFragmentBinding
   private val args: LibrarySoundInfoFragmentArgs by navArgs()
@@ -26,9 +43,10 @@ class LibrarySoundInfoFragment : BottomSheetDialogFragment() {
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     val info = args.info
-    binding.name.setText(info.nameRes)
-    binding.description.setText(info.descriptionRes)
-    binding.generated.isVisible = info.credits.isEmpty()
+    val isUserSound = info.group == SoundGroup.USER
+    binding.name.text = requireContext().getString(info.name)
+    binding.description.text = requireContext().getString(info.description)
+    binding.generated.isVisible = !isUserSound && info.credits.isEmpty()
     binding.credits.isVisible = info.credits.isNotEmpty()
     info.credits.forEach { credit ->
       binding.credits.addView(
@@ -47,6 +65,56 @@ class LibrarySoundInfoFragment : BottomSheetDialogFragment() {
       )
     }
 
+    binding.rename.isVisible = isUserSound
+    binding.delete.isVisible = isUserSound
+    binding.rename.setOnClickListener { showRenameDialog(info) }
+    binding.delete.setOnClickListener { lifecycleScope.launch { showDeleteDialog(info) } }
     binding.dismiss.setOnClickListener { dismiss() }
+  }
+
+  private fun showRenameDialog(info: SoundInfo) {
+    DialogFragment.show(childFragmentManager) {
+      title(R.string.rename)
+      val nameGetter = input(
+        hintRes = R.string.name,
+        preFillValue = requireContext().getString(info.name),
+        validator = { if (it.isBlank()) R.string.user_sound_name_missing else 0 },
+      )
+
+      negativeButton(R.string.cancel)
+      positiveButton(R.string.save) { rename(info, nameGetter.invoke()) }
+    }
+  }
+
+  private suspend fun showDeleteDialog(info: SoundInfo) {
+    val presets = userSoundRepository.presetsUsing(info.id)
+    DialogFragment.show(childFragmentManager) {
+      title(getString(R.string.user_sound_delete_title, requireContext().getString(info.name)))
+      if (presets.isEmpty()) {
+        message(R.string.user_sound_delete_message)
+      } else {
+        message(R.string.user_sound_delete_message_presets, presets.joinToString { it.name })
+      }
+
+      negativeButton(R.string.cancel)
+      positiveButton(R.string.delete) { delete(info) }
+    }
+  }
+
+  private fun rename(info: SoundInfo, name: String) {
+    val maxLength = resources.getInteger(R.integer.user_sound_name_max_length)
+    lifecycleScope.launch {
+      userSoundRepository.rename(info.id, name.trim().take(maxLength))
+      dismiss()
+    }
+  }
+
+  private fun delete(info: SoundInfo) {
+    lifecycleScope.launch {
+      playbackServiceController.stopSound(info.id)
+      userSoundRepository.delete(info.id)
+      showSuccessSnackBar(R.string.user_sound_deleted)
+      dismiss()
+    }
   }
 }

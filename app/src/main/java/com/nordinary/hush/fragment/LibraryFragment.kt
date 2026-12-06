@@ -1,11 +1,15 @@
 package com.nordinary.hush.fragment
 
 import android.annotation.SuppressLint
+import android.net.Uri
 import android.os.Bundle
+import android.provider.OpenableColumns
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.PopupMenu
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.LayoutRes
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
@@ -18,15 +22,18 @@ import androidx.navigation.Navigation
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.divider.MaterialDividerItemDecoration
 import com.nordinary.hush.R
+import com.nordinary.hush.data.models.UserSoundDto
 import com.nordinary.hush.databinding.LibraryFragmentBinding
 import com.nordinary.hush.databinding.LibrarySoundGroupListItemBinding
 import com.nordinary.hush.databinding.LibrarySoundListItemBinding
+import com.nordinary.hush.databinding.LibraryUserSoundsEmptyItemBinding
 import com.nordinary.hush.engine.SoundPlayer
 import com.nordinary.hush.engine.SoundPlayerManager
 import com.nordinary.hush.ext.launchAndRepeatOnStarted
 import com.nordinary.hush.ext.showSuccessSnackBar
 import com.nordinary.hush.models.SoundGroup
 import com.nordinary.hush.models.SoundInfo
+import com.nordinary.hush.models.getString
 import com.nordinary.hush.repository.PresetRepository
 import com.nordinary.hush.repository.SettingsRepository
 import com.nordinary.hush.repository.SoundRepository
@@ -38,6 +45,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import java.util.*
 import javax.inject.Inject
 import kotlin.math.roundToInt
 
@@ -53,6 +61,14 @@ class LibraryFragment : Fragment(), SoundViewHolder.ViewController {
   private val adapter by lazy { LibraryListAdapter(layoutInflater, this) }
   private val homeNavController by lazy {
     Navigation.findNavController(requireActivity(), R.id.home_nav_host_fragment)
+  }
+
+  private val mainNavController by lazy {
+    Navigation.findNavController(requireActivity(), R.id.main_nav_host_fragment)
+  }
+
+  private val importAudio = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    if (uri != null) openEditor(uri)
   }
 
   override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?): View {
@@ -128,6 +144,20 @@ class LibraryFragment : Fragment(), SoundViewHolder.ViewController {
     homeNavController.navigate(R.id.library_sound_info, args.toBundle())
   }
 
+  override fun onAddSoundClicked(anchor: View) {
+    PopupMenu(requireContext(), anchor).apply {
+      inflate(R.menu.user_sound_add)
+      setOnMenuItemClickListener { item ->
+        when (item.itemId) {
+          R.id.import_file -> importAudio.launch(arrayOf("audio/*"))
+          R.id.record -> mainNavController.navigate(R.id.recorder)
+        }
+
+        true
+      }
+    }.show()
+  }
+
   override fun onSoundPlayClicked(soundInfo: SoundInfo) {
     playbackServiceController.playSound(soundInfo.id)
   }
@@ -138,7 +168,7 @@ class LibraryFragment : Fragment(), SoundViewHolder.ViewController {
 
   override fun onSoundVolumeClicked(soundInfo: SoundInfo, volume: Float) {
     DialogFragment.show(childFragmentManager) {
-      title(soundInfo.nameRes)
+      title(requireContext().getString(soundInfo.name))
       message(
         resId = R.string.volume,
         textAppearance = com.google.android.material.R.style.TextAppearance_Material3_TitleLarge,
@@ -154,6 +184,15 @@ class LibraryFragment : Fragment(), SoundViewHolder.ViewController {
 
       positiveButton(R.string.okay)
     }
+  }
+
+  private fun openEditor(uri: Uri) {
+    val name = requireContext().contentResolver
+      .query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+      ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+
+    val args = UserSoundEditorFragmentArgs(UUID.randomUUID().toString(), UserSoundDto.Kind.IMPORT, uri.toString(), name)
+    mainNavController.navigate(R.id.user_sound_editor, args.toBundle())
   }
 
   private fun snackBarAnchorView(): View? {
@@ -183,12 +222,19 @@ class LibraryViewModel @Inject constructor(
     .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
   val libraryItems: StateFlow<List<LibraryListItem>> = soundRepository.listInfo().map { sounds ->
-    sounds.groupBy { it.group }
-      .toSortedMap()
-      .flatMap { (group, groupSounds) ->
-        listOf(LibraryListItem(R.layout.library_sound_group_list_item, group = group)) +
-          groupSounds.map { LibraryListItem(R.layout.library_sound_list_item, soundInfo = it) }
+    val soundsByGroup = sounds.groupBy { it.group }
+    SoundGroup.entries.flatMap { group ->
+      val groupSounds = soundsByGroup[group].orEmpty()
+      val header = LibraryListItem(R.layout.library_sound_group_list_item, group = group)
+      when {
+        group == SoundGroup.USER && groupSounds.isEmpty() ->
+          listOf(header, LibraryListItem(R.layout.library_user_sounds_empty_item))
+
+        groupSounds.isEmpty() -> emptyList()
+
+        else -> listOf(header) + groupSounds.map { LibraryListItem(R.layout.library_sound_list_item, soundInfo = it) }
       }
+    }
   }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
   val isSavePresetButtonVisible: StateFlow<Boolean> = playbackServiceController.getCurrentPreset()
@@ -218,7 +264,11 @@ class LibraryListAdapter(
     return when (viewType) {
       R.layout.library_sound_group_list_item -> {
         val binding = LibrarySoundGroupListItemBinding.inflate(layoutInflater, parent, false)
-        SoundGroupViewHolder(binding)
+        SoundGroupViewHolder(binding, viewController)
+      }
+
+      R.layout.library_user_sounds_empty_item -> {
+        UserSoundsEmptyViewHolder(LibraryUserSoundsEmptyItemBinding.inflate(layoutInflater, parent, false))
       }
 
       R.layout.library_sound_list_item -> {
@@ -329,10 +379,32 @@ abstract class LibraryListItemViewHolder(view: View) : RecyclerView.ViewHolder(v
 
 class SoundGroupViewHolder(
   private val binding: LibrarySoundGroupListItemBinding,
+  controller: SoundViewHolder.ViewController,
 ) : LibraryListItemViewHolder(binding.root) {
 
+  init {
+    binding.add.setOnClickListener { controller.onAddSoundClicked(it) }
+  }
+
   override fun bind(soundGroup: SoundGroup) {
-    binding.root.setText(soundGroup.titleRes)
+    binding.title.setText(soundGroup.titleRes)
+    binding.add.isVisible = soundGroup == SoundGroup.USER
+  }
+
+  override fun bind(
+    soundInfo: SoundInfo,
+    soundState: SoundPlayer.State,
+    soundVolume: Float,
+    isIconsEnabled: Boolean,
+  ) {
+    throw UnsupportedOperationException()
+  }
+}
+
+class UserSoundsEmptyViewHolder(binding: LibraryUserSoundsEmptyItemBinding) : LibraryListItemViewHolder(binding.root) {
+
+  override fun bind(soundGroup: SoundGroup) {
+    throw UnsupportedOperationException()
   }
 
   override fun bind(
@@ -384,7 +456,7 @@ class SoundViewHolder(
     this.soundVolume = soundVolume
 
     binding.bufferingIndicator.isInvisible = soundState != SoundPlayer.State.BUFFERING
-    binding.title.setText(soundInfo.nameRes)
+    binding.title.text = binding.root.context.getString(soundInfo.name)
     binding.icon.isVisible = isIconsEnabled
     binding.icon.setImageResource(soundInfo.iconRes)
 
@@ -401,6 +473,7 @@ class SoundViewHolder(
   }
 
   interface ViewController {
+    fun onAddSoundClicked(anchor: View)
     fun onSoundInfoClicked(soundInfo: SoundInfo)
     fun onSoundPlayClicked(soundInfo: SoundInfo)
     fun onSoundStopClicked(soundInfo: SoundInfo)

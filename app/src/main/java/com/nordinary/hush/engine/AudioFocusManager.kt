@@ -170,18 +170,14 @@ class AudioFocusManager(context: Context) : AudioManager.OnAudioFocusChangeListe
   }
 
   private fun buildFocusRequest(audioAttributes: AudioAttributes): AudioFocusRequestCompat {
+    val streamType = when (audioAttributes.usage) {
+      C.USAGE_ALARM -> AudioManager.STREAM_ALARM
+      else -> AudioManager.STREAM_MUSIC
+    }
     val audioAttributesCompat = AudioAttributesCompat.Builder()
       .setContentType(audioAttributes.contentType)
       .setFlags(audioAttributes.flags)
-      .setLegacyStreamType(
-        if (audioAttributes.usage ==
-          C.USAGE_ALARM
-        ) {
-          AudioManager.STREAM_ALARM
-        } else {
-          AudioManager.STREAM_MUSIC
-        },
-      )
+      .setLegacyStreamType(streamType)
       .setUsage(audioAttributes.usage)
       .build()
 

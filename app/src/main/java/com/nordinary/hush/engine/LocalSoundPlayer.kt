@@ -63,9 +63,9 @@ class LocalSoundPlayer @VisibleForTesting constructor(
         this.state = State.STOPPED
       }
 
+      // do not overwrite pausing and stopping state.
       isPausingOrStopping -> Unit
 
-      // do not overwrite pausing and stopping state.
       state == MediaPlayer.State.BUFFERING -> this.state = State.BUFFERING
 
       else -> this.state = State.PLAYING

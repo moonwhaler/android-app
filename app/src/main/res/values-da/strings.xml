@@ -15,13 +15,8 @@
     <string name="cancel">Annuler</string>
     <string name="random_preset">Tilfældig forudinstilling</string>
     <string name="okay">Okay</string>
-    <string name="intensity">Intensitivitet</string>
-    <string name="submit_feedback">Indsend tilbagemelding</string>
-    <string name="support_development">Støt udvikling</string>
     <string name="sleep_timer">Sove Timer</string>
     <string name="presets">Gemte forudindstillinger</string>
-    <string name="report_issue">Rapporter problemer</string>
-    <string name="help">Hjælp</string>
     <string name="app_theme">Tema</string>
     <string name="about">Om os</string>
     <string name="library">Bibliotek</string>
@@ -30,12 +25,11 @@
     <string name="preset_delete_confirmation">Sikker på at slette %s\?</string>
     <string name="rename">Omdøb</string>
     <string name="pinned_shortcuts_not_supported">Din standard hjemmeskærm understøtter ikke tilføjning af genveje.</string>
-    <string name="sleep_timer_description">Noice vil selv slukke når tiden går ud. Brug knapperne nedenunder for at tilføje tid og starte timere.</string>
+    <string name="sleep_timer_description">Hush vil selv slukke når tiden går ud. Brug knapperne nedenunder for at tilføje tid og starte timere.</string>
     <string name="app_theme_light">Lys</string>
     <string name="auto_sleep_schedule_cancelled">Automatisk søvntimer annulleret!</string>
     <string name="preset_deleted">Forudindstillet slettet!</string>
     <string name="preset_does_not_exist">Forindstilling findes ikke. Den er muligvis blevet slettet!</string>
     <string name="preset_info__description">Du har endnu ikke oprettet nogen forudindstillinger. Du kan oprette en forudindstilling ved at gå til biblioteket og afspille lyde. Klik derefter på knappen, der vises i nederste hjørne af skærmen.</string>
     <string name="presets_as_home_screen_summary">Vis \"presets\" ved appstart (kræver genstart af appen)</string>
-    <string name="email">E-mail</string>
 </resources>

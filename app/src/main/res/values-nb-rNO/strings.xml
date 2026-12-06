@@ -10,16 +10,10 @@
     <string name="dismiss">Forkast</string>
     <string name="cancel">Avbryt</string>
     <string name="okay">Okei</string>
-    <string name="submit_feedback">Send inn tilbakemeldinger</string>
-    <string name="support_development">Støtt utviklingen</string>
     <string name="sleep_timer">Søvntidsur</string>
-    <string name="report_issue">Innrapporter problemer</string>
     <string name="library">Bibliotek</string>
-    <string name="help">Hjelp</string>
     <string name="app_theme">Drakt</string>
     <string name="about">Om</string>
-    <string name="appintro__getting_started_title">Velkommen</string>
     <string name="rename">Gi nytt navn</string>
     <string name="reset">Tilbakestill</string>
-    <string name="email">E-post</string>
 </resources>

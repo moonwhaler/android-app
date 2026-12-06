@@ -1,103 +1,75 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
   xmlns:app="http://schemas.android.com/apk/res-auto"
-  xmlns:tools="http://schemas.android.com/tools">
+  xmlns:tools="http://schemas.android.com/tools"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content">
 
-  <data>
-
-    <variable
-      name="info"
-      type="com.github.ashutoshgngwr.noice.models.SoundInfo" />
-
-  </data>
-
-  <androidx.core.widget.NestedScrollView
+  <LinearLayout
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="@dimen/modal_root_layout_padding"
+    tools:theme="?attr/bottomSheetDialogTheme">
 
-    <LinearLayout
+    <TextView
+      android:id="@+id/name"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:orientation="vertical"
-      android:padding="@dimen/modal_root_layout_padding"
-      tools:theme="?attr/bottomSheetDialogTheme">
+      android:textAppearance="?attr/textAppearanceHeadlineMedium"
+      tools:text="Sound Name" />
 
-      <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@{info.name}"
-        android:textAppearance="?attr/textAppearanceHeadlineMedium"
-        tools:text="Sound Name" />
+    <Space
+      android:layout_width="match_parent"
+      android:layout_height="24dp" />
 
-      <Space
-        android:layout_width="match_parent"
-        android:layout_height="24dp" />
+    <TextView
+      android:id="@+id/looping"
+      style="@style/Widget.App.LibrarySoundInfo.LineItem"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:text="@string/looping_sound"
+      app:drawableStartCompat="@drawable/round_repeat_24" />
 
-      <TextView
-        style="@style/Widget.App.LibrarySoundInfo.LineItem"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/sound_is_premium"
-        app:drawableStartCompat="@drawable/round_star_24"
-        app:isVisible="@{info.isPremium}" />
+    <TextView
+      android:id="@+id/non_looping"
+      style="@style/Widget.App.LibrarySoundInfo.LineItem"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:text="@string/non_looping_sound"
+      app:drawableStartCompat="@drawable/round_shuffle_24" />
 
-      <TextView
-        style="@style/Widget.App.LibrarySoundInfo.LineItem"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/has_premium_segments"
-        app:drawableStartCompat="@drawable/round_star_half_24"
-        app:isVisible="@{!info.isPremium &amp;&amp; info.hasPremiumSegments}" />
+    <Space
+      android:layout_width="match_parent"
+      android:layout_height="16dp" />
 
-      <TextView
-        style="@style/Widget.App.LibrarySoundInfo.LineItem"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/looping_sound"
-        app:drawableStartCompat="@drawable/round_repeat_24"
-        app:isVisible="@{info.contiguous}" />
+    <TextView
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:text="@string/media_sources"
+      android:textAppearance="?attr/textAppearanceTitleLarge" />
 
-      <TextView
-        style="@style/Widget.App.LibrarySoundInfo.LineItem"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/non_looping_sound"
-        app:drawableStartCompat="@drawable/round_shuffle_24"
-        app:isVisible="@{!info.contiguous}" />
+    <Space
+      android:layout_width="match_parent"
+      android:layout_height="12dp" />
 
-      <Space
-        android:layout_width="match_parent"
-        android:layout_height="16dp" />
+    <com.nordinary.hush.widget.MarkdownTextView
+      android:id="@+id/sources"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:textAppearance="?attr/textAppearanceBodyMedium" />
 
-      <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/media_sources"
-        android:textAppearance="?attr/textAppearanceTitleLarge" />
+    <Space
+      android:layout_width="match_parent"
+      android:layout_height="24dp" />
 
-      <Space
-        android:layout_width="match_parent"
-        android:layout_height="12dp" />
+    <Button
+      android:id="@+id/dismiss"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_gravity="end"
+      android:text="@string/okay" />
 
-      <com.github.ashutoshgngwr.noice.widget.MarkdownTextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textAppearance="?attr/textAppearanceBodyMedium"
-        app:markdown="@{info.sourcesToMarkdown()}" />
+  </LinearLayout>
 
-      <Space
-        android:layout_width="match_parent"
-        android:layout_height="24dp" />
-
-      <Button
-        android:id="@+id/dismiss"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="end"
-        android:text="@string/okay" />
-
-    </LinearLayout>
-
-  </androidx.core.widget.NestedScrollView>
-
-</layout>
+</androidx.core.widget.NestedScrollView>

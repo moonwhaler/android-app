@@ -6,13 +6,9 @@
 
   <fragment
     android:id="@+id/library"
-    android:name="com.github.ashutoshgngwr.noice.fragment.LibraryFragment"
+    android:name="com.nordinary.hush.fragment.LibraryFragment"
     android:label="@string/library"
     tools:layout="@layout/library_fragment">
-
-    <action
-      android:id="@id/random_preset"
-      app:destination="@id/random_preset" />
 
     <action
       android:id="@id/library_sound_info"
@@ -22,32 +18,32 @@
 
   <dialog
     android:id="@+id/library_sound_info"
-    android:name="com.github.ashutoshgngwr.noice.fragment.LibrarySoundInfoFragment"
+    android:name="com.nordinary.hush.fragment.LibrarySoundInfoFragment"
     android:label="@string/sound_info"
     tools:layout="@layout/library_sound_info_fragment">
 
     <argument
       android:name="info"
-      app:argType="com.github.ashutoshgngwr.noice.models.SoundInfo"
+      app:argType="com.nordinary.hush.models.SoundInfo"
       app:nullable="false" />
 
   </dialog>
 
   <fragment
     android:id="@+id/presets"
-    android:name="com.github.ashutoshgngwr.noice.fragment.PresetsFragment"
+    android:name="com.nordinary.hush.fragment.PresetsFragment"
     android:label="@string/presets"
     tools:layout="@layout/presets_fragment" />
 
   <fragment
     android:id="@+id/sleep_timer"
-    android:name="com.github.ashutoshgngwr.noice.fragment.SleepTimerFragment"
+    android:name="com.nordinary.hush.fragment.SleepTimerFragment"
     android:label="@string/sleep_timer"
     tools:layout="@layout/sleep_timer_fragment" />
 
   <fragment
     android:id="@+id/alarms"
-    android:name="com.github.ashutoshgngwr.noice.fragment.AlarmsFragment"
+    android:name="com.nordinary.hush.fragment.AlarmsFragment"
     android:label="@string/alarms"
     tools:layout="@layout/alarms_fragment">
 
@@ -62,21 +58,9 @@
 
   </fragment>
 
-  <fragment
-    android:id="@+id/account"
-    android:name="com.github.ashutoshgngwr.noice.fragment.AccountFragment"
-    android:label="@string/account"
-    tools:layout="@layout/account_fragment" />
-
-  <dialog
-    android:id="@+id/random_preset"
-    android:name="com.github.ashutoshgngwr.noice.fragment.RandomPresetFragment"
-    android:label="@string/random_preset"
-    tools:layout="@layout/random_preset_fragment" />
-
   <dialog
     android:id="@+id/preset_picker"
-    android:name="com.github.ashutoshgngwr.noice.fragment.PresetPickerFragment"
+    android:name="com.nordinary.hush.fragment.PresetPickerFragment"
     android:label="@string/select_preset"
     tools:layout="@layout/preset_picker_fragment">
 
@@ -88,7 +72,7 @@
     <argument
       android:name="selected_preset"
       android:defaultValue="@null"
-      app:argType="com.github.ashutoshgngwr.noice.models.Preset"
+      app:argType="com.nordinary.hush.models.Preset"
       app:nullable="true" />
 
   </dialog>

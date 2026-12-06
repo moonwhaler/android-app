@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AboutLibraries reads its library data by resource name at runtime. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+  tools:keep="@raw/aboutlibraries" />

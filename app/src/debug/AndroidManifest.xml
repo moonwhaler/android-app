@@ -2,9 +2,9 @@
 
   <application>
 
-    <activity android:name="com.github.ashutoshgngwr.noice.HiltTestActivity" />
+    <activity android:name="com.nordinary.hush.HiltTestActivity" />
 
-    <service android:name="com.github.ashutoshgngwr.noice.StubService" />
+    <service android:name="com.nordinary.hush.StubService" />
 
   </application>
 

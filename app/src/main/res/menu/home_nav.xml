@@ -21,9 +21,4 @@
     android:icon="@drawable/round_alarm_24"
     android:title="@string/alarms" />
 
-  <item
-    android:id="@+id/account"
-    android:icon="@drawable/round_person_outline_24"
-    android:title="@string/account" />
-
 </menu>

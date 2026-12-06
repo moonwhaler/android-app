@@ -18,7 +18,7 @@
 
   <androidx.fragment.app.FragmentContainerView
     android:id="@+id/playback_controller"
-    android:name="com.github.ashutoshgngwr.noice.fragment.SoundPlaybackControllerFragment"
+    android:name="com.nordinary.hush.fragment.SoundPlaybackControllerFragment"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     app:layout_constraintBottom_toTopOf="@id/bottom_nav"

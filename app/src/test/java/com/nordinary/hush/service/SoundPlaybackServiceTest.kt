@@ -1,0 +1,510 @@
+package com.nordinary.hush.service
+
+import android.content.Intent
+import android.content.ServiceConnection
+import android.media.AudioManager
+import com.nordinary.hush.engine.AudioFocusManager
+import com.nordinary.hush.engine.SoundPlaybackMediaSession
+import com.nordinary.hush.engine.SoundPlaybackNotificationManager
+import com.nordinary.hush.engine.SoundPlayer
+import com.nordinary.hush.engine.SoundPlayerManager
+import com.nordinary.hush.models.Preset
+import com.nordinary.hush.repository.PresetRepository
+import com.nordinary.hush.repository.SettingsRepository
+import com.nordinary.hush.repository.SoundRepository
+import dagger.hilt.android.testing.BindValue
+import dagger.hilt.android.testing.HiltAndroidRule
+import dagger.hilt.android.testing.HiltAndroidTest
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.mockkConstructor
+import io.mockk.spyk
+import io.mockk.unmockkAll
+import io.mockk.verify
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Assert.*
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.android.controller.ServiceController
+import org.robolectric.shadows.ShadowLooper
+import org.robolectric.shadows.ShadowPowerManager
+import java.util.*
+import java.util.concurrent.TimeUnit
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+
+@HiltAndroidTest
+@RunWith(RobolectricTestRunner::class)
+class SoundPlaybackServiceTest {
+
+  @get:Rule
+  val hiltRule = HiltAndroidRule(this)
+
+  @BindValue
+  internal lateinit var presetRepositoryMock: PresetRepository
+
+  @BindValue
+  internal lateinit var soundRepositoryMock: SoundRepository
+
+  @BindValue
+  internal lateinit var settingsRepositoryMock: SettingsRepository
+
+  private lateinit var robolectricServiceController: ServiceController<SoundPlaybackService>
+  private lateinit var service: SoundPlaybackService
+  private lateinit var controller: SoundPlaybackService.Controller
+
+  @Before
+  fun setUp() {
+    mockkConstructor(
+      AudioFocusManager::class,
+      SoundPlaybackMediaSession::class,
+      SoundPlaybackNotificationManager::class,
+      SoundPlayerManager::class,
+    )
+
+    presetRepositoryMock = mockk(relaxed = true)
+    soundRepositoryMock = mockk(relaxed = true)
+    settingsRepositoryMock = mockk(relaxed = true)
+  }
+
+  @After
+  fun tearDown() {
+    robolectricServiceController.destroy()
+    unmockkAll()
+  }
+
+  @Test
+  fun service_becomingNoisyReceiver() {
+    every { anyConstructed<SoundPlayerManager>().pause(any()) } returns Unit
+    setUpServiceAndController()
+    service.sendBroadcast(Intent(AudioManager.ACTION_AUDIO_BECOMING_NOISY))
+    ShadowLooper.idleMainLooper()
+    verify(exactly = 1) { anyConstructed<SoundPlayerManager>().pause(any()) }
+  }
+
+  @Test
+  fun service_audioFocusManagement() {
+    val ignoreAudioFocusStateFlow = MutableStateFlow(false)
+    every { settingsRepositoryMock.shouldIgnoreAudioFocusChangesAsFlow() } returns ignoreAudioFocusStateFlow
+    every { anyConstructed<AudioFocusManager>().setDisabled(any()) } returns Unit
+
+    setUpServiceAndController()
+    verify(exactly = 1) { anyConstructed<AudioFocusManager>().setDisabled(false) }
+
+    ignoreAudioFocusStateFlow.value = true
+    verify(exactly = 1) { anyConstructed<AudioFocusManager>().setDisabled(true) }
+  }
+
+  @Test
+  fun service_mediaButtons() {
+    val enableMediaButtonsStateFlow = MutableStateFlow(false)
+    every { settingsRepositoryMock.isMediaButtonsEnabledAsFlow() } returns enableMediaButtonsStateFlow
+    every { anyConstructed<SoundPlayerManager>().pause(any()) } returns Unit
+    every { anyConstructed<SoundPlayerManager>().stop(any()) } returns Unit
+    every { anyConstructed<SoundPlayerManager>().resume() } returns Unit
+    every { anyConstructed<SoundPlayerManager>().playPreset(any()) } returns Unit
+
+    var sessionCallback: SoundPlaybackMediaSession.Callback? = null
+    every { anyConstructed<SoundPlaybackMediaSession>().setCallback(any()) } answers {
+      sessionCallback = firstArg()
+    }
+
+    setUpServiceAndController()
+    assertNull(sessionCallback)
+
+    enableMediaButtonsStateFlow.value = true
+    assertNotNull(sessionCallback)
+
+    sessionCallback?.onPause()
+    verify(exactly = 1) { anyConstructed<SoundPlayerManager>().pause(any()) }
+
+    sessionCallback?.onPlay()
+    verify(exactly = 1) { anyConstructed<SoundPlayerManager>().resume() }
+
+    sessionCallback?.onStop()
+    verify(exactly = 1) { anyConstructed<SoundPlayerManager>().stop(any()) }
+
+    val currentPreset = Preset("current-preset", sortedMapOf("sound-1" to 0.8F))
+    every { anyConstructed<SoundPlayerManager>().getCurrentPreset() } returns currentPreset.soundStates
+    coEvery { presetRepositoryMock.getBySoundStatesFlow(any()) } returns flowOf(currentPreset)
+    service.onCurrentPresetChange()
+
+    val nextPreset = Preset("next-preset", sortedMapOf("sound-2" to 1F))
+    coEvery { presetRepositoryMock.getNextPreset(any()) } returns nextPreset
+    sessionCallback?.onSkipToNext()
+    verify(exactly = 1) { anyConstructed<SoundPlayerManager>().playPreset(nextPreset.soundStates) }
+
+    val prevPreset = Preset("prev-preset", sortedMapOf("sound-6" to 0F))
+    coEvery { presetRepositoryMock.getPreviousPreset(any()) } returns prevPreset
+    sessionCallback?.onSkipToPrevious()
+    verify(exactly = 1) { anyConstructed<SoundPlayerManager>().playPreset(prevPreset.soundStates) }
+  }
+
+  @Test
+  fun service_soundFadeDurations() {
+    val fadeInDurationStateFlow = MutableStateFlow(Duration.ZERO)
+    val fadeOutDurationStateFlow = MutableStateFlow(Duration.ZERO)
+    every { settingsRepositoryMock.getSoundFadeInDurationAsFlow() } returns fadeInDurationStateFlow
+    every { settingsRepositoryMock.getSoundFadeOutDurationAsFlow() } returns fadeOutDurationStateFlow
+    every { anyConstructed<SoundPlayerManager>().setFadeInDuration(any()) } returns Unit
+    every { anyConstructed<SoundPlayerManager>().setFadeOutDuration(any()) } returns Unit
+
+    setUpServiceAndController()
+    verify(exactly = 1) {
+      anyConstructed<SoundPlayerManager>().setFadeInDuration(Duration.ZERO)
+      anyConstructed<SoundPlayerManager>().setFadeOutDuration(Duration.ZERO)
+    }
+
+    fadeInDurationStateFlow.value = 2.minutes
+    fadeOutDurationStateFlow.value = 4.minutes
+    verify(exactly = 1) {
+      anyConstructed<SoundPlayerManager>().setFadeInDuration(2.minutes)
+      anyConstructed<SoundPlayerManager>().setFadeOutDuration(4.minutes)
+    }
+  }
+
+  @Test
+  fun service_mediaSession() {
+    every { anyConstructed<SoundPlaybackMediaSession>().setPresetName(any()) } returns Unit
+    setUpServiceAndController()
+    listOf(
+      Pair(Preset("test-preset-1", sortedMapOf("sound-1" to 1F, "sound-2" to 0.8F)), true),
+      Pair(Preset("test-preset-2", sortedMapOf("sound-3" to 0.6F, "sound-4" to 0.4F)), false),
+      Pair(Preset("test-preset-3", sortedMapOf("sound-5" to 0.2F, "sound-6" to 0F)), true),
+    ).forEach { (preset, isSaved) ->
+      every { anyConstructed<SoundPlayerManager>().getCurrentPreset() } returns preset.soundStates
+      every {
+        presetRepositoryMock.getBySoundStatesFlow(preset.soundStates)
+      } answers { flowOf(if (isSaved) preset else null) }
+
+      service.onCurrentPresetChange()
+      verify(atLeast = 1) {
+        anyConstructed<SoundPlaybackMediaSession>()
+          .setPresetName(if (isSaved) preset.name else null)
+      }
+    }
+  }
+
+  @Test
+  fun service_notification() {
+    every { anyConstructed<SoundPlaybackNotificationManager>().setPresetName(any()) } returns Unit
+    setUpServiceAndController()
+    listOf(
+      Pair(Preset("test-preset-1", sortedMapOf("sound-1" to 1F, "sound-2" to 0.8F)), true),
+      Pair(Preset("test-preset-2", sortedMapOf("sound-3" to 0.6F, "sound-4" to 0.4F)), false),
+      Pair(Preset("test-preset-3", sortedMapOf("sound-5" to 0.2F, "sound-6" to 0F)), true),
+    ).forEach { (preset, isSaved) ->
+      every { anyConstructed<SoundPlayerManager>().getCurrentPreset() } returns preset.soundStates
+      every {
+        presetRepositoryMock.getBySoundStatesFlow(preset.soundStates)
+      } answers { flowOf(if (isSaved) preset else null) }
+
+      service.onCurrentPresetChange()
+      verify(atLeast = 1) {
+        anyConstructed<SoundPlaybackNotificationManager>().setPresetName(if (isSaved) preset.name else null)
+      }
+    }
+  }
+
+  @Test
+  fun service_wakeLock() {
+    setUpServiceAndController()
+    service.onSoundPlayerManagerStateChange(SoundPlayerManager.State.PLAYING)
+    val wakeLock = ShadowPowerManager.getLatestWakeLock()
+    assertTrue(wakeLock.isHeld)
+
+    service.onSoundPlayerManagerStateChange(SoundPlayerManager.State.STOPPED)
+    assertFalse(wakeLock.isHeld)
+  }
+
+  @Test
+  fun service_idleTimeout() {
+    every { anyConstructed<SoundPlayerManager>().stop(any()) } returns Unit
+    setUpServiceAndController()
+
+    service.onSoundPlayerManagerStateChange(SoundPlayerManager.State.PAUSED)
+    ShadowLooper.idleMainLooper(5, TimeUnit.MINUTES)
+    verify(exactly = 0) { anyConstructed<SoundPlayerManager>().stop(any()) }
+
+    service.onSoundPlayerManagerStateChange(SoundPlayerManager.State.PLAYING)
+    ShadowLooper.idleMainLooper(10, TimeUnit.MINUTES)
+    verify(exactly = 0) { anyConstructed<SoundPlayerManager>().stop(any()) }
+
+    service.onSoundPlayerManagerStateChange(SoundPlayerManager.State.PAUSED)
+    ShadowLooper.idleMainLooper(5, TimeUnit.MINUTES)
+    verify(exactly = 0) { anyConstructed<SoundPlayerManager>().stop(any()) }
+
+    ShadowLooper.idleMainLooper(5, TimeUnit.MINUTES)
+    verify(exactly = 1) { anyConstructed<SoundPlayerManager>().stop(any()) }
+  }
+
+  @Test
+  fun controller_playSound() {
+    every { anyConstructed<SoundPlayerManager>().playSound(any()) } returns Unit
+    setUpServiceAndController()
+    controller.playSound("test-sound-id")
+    verify(exactly = 1) { anyConstructed<SoundPlayerManager>().playSound("test-sound-id") }
+  }
+
+  @Test
+  fun controller_stopSound() {
+    every { anyConstructed<SoundPlayerManager>().stopSound(any()) } returns Unit
+    setUpServiceAndController()
+    controller.stopSound("test-sound-id")
+    verify(exactly = 1) { anyConstructed<SoundPlayerManager>().stopSound("test-sound-id") }
+  }
+
+  @Test
+  fun controller_setVolume() {
+    every { anyConstructed<SoundPlayerManager>().setVolume(any()) } returns Unit
+    setUpServiceAndController()
+    controller.setVolume(0.4F)
+    verify(exactly = 1) { anyConstructed<SoundPlayerManager>().setVolume(0.4F) }
+  }
+
+  @Test
+  fun controller_setSoundVolume() {
+    every { anyConstructed<SoundPlayerManager>().setSoundVolume(any(), any()) } returns Unit
+    setUpServiceAndController()
+    controller.setSoundVolume("test-sound-id", 0.3F)
+    verify(exactly = 1) {
+      anyConstructed<SoundPlayerManager>().setSoundVolume("test-sound-id", 0.3F)
+    }
+  }
+
+  @Test
+  fun controller_pause() {
+    every { anyConstructed<SoundPlayerManager>().pause(any()) } returns Unit
+    setUpServiceAndController()
+    listOf(true, false).forEach { immediate ->
+      controller.pause(immediate)
+      verify(exactly = 1) { anyConstructed<SoundPlayerManager>().pause(immediate) }
+    }
+  }
+
+  @Test
+  fun controller_resume() {
+    every { anyConstructed<SoundPlayerManager>().resume() } returns Unit
+    setUpServiceAndController()
+    controller.resume()
+    verify(exactly = 1) { anyConstructed<SoundPlayerManager>().resume() }
+  }
+
+  @Test
+  fun controller_stop() {
+    every { anyConstructed<SoundPlayerManager>().stop(any()) } returns Unit
+    setUpServiceAndController()
+    controller.stop()
+    verify(exactly = 1) { anyConstructed<SoundPlayerManager>().stop(any()) }
+  }
+
+  @Test
+  fun controller_playPreset() {
+    every { anyConstructed<SoundPlayerManager>().playPreset(any()) } returns Unit
+    setUpServiceAndController()
+    val testPreset = Preset("test-preset", sortedMapOf("sound-1" to 1F, "sound-2" to 0.8F))
+    controller.playPreset(testPreset)
+    verify(exactly = 1) { anyConstructed<SoundPlayerManager>().playPreset(testPreset.soundStates) }
+  }
+
+  @Test
+  fun controller_scheduleStop_getStopScheduleRemainingMillis() {
+    every { anyConstructed<SoundPlayerManager>().pause(any()) } returns Unit
+
+    setUpServiceAndController()
+    controller.scheduleStop(30000L)
+    verify(exactly = 0) { anyConstructed<SoundPlayerManager>().pause(any()) }
+
+    // update schedule
+    controller.scheduleStop(60000L)
+
+    val remainingMillis = controller.getStopScheduleRemainingMillis()
+    assertTrue(remainingMillis in 55000..60000L)
+
+    ShadowLooper.idleMainLooper(50, TimeUnit.SECONDS)
+    verify(exactly = 0) { anyConstructed<SoundPlayerManager>().pause(any()) }
+
+    ShadowLooper.idleMainLooper(15, TimeUnit.SECONDS)
+    verify(exactly = 1) { anyConstructed<SoundPlayerManager>().pause(any()) }
+  }
+
+  @Test
+  fun controller_clearStopSchedule_getStopScheduleRemainingMillis() {
+    every { anyConstructed<SoundPlayerManager>().pause(any()) } returns Unit
+
+    setUpServiceAndController()
+    controller.scheduleStop(60000L)
+    ShadowLooper.idleMainLooper(50, TimeUnit.SECONDS)
+
+    controller.clearStopSchedule()
+    assertEquals(0, controller.getStopScheduleRemainingMillis())
+    verify(exactly = 0) { anyConstructed<SoundPlayerManager>().pause(any()) }
+
+    ShadowLooper.idleMainLooper(15, TimeUnit.SECONDS)
+    verify(exactly = 0) { anyConstructed<SoundPlayerManager>().pause(any()) }
+  }
+
+  @Test
+  fun controller_setAudioUsage() {
+    every { anyConstructed<SoundPlayerManager>().setAudioAttributes(any()) } returns Unit
+    every { anyConstructed<SoundPlaybackMediaSession>().setAudioAttributes(any()) } returns Unit
+    setUpServiceAndController()
+    listOf(
+      Pair(
+        SoundPlaybackService.Controller.AUDIO_USAGE_ALARM,
+        SoundPlayerManager.ALARM_AUDIO_ATTRIBUTES,
+      ),
+      Pair(
+        SoundPlaybackService.Controller.AUDIO_USAGE_MEDIA,
+        SoundPlayerManager.DEFAULT_AUDIO_ATTRIBUTES,
+      ),
+    ).forEach { (usage, attrs) ->
+      controller.setAudioUsage(usage)
+      verify(exactly = 1) {
+        anyConstructed<SoundPlayerManager>().setAudioAttributes(attrs)
+        anyConstructed<SoundPlaybackMediaSession>().setAudioAttributes(attrs)
+      }
+    }
+  }
+
+  @Test
+  fun controller_saveCurrentPreset() {
+    val soundStates = sortedMapOf(
+      "sound-1" to 1F,
+      "sound-2" to 0.8F,
+      "sound-3" to 0.5F,
+    )
+
+    every { anyConstructed<SoundPlayerManager>().getCurrentPreset() } returns soundStates
+    setUpServiceAndController()
+    controller.saveCurrentPreset("test-preset-name")
+    coVerify(exactly = 1) {
+      presetRepositoryMock.save(
+        withArg { preset ->
+          assertEquals(soundStates, preset.soundStates)
+        },
+      )
+    }
+  }
+
+  @Test
+  fun controller_getState() = runTest {
+    setUpServiceAndController()
+    listOf(
+      SoundPlayerManager.State.PLAYING,
+      SoundPlayerManager.State.PAUSING,
+      SoundPlayerManager.State.PAUSED,
+      SoundPlayerManager.State.STOPPING,
+      SoundPlayerManager.State.STOPPED,
+    ).forEach { state ->
+      service.onSoundPlayerManagerStateChange(state)
+      assertEquals(state, controller.getState().firstOrNull())
+    }
+  }
+
+  @Test
+  fun controller_getVolume() = runTest {
+    setUpServiceAndController()
+    listOf(0.2F, 0.4F, 0.6F, 0.8F, 1F).forEach { volume ->
+      service.onSoundPlayerManagerVolumeChange(volume)
+      assertEquals(volume, controller.getVolume().firstOrNull())
+    }
+  }
+
+  @Test
+  fun controller_getSoundStates() = runTest {
+    val states = mapOf(
+      "sound-1" to SoundPlayer.State.BUFFERING,
+      "sound-2" to SoundPlayer.State.PLAYING,
+      "sound-3" to SoundPlayer.State.PAUSING,
+      "sound-4" to SoundPlayer.State.PAUSED,
+      "sound-5" to SoundPlayer.State.STOPPING,
+      "sound-6" to SoundPlayer.State.STOPPED,
+    )
+
+    setUpServiceAndController()
+    states.forEach { (soundId, state) ->
+      service.onSoundStateChange(soundId, state)
+    }
+
+    states.forEach { (soundId, expectedState) ->
+      assertEquals(expectedState, controller.getSoundStates().firstOrNull()?.get(soundId))
+    }
+  }
+
+  @Test
+  fun controller_getSoundVolumes() = runTest {
+    val volumes = mapOf(
+      "sound-1" to 1F,
+      "sound-2" to 0.8F,
+      "sound-3" to 0.6F,
+      "sound-4" to 0.4F,
+      "sound-5" to 0.2F,
+      "sound-6" to 0F,
+    )
+
+    setUpServiceAndController()
+    volumes.forEach { (soundId, volume) ->
+      service.onSoundVolumeChange(soundId, volume)
+    }
+
+    volumes.forEach { (soundId, expectedVolume) ->
+      assertEquals(expectedVolume, controller.getSoundVolumes().firstOrNull()?.get(soundId))
+    }
+  }
+
+  @Test
+  fun controller_getCurrentPreset() = runTest {
+    setUpServiceAndController()
+    listOf(
+      Pair(Preset("test-preset-1", sortedMapOf("sound-1" to 1F, "sound-2" to 0.8F)), false),
+      Pair(Preset("test-preset-2", sortedMapOf("sound-3" to 0.6F, "sound-4" to 0.4F)), true),
+      Pair(Preset("test-preset-3", sortedMapOf("sound-5" to 0.2F, "sound-6" to 0F)), true),
+    ).forEach { (preset, isSaved) ->
+      every { anyConstructed<SoundPlayerManager>().getCurrentPreset() } returns preset.soundStates
+      every {
+        presetRepositoryMock.getBySoundStatesFlow(preset.soundStates)
+      } returns flowOf(if (isSaved) preset else null)
+
+      service.onCurrentPresetChange()
+      assertEquals(if (isSaved) preset else null, controller.getCurrentPreset().firstOrNull())
+    }
+  }
+
+  private fun setUpServiceAndController() {
+    val serviceName = SoundPlaybackService::class.qualifiedName
+    robolectricServiceController = Robolectric.buildService(SoundPlaybackService::class.java)
+    service = robolectricServiceController.create().bind().get()
+    controller = SoundPlaybackService.Controller(
+      spyk(service) {
+        every { startService(match { it.component?.className == serviceName }) } answers {
+          onStartCommand(firstArg(), 0, 0)
+          firstArg<Intent>().component
+        }
+
+        every { startForegroundService(match { it.component?.className == serviceName }) } answers {
+          onStartCommand(firstArg(), 0, 0)
+          firstArg<Intent>().component
+        }
+
+        every {
+          bindService(match { it.component?.className == serviceName }, any(), any<Int>())
+        } answers {
+          val intent = firstArg<Intent>()
+          secondArg<ServiceConnection>().onServiceConnected(intent.component, onBind(intent))
+          true
+        }
+      },
+    )
+  }
+}

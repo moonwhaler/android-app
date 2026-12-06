@@ -1,0 +1,7 @@
+package com.nordinary.hush
+
+import kotlinx.coroutines.CoroutineDispatcher
+
+data class AppDispatchers(
+  val io: CoroutineDispatcher,
+)

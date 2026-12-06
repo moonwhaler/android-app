@@ -16,3 +16,4 @@ trim_trailing_whitespace = false
 [strings.xml]
 indent_size = 4
 insert_final_newline = false
+

@@ -11,10 +11,6 @@
     tools:layout="@layout/library_fragment">
 
     <action
-      android:id="@id/random_preset"
-      app:destination="@id/random_preset" />
-
-    <action
       android:id="@id/library_sound_info"
       app:destination="@id/library_sound_info" />
 
@@ -61,18 +57,6 @@
       app:destination="@id/preset_picker" />
 
   </fragment>
-
-  <fragment
-    android:id="@+id/account"
-    android:name="com.github.ashutoshgngwr.noice.fragment.AccountFragment"
-    android:label="@string/account"
-    tools:layout="@layout/account_fragment" />
-
-  <dialog
-    android:id="@+id/random_preset"
-    android:name="com.github.ashutoshgngwr.noice.fragment.RandomPresetFragment"
-    android:label="@string/random_preset"
-    tools:layout="@layout/random_preset_fragment" />
 
   <dialog
     android:id="@+id/preset_picker"

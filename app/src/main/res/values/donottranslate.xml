@@ -1,20 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">Noice</string>
-  <string name="app_copyright">2019–%1$d the Noice Authors</string>
-  <string name="app_license_url">https://github.com/trynoice/android-app/blob/main/LICENSE</string>
-  <string name="app_authors_url">https://github.com/trynoice/android-app/graphs/contributors</string>
-  <string name="app_changelog_url">https://github.com/trynoice/android-app/releases</string>
-  <string name="app_website_url">https://trynoice.com</string>
-  <string name="app_blog_url">https://trynoice.com/blog</string>
-  <string name="app_instagram_url">https://www.instagram.com/trynoice/</string>
-  <string name="app_twitter_url">https://twitter.com/trynoice</string>
-  <string name="app_github_url">https://github.com/trynoice/android-app</string>
-  <string name="app_linkedin_url">https://www.linkedin.com/company/trynoice/</string>
-  <string name="app_facebook_url">https://www.facebook.com/trynoice</string>
-  <string name="app_faqs_url">https://trynoice.com/faqs</string>
-  <string name="app_privacy_policy_url">https://trynoice.com/privacy-policy</string>
-  <string name="app_tos_url">https://trynoice.com/terms-of-service</string>
+  <string name="app_name">Hush</string>
+  <string name="app_license_url">https://github.com/moonwhaler/android-app/blob/main/LICENSE</string>
+  <string name="app_github_url">https://github.com/moonwhaler/android-app</string>
+  <string name="upstream_copyright">Noice for Android, 2019–2024 the Noice Authors (GPL-3.0)</string>
+  <string name="upstream_github_url">https://github.com/trynoice/android-app</string>
   <string name="plus1m">1m</string>
   <string name="plus5m">5m</string>
   <string name="plus30m">30m</string>
@@ -29,19 +19,10 @@
   <string name="import_presets_key">import_presets</string>
   <string name="export_presets_key">export_presets</string>
   <string name="remove_all_app_shortcuts_key">remove_all_app_shortcuts</string>
-  <string name="remove_all_sound_downloads_key">remove_all_sound_downloads</string>
   <string name="should_display_sound_icons_key">should_display_sound_icons</string>
-  <string name="should_share_usage_data_key">should_share_usage_data</string>
   <string name="enable_media_buttons_key">enable_media_buttons</string>
-  <string name="audio_bitrate_key">audio_bitrate</string>
   <string name="use_material_you_colors_key">use_material_you_colors</string>
   <string name="alarm_snooze_length_key">alarm_snooze_length</string>
   <string name="alarm_ringer_max_duration_key">alarm_ringer_max_duration</string>
   <string name="alarm_gradually_increase_volume_key">alarm_gradually_increase_volume</string>
-  <string name="open_collective_url">https://opencollective.com/noice</string>
-  <string name="play_store_url">https://play.google.com/store/apps/details?id=com.github.ashutoshgngwr.noice</string>
-  <string name="fdroid_url">https://f-droid.org/app/com.github.ashutoshgngwr.noice</string>
-  <string name="google_play">Google Play</string>
-  <string name="stripe">Stripe</string>
-  <string name="actual_pricing">INR ₹</string>
 </resources>

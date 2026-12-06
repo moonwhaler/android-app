@@ -9,8 +9,6 @@ import androidx.fragment.app.Fragment
 import com.github.ashutoshgngwr.noice.R
 import com.github.ashutoshgngwr.noice.databinding.SleepTimerFragmentBinding
 import com.github.ashutoshgngwr.noice.ext.showInfoSnackBar
-import com.github.ashutoshgngwr.noice.metrics.AnalyticsProvider
-import com.github.ashutoshgngwr.noice.metrics.ReviewFlowProvider
 import com.github.ashutoshgngwr.noice.service.SoundPlaybackService
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -18,11 +16,7 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class SleepTimerFragment : Fragment() {
 
-  @set:Inject
-  internal var analyticsProvider: AnalyticsProvider? = null
 
-  @set:Inject
-  internal lateinit var reviewFlowProvider: ReviewFlowProvider
 
   @set:Inject
   internal lateinit var playbackServiceController: SoundPlaybackService.Controller
@@ -44,7 +38,6 @@ class SleepTimerFragment : Fragment() {
       binding.durationPicker.setResetButtonEnabled(true)
     }
 
-    analyticsProvider?.setCurrentScreen(this::class)
   }
 
   private fun onDurationAdded(duration: Long) {
@@ -63,7 +56,6 @@ class SleepTimerFragment : Fragment() {
     binding.durationPicker.setResetButtonEnabled(enableResetButton)
     binding.countdownView.startCountdown(remaining)
     // maybe show in-app review dialog to the user
-    reviewFlowProvider.maybeAskForReview(requireActivity())
   }
 
   private fun snackBarAnchorView(): View? {

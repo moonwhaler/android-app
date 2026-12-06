@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckedTextView
 import androidx.core.os.bundleOf
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.setFragmentResult
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.ViewModel
@@ -17,7 +18,6 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView.ViewHolder
 import com.github.ashutoshgngwr.noice.databinding.PresetPickerFragmentBinding
 import com.github.ashutoshgngwr.noice.ext.launchAndRepeatOnStarted
-import com.github.ashutoshgngwr.noice.metrics.AnalyticsProvider
 import com.github.ashutoshgngwr.noice.models.Preset
 import com.github.ashutoshgngwr.noice.repository.PresetRepository
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
@@ -32,9 +32,6 @@ import javax.inject.Inject
 class PresetPickerFragment : BottomSheetDialogFragment(),
   PresetPickerItemViewHolder.ViewController {
 
-  @set:Inject
-  internal var analyticsProvider: AnalyticsProvider? = null
-
   private lateinit var binding: PresetPickerFragmentBinding
   private val viewModel: PresetPickerViewModel by viewModels()
   private val args: PresetPickerFragmentArgs by navArgs()
@@ -45,8 +42,7 @@ class PresetPickerFragment : BottomSheetDialogFragment(),
   }
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-    binding.lifecycleOwner = viewLifecycleOwner
-    binding.viewModel = viewModel
+    binding.searchQuery.doAfterTextChanged { viewModel.searchQuery.value = it?.toString() ?: "" }
 
     val adapter = PresetPickerListAdapter(layoutInflater, args.selectedPreset?.id, this)
     binding.list.adapter = adapter
@@ -54,7 +50,6 @@ class PresetPickerFragment : BottomSheetDialogFragment(),
 
     binding.cancel.setOnClickListener { dismiss() }
     binding.random.setOnClickListener { setFragmentResultAndDismiss(null) }
-    analyticsProvider?.setCurrentScreen(this::class)
   }
 
   override fun onPresetSelected(preset: Preset) {

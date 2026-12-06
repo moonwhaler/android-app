@@ -19,11 +19,9 @@ import androidx.core.content.getSystemService
 import androidx.core.os.postDelayed
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
-import androidx.media3.datasource.cache.Cache
+import androidx.media3.datasource.DefaultDataSource
 import androidx.preference.PreferenceManager
 import com.github.ashutoshgngwr.noice.activity.MainActivity
-import com.github.ashutoshgngwr.noice.cast.CastApiProvider
-import com.github.ashutoshgngwr.noice.cast.CastReceiverUiManager
 import com.github.ashutoshgngwr.noice.engine.AudioFocusManager
 import com.github.ashutoshgngwr.noice.engine.LocalSoundPlayer
 import com.github.ashutoshgngwr.noice.engine.SoundPlaybackMediaSession
@@ -31,34 +29,27 @@ import com.github.ashutoshgngwr.noice.engine.SoundPlaybackNotificationManager
 import com.github.ashutoshgngwr.noice.engine.SoundPlayer
 import com.github.ashutoshgngwr.noice.engine.SoundPlayerManager
 import com.github.ashutoshgngwr.noice.engine.media.DefaultMediaPlayer
-import com.github.ashutoshgngwr.noice.engine.media.SoundDataSourceFactory
 import com.github.ashutoshgngwr.noice.ext.bindServiceCallbackFlow
 import com.github.ashutoshgngwr.noice.ext.getSerializableCompat
 import com.github.ashutoshgngwr.noice.models.Preset
 import com.github.ashutoshgngwr.noice.repository.PresetRepository
 import com.github.ashutoshgngwr.noice.repository.SettingsRepository
 import com.github.ashutoshgngwr.noice.repository.SoundRepository
-import com.github.ashutoshgngwr.noice.repository.SubscriptionRepository
-import com.trynoice.api.client.NoiceApiClient
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.lastOrNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.max
-import kotlin.random.Random
 import kotlin.time.Duration.Companion.minutes
 
 @AndroidEntryPoint
-class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener,
-  CastApiProvider.SessionListener {
+class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
 
   @set:Inject
   internal lateinit var presetRepository: PresetRepository
@@ -67,21 +58,8 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener,
   internal lateinit var soundRepository: SoundRepository
 
   @set:Inject
-  internal lateinit var subscriptionRepository: SubscriptionRepository
-
-  @set:Inject
   internal lateinit var settingsRepository: SettingsRepository
 
-  @set:Inject
-  internal lateinit var apiClient: NoiceApiClient
-
-  @set:Inject
-  internal lateinit var soundDownloadCache: Cache
-
-  @set:Inject
-  internal var castApiProvider: CastApiProvider? = null
-
-  private var castReceiverUiManager: CastReceiverUiManager? = null
   private val handler = Handler(Looper.getMainLooper())
   private val soundPlayerStates = mutableMapOf<String, SoundPlayer.State>()
   private val soundPlayerVolumes = mutableMapOf<String, Float>()
@@ -104,11 +82,7 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener,
   )
 
   private val mainActivityPi: PendingIntent by lazy {
-    var piFlags = PendingIntent.FLAG_UPDATE_CURRENT
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-      piFlags = piFlags or PendingIntent.FLAG_IMMUTABLE
-    }
-
+    val piFlags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     PendingIntent.getActivity(this, 0x28, Intent(this, MainActivity::class.java), piFlags)
   }
 
@@ -124,20 +98,15 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener,
       resumePi = buildResumeActionPendingIntent(this),
       pausePi = buildPauseActionPendingIntent(this),
       stopPi = buildStopActionPendingIntent(this),
-      randomPresetPi = buildRandomPresetActionPendingIntent(this),
       skipToNextPresetPi = buildSkipToNextPresetActionPendingIntent(this),
       skipToPrevPresetPi = buildSkipToPrevPresetActionPendingIntent(this),
     )
   }
 
-  private val soundDataSourceFactory: SoundDataSourceFactory by lazy {
-    SoundDataSourceFactory(apiClient, soundDownloadCache)
-  }
-
   private val localSoundPlayerFactory: SoundPlayer.Factory by lazy {
     LocalSoundPlayer.Factory(
       soundRepository = soundRepository,
-      mediaPlayerFactory = DefaultMediaPlayer.Factory(this, soundDataSourceFactory),
+      mediaPlayerFactory = DefaultMediaPlayer.Factory(this, DefaultDataSource.Factory(this)),
       defaultScope = lifecycleScope,
     )
   }
@@ -188,20 +157,11 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener,
       IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY),
       ContextCompat.RECEIVER_EXPORTED,
     )
-    castApiProvider?.addSessionListener(this)
 
     lifecycleScope.launch {
       currentPresetFlow.collect { preset ->
         notificationManager.setPresetName(preset?.name)
         mediaSession.setPresetName(preset?.name)
-        castReceiverUiManager?.setPresetName(preset?.name)
-      }
-    }
-
-    lifecycleScope.launch {
-      subscriptionRepository.isSubscribed().collect { subscribed ->
-        soundDataSourceFactory.enableDownloadedSounds = subscribed
-        soundPlayerManager.setPremiumSegmentsEnabled(subscribed)
       }
     }
 
@@ -225,14 +185,6 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener,
     lifecycleScope.launch {
       settingsRepository.getSoundFadeOutDurationAsFlow()
         .collect { soundPlayerManager.setFadeOutDuration(it) }
-    }
-
-    lifecycleScope.launch {
-      val audioQualityFlow = settingsRepository.getAudioQualityAsFlow()
-      val isSubscribedFlow = subscriptionRepository.isSubscribed()
-      combine(audioQualityFlow, isSubscribedFlow) { quality, subscribed ->
-        if (subscribed) quality else SettingsRepository.FREE_AUDIO_QUALITY
-      }.collect { soundPlayerManager.setAudioBitrate(it.bitrate) }
     }
   }
 
@@ -297,15 +249,6 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener,
         skipPreset(skipDir)
       }
 
-      ACTION_PLAY_RANDOM_PRESET -> {
-        lifecycleScope.launch {
-          presetRepository.generate(emptySet(), Random.nextInt(2, 6))
-            .lastOrNull()
-            ?.data
-            ?.also { soundPlayerManager.playPreset(it.soundStates) }
-        }
-      }
-
       ACTION_SAVE_CURRENT_PRESET -> {
         val presetName = intent.getStringExtra(INTENT_EXTRA_PRESET_NAME)
         require(presetName != null) { "$INTENT_EXTRA_PRESET_NAME must not be null" }
@@ -324,7 +267,6 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener,
     Log.d(LOG_TAG, "onDestroy: releasing acquired resources")
     soundPlayerManager.stop(true)
     mediaSession.release()
-    castApiProvider?.removeSessionListener(this)
     unregisterReceiver(becomingNoisyReceiver)
     if (wakeLock.isHeld) {
       wakeLock.release()
@@ -333,30 +275,10 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener,
     super.onDestroy()
   }
 
-  override fun onCastSessionBegin() {
-    Log.d(LOG_TAG, "onCastSessionBegin: switching playback to remote")
-    val castApiProvider = requireNotNull(castApiProvider)
-    castReceiverUiManager = castApiProvider.getReceiverUiManager()
-    // only need to set the preset name here as changing the sound player factory will refresh the
-    // other ui state implicitly.
-    castReceiverUiManager?.setPresetName(currentPresetFlow.value?.name)
-
-    mediaSession.setPlaybackToRemote(castApiProvider.getVolumeProvider())
-    soundPlayerManager.setSoundPlayerFactory(castApiProvider.getSoundPlayerFactory())
-  }
-
-  override fun onCastSessionEnd() {
-    Log.i(LOG_TAG, "onCastSessionEnd: switching playback to local")
-    castReceiverUiManager = null
-    mediaSession.setPlaybackToLocal()
-    soundPlayerManager.setSoundPlayerFactory(localSoundPlayerFactory)
-  }
-
   override fun onSoundPlayerManagerStateChange(state: SoundPlayerManager.State) {
     soundPlayerManagerStateFlow.value = state
     mediaSession.setState(state)
     notificationManager.setState(state)
-    castReceiverUiManager?.setSoundPlayerManagerState(state, soundPlayerManagerVolumeFlow.value)
     if (state == SoundPlayerManager.State.PAUSED) {
       handler.postDelayed(10.minutes.inWholeMilliseconds, IDLE_TIMEOUT_CALLBACK_TOKEN) {
         soundPlayerManager.stop(true)
@@ -377,25 +299,17 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener,
   override fun onSoundPlayerManagerVolumeChange(volume: Float) {
     soundPlayerManagerVolumeFlow.value = volume
     mediaSession.setVolume(volume)
-    castReceiverUiManager?.setSoundPlayerManagerState(soundPlayerManagerStateFlow.value, volume)
   }
 
   override fun onSoundStateChange(soundId: String, state: SoundPlayer.State) {
     soundPlayerStates[soundId] = state
     soundPlayerStatesFlow.value = soundPlayerStates.toMap()
-    castReceiverUiManager?.setSoundPlayerState(soundId, state, soundPlayerVolumes[soundId] ?: 1F)
     onCurrentPresetChange()
   }
 
   override fun onSoundVolumeChange(soundId: String, volume: Float) {
     soundPlayerVolumes[soundId] = volume
     soundPlayerVolumesFlow.value = soundPlayerVolumes.toMap()
-    castReceiverUiManager?.setSoundPlayerState(
-      soundId,
-      soundPlayerStates[soundId] ?: SoundPlayer.State.STOPPED,
-      volume,
-    )
-
     onCurrentPresetChange()
   }
 
@@ -445,7 +359,6 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener,
     private const val ACTION_SKIP_PRESET = "skipPreset"
     private const val ACTION_SET_VOLUME = "setVolume"
     private const val ACTION_SET_SOUND_VOLUME = "setSoundVolume"
-    private const val ACTION_PLAY_RANDOM_PRESET = "playRandomPreset"
     private const val ACTION_SAVE_CURRENT_PRESET = "saveCurrentPreset"
 
     private const val INTENT_EXTRA_SOUND_ID = "soundId"
@@ -482,14 +395,6 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener,
      */
     private fun buildStopActionPendingIntent(context: Context): PendingIntent {
       return buildPendingIntent(context, 0x3C, false) { action = ACTION_STOP }
-    }
-
-    /**
-     * Returns a [PendingIntent] that sends [ACTION_PLAY_RANDOM_PRESET] command to the
-     * [SoundPlaybackService].
-     */
-    private fun buildRandomPresetActionPendingIntent(context: Context): PendingIntent {
-      return buildPendingIntent(context, 0x3D, true) { action = ACTION_PLAY_RANDOM_PRESET }
     }
 
     /**

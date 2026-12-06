@@ -4,16 +4,12 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.navigation.fragment.navArgs
 import com.github.ashutoshgngwr.noice.databinding.LibrarySoundInfoFragmentBinding
-import com.github.ashutoshgngwr.noice.metrics.AnalyticsProvider
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import javax.inject.Inject
 
 class LibrarySoundInfoFragment : BottomSheetDialogFragment() {
-
-  @set:Inject
-  internal var analyticsProvider: AnalyticsProvider? = null
 
   private lateinit var binding: LibrarySoundInfoFragmentBinding
   private val args: LibrarySoundInfoFragmentArgs by navArgs()
@@ -24,9 +20,10 @@ class LibrarySoundInfoFragment : BottomSheetDialogFragment() {
   }
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-    binding.lifecycleOwner = viewLifecycleOwner
-    binding.info = args.info
+    binding.name.text = args.info.name
+    binding.looping.isVisible = args.info.isContiguous
+    binding.nonLooping.isVisible = !args.info.isContiguous
+    binding.sources.setMarkdown(args.info.sourcesToMarkdown())
     binding.dismiss.setOnClickListener { dismiss() }
-    analyticsProvider?.setCurrentScreen(this::class)
   }
 }

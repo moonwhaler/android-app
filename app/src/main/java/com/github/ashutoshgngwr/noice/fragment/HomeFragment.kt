@@ -16,12 +16,12 @@ import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.NavGraph
 import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.navigation.navOptions
 import androidx.navigation.ui.NavigationUI
 import androidx.navigation.ui.setupWithNavController
 import com.github.ashutoshgngwr.noice.R
-import com.github.ashutoshgngwr.noice.cast.CastApiProvider
 import com.github.ashutoshgngwr.noice.databinding.HomeFragmentBinding
 import com.github.ashutoshgngwr.noice.repository.SettingsRepository
 import dagger.hilt.android.AndroidEntryPoint
@@ -44,9 +44,6 @@ class HomeFragment : Fragment(), MenuProvider, NavController.OnDestinationChange
 
   @set:Inject
   internal lateinit var settingsRepository: SettingsRepository
-
-  @set:Inject
-  internal var castApiProvider: CastApiProvider? = null
 
   override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?): View {
     binding = HomeFragmentBinding.inflate(inflater, container, false)
@@ -83,11 +80,11 @@ class HomeFragment : Fragment(), MenuProvider, NavController.OnDestinationChange
   }
 
   override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
-    castApiProvider?.addMenuItem(requireContext(), menu, R.string.cast_media)
+    menuInflater.inflate(R.menu.home_overflow, menu)
   }
 
   override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
-    return false
+    return NavigationUI.onNavDestinationSelected(menuItem, findNavController())
   }
 
   override fun onDestinationChanged(
@@ -99,8 +96,6 @@ class HomeFragment : Fragment(), MenuProvider, NavController.OnDestinationChange
       (activity as? AppCompatActivity)?.supportActionBar?.title = label
     }
 
-    binding.playbackController.isVisible =
-      homeNavController.currentDestination?.id != R.id.alarms
-        && homeNavController.currentDestination?.id != R.id.account
+    binding.playbackController.isVisible = homeNavController.currentDestination?.id != R.id.alarms
   }
 }

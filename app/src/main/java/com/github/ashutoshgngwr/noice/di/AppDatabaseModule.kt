@@ -17,9 +17,6 @@ object AppDatabaseModule {
   @Provides
   @Singleton
   fun appDatabase(@ApplicationContext context: Context): AppDatabase {
-    // TODO: remove in future versions
-    // clear old cache data store.
-    context.deleteDatabase("app-cache.may.db")
     return Room.databaseBuilder(context, AppDatabase::class.java, "${context.packageName}.db")
       .build()
   }

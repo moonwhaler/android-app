@@ -36,8 +36,9 @@ class SoundPlaybackControllerFragment : Fragment() {
   }
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-    binding.lifecycleOwner = viewLifecycleOwner
-    binding.viewModel = viewModel
+    binding.presetName.isSelected = true
+    binding.playToggle.setOnClickListener { viewModel.togglePlayback() }
+    binding.stop.setOnClickListener { viewModel.stopPlayback() }
     binding.playToggle.setOnLongClickListener {
       val msgResId = if (viewModel.isPlaying.value) R.string.pause else R.string.play
       Toast.makeText(requireContext(), msgResId, Toast.LENGTH_SHORT).show()
@@ -67,6 +68,24 @@ class SoundPlaybackControllerFragment : Fragment() {
         )
         positiveButton(R.string.okay)
       }
+    }
+
+    viewLifecycleOwner.launchAndRepeatOnStarted {
+      viewModel.isPlaying.collect { isPlaying ->
+        binding.playToggle.setIconResource(
+          if (isPlaying) R.drawable.round_pause_24 else R.drawable.round_play_arrow_24
+        )
+      }
+    }
+
+    viewLifecycleOwner.launchAndRepeatOnStarted {
+      viewModel.activePresetName.collect { name ->
+        binding.presetName.text = name ?: getString(R.string.unsaved_preset)
+      }
+    }
+
+    viewLifecycleOwner.launchAndRepeatOnStarted {
+      viewModel.volumePercentage.collect { binding.volume.text = it }
     }
 
     viewLifecycleOwner.launchAndRepeatOnStarted {

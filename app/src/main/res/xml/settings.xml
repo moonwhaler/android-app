@@ -7,12 +7,6 @@
     android:title="@string/playback"
     app:iconSpaceReserved="false">
 
-    <Preference
-      android:key="@string/audio_bitrate_key"
-      android:title="@string/audio_quality"
-      app:iconSpaceReserved="false"
-      tools:summary="@string/audio_quality_low" />
-
     <SeekBarPreference
       android:defaultValue="@integer/default_fade_in_duration_seconds"
       android:key="@string/sound_fade_in_duration_key"
@@ -141,24 +135,6 @@
       android:defaultValue="@bool/should_display_sound_icons_default_value"
       android:key="@string/should_display_sound_icons_key"
       android:title="@string/should_display_sound_icons"
-      app:iconSpaceReserved="false" />
-
-  </PreferenceCategory>
-
-  <PreferenceCategory
-    android:title="@string/others"
-    app:iconSpaceReserved="false">
-
-    <Preference
-      android:key="@string/remove_all_sound_downloads_key"
-      android:title="@string/remove_all_sound_downloads"
-      app:iconSpaceReserved="false" />
-
-    <SwitchPreferenceCompat
-      android:defaultValue="false"
-      android:key="@string/should_share_usage_data_key"
-      android:summary="@string/should_share_usage_data_summary"
-      android:title="@string/should_share_usage_data"
       app:iconSpaceReserved="false" />
 
   </PreferenceCategory>

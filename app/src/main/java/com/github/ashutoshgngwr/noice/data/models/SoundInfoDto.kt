@@ -39,8 +39,6 @@ data class SoundMetadataDto(
   val name: String,
   val iconSvg: String,
   val maxSilence: Int,
-  val isPremium: Boolean,
-  val hasPremiumSegments: Boolean,
 )
 
 @Entity(tableName = "sounds_tags", primaryKeys = ["soundId", "tagId"])

@@ -1,7 +1,6 @@
 package com.github.ashutoshgngwr.noice.fragment
 
 import android.Manifest
-import android.os.Build
 import android.os.Bundle
 import android.text.format.DateUtils
 import android.view.LayoutInflater
@@ -34,43 +33,26 @@ import com.github.ashutoshgngwr.noice.ext.launchAndRepeatOnStarted
 import com.github.ashutoshgngwr.noice.ext.showErrorSnackBar
 import com.github.ashutoshgngwr.noice.ext.showTimePicker
 import com.github.ashutoshgngwr.noice.ext.startAppDetailsSettingsActivity
-import com.github.ashutoshgngwr.noice.metrics.AnalyticsProvider
 import com.github.ashutoshgngwr.noice.models.Alarm
 import com.github.ashutoshgngwr.noice.models.Preset
 import com.github.ashutoshgngwr.noice.repository.AlarmRepository
-import com.github.ashutoshgngwr.noice.repository.SubscriptionRepository
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.filterNot
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import javax.inject.Inject
 
-private const val FREE_ALARM_COUNT = 2
-
 @AndroidEntryPoint
 class AlarmsFragment : Fragment(), AlarmViewHolder.ViewController {
-
-  @set:Inject
-  internal var analyticsProvider: AnalyticsProvider? = null
 
   private lateinit var binding: AlarmsFragmentBinding
 
   private val viewModel: AlarmsViewModel by viewModels()
   private val adapter: AlarmListAdapter by lazy { AlarmListAdapter(layoutInflater, this) }
-  private val mainNavController: NavController by lazy {
-    Navigation.findNavController(requireActivity(), R.id.main_nav_host_fragment)
-  }
-
   private val homeNavController: NavController by lazy {
     Navigation.findNavController(requireActivity(), R.id.home_nav_host_fragment)
   }
@@ -105,16 +87,6 @@ class AlarmsFragment : Fragment(), AlarmViewHolder.ViewController {
     viewLifecycleOwner.launchAndRepeatOnStarted {
       viewModel.alarmsPagingData.collectLatest(adapter::submitData)
     }
-
-    viewLifecycleOwner.launchAndRepeatOnStarted {
-      viewModel.isSubscribed
-        .filterNot { it }
-        .map { viewModel.disableAll(FREE_ALARM_COUNT) }
-        .filter { it > 0 }
-        .collect { showErrorSnackBar(R.string.alarms_disabled_due_to_subscription_expiration) }
-    }
-
-    analyticsProvider?.setCurrentScreen(this::class)
   }
 
   private fun startAddAlarmFlow() {
@@ -141,18 +113,10 @@ class AlarmsFragment : Fragment(), AlarmViewHolder.ViewController {
   }
 
   private fun hasPostNotificationsPermission(): Boolean {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-      return requireContext().hasSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
-    }
-
-    return true
+    return requireContext().hasSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
   }
 
   private fun requestPostNotificationsPermission() {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-      return
-    }
-
     if (!shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
       requestPermissionsLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
       return
@@ -205,7 +169,7 @@ class AlarmsFragment : Fragment(), AlarmViewHolder.ViewController {
     showTimePicker(hour = alarm.minuteOfDay / 60, alarm.minuteOfDay % 60) { hour, minute ->
       viewModel.save(
         alarm.copy(
-          isEnabled = alarm.isEnabled || viewModel.canEnableMoreAlarms(),
+          isEnabled = alarm.isEnabled || viewModel.hasScheduleAlarmsPermission(),
           minuteOfDay = hour * 60 + minute,
         )
       )
@@ -215,11 +179,6 @@ class AlarmsFragment : Fragment(), AlarmViewHolder.ViewController {
   override fun onAlarmToggled(alarm: Alarm, enabled: Boolean) {
     if (enabled && !viewModel.hasScheduleAlarmsPermission()) {
       showAlarmPermissionRationale()
-      return
-    }
-
-    if (enabled && !viewModel.canEnableMoreAlarms()) {
-      mainNavController.navigate(R.id.view_subscription_plans)
       return
     }
 
@@ -256,7 +215,6 @@ class AlarmsFragment : Fragment(), AlarmViewHolder.ViewController {
 @HiltViewModel
 class AlarmsViewModel @Inject constructor(
   private val alarmRepository: AlarmRepository,
-  subscriptionRepository: SubscriptionRepository,
   savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -272,12 +230,6 @@ class AlarmsViewModel @Inject constructor(
       pagingData.map { AlarmItem(it, it.id == expandedAlarmId) }
     }
 
-  internal val isSubscribed: StateFlow<Boolean> = subscriptionRepository.isSubscribed()
-    .stateIn(viewModelScope, SharingStarted.Eagerly, true)
-
-  private val enabledCount = alarmRepository.countEnabled()
-    .stateIn(viewModelScope, SharingStarted.Eagerly, 0)
-
   internal fun hasScheduleAlarmsPermission(): Boolean {
     return alarmRepository.canScheduleAlarms()
   }
@@ -287,7 +239,7 @@ class AlarmsViewModel @Inject constructor(
       Alarm(
         id = 0,
         label = null,
-        isEnabled = canEnableMoreAlarms(),
+        isEnabled = hasScheduleAlarmsPermission(),
         minuteOfDay = hour * 60 + minute,
         weeklySchedule = 0,
         preset = null,
@@ -306,14 +258,6 @@ class AlarmsViewModel @Inject constructor(
     viewModelScope.launch {
       alarmRepository.delete(alarm)
     }
-  }
-
-  internal suspend fun disableAll(offset: Int): Int {
-    return alarmRepository.disableAll(offset)
-  }
-
-  internal fun canEnableMoreAlarms(): Boolean {
-    return hasScheduleAlarmsPermission() && (isSubscribed.value || enabledCount.value < FREE_ALARM_COUNT)
   }
 
   internal fun setExpandedAlarmId(id: Int?) {

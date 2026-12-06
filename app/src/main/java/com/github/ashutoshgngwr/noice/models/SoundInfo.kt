@@ -11,9 +11,6 @@ import java.io.Serializable
  * @property iconSvg a user-presentable icon of the sound as a SVG string.
  * @property maxSilence The upper limit (in seconds) for the amount of silence to add in-between
  * segments for non-contiguous sounds.
- * @property isPremium whether the sound is only available to Premium users.
- * @property hasPremiumSegments whether the sound has any segments that are only available to
- * Premium users.
  * @property tags A list of tags that associate with this sound.
  * @property sources A list of details attributing original clip sources, author and license.
  */
@@ -23,8 +20,6 @@ data class SoundInfo(
   val name: String,
   val iconSvg: String,
   val maxSilence: Int,
-  val isPremium: Boolean,
-  val hasPremiumSegments: Boolean,
   val tags: List<SoundTag>,
   val sources: List<SoundSource>,
 ) : Serializable {
@@ -100,8 +95,6 @@ fun SoundInfoDto.toDomainEntity(): SoundInfo {
     name = metadata.name,
     iconSvg = metadata.iconSvg,
     maxSilence = metadata.maxSilence,
-    isPremium = metadata.isPremium,
-    hasPremiumSegments = metadata.hasPremiumSegments,
     tags = tags.toDomainEntity(),
     sources = sources.toDomainEntity(),
   )

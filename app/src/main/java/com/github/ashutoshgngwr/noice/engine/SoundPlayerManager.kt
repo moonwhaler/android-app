@@ -11,8 +11,7 @@ import kotlin.time.Duration
 /**
  * [SoundPlayerManager] is responsible for managing the state and lifecycle of [SoundPlayer]
  * instances for each and every sound. The class provides methods to set fade-in and fade-out
- * durations, enable/disable premium segments, set the audio bitrate, and adjust the volumes of all
- * sound players. It also provides methods to play, stop and set volumes of individual sounds, play
+ * durations and adjust the volumes of all sound players. It also provides methods to play, stop and set volumes of individual sounds, play
  * presets, and pause, resume and stop all sounds.
  *
  * [SoundPlayerManager.State] enum represents playback states of the sound player manager. The
@@ -22,15 +21,13 @@ import kotlin.time.Duration
  * pausing or in stopping states.
  */
 class SoundPlayerManager(
-  private var soundPlayerFactory: SoundPlayer.Factory,
+  private val soundPlayerFactory: SoundPlayer.Factory,
   private val audioFocusManager: AudioFocusManager,
   private val listener: Listener,
 ) : AudioFocusManager.Listener {
 
   private var fadeInDuration = Duration.ZERO
   private var fadeOutDuration = Duration.ZERO
-  private var isPremiumSegmentsEnabled = false
-  private var audioBitrate = "128k"
   private var audioAttrs = DEFAULT_AUDIO_ATTRIBUTES
   private var volume = 1F
   private var shouldResumeOnFocusGain = false
@@ -81,33 +78,6 @@ class SoundPlayerManager(
   }
 
   /**
-   * Sets the premium segments enabled flag of all future [SoundPlayer] instances created by the
-   * factory, and updates the flag of existing [SoundPlayer] instances.
-   */
-  fun setPremiumSegmentsEnabled(enabled: Boolean) {
-    if (enabled == isPremiumSegmentsEnabled) {
-      return
-    }
-
-    isPremiumSegmentsEnabled = enabled
-    soundPlayers.values.forEach { it.setPremiumSegmentsEnabled(enabled) }
-  }
-
-  /**
-   * Sets the audio bitrate for streaming sounds.
-   *
-   * @param bitrate acceptable values are `128k`, `192k`, `256k` and `320k`.
-   */
-  fun setAudioBitrate(bitrate: String) {
-    if (bitrate == audioBitrate) {
-      return
-    }
-
-    audioBitrate = bitrate
-    soundPlayers.values.forEach { it.setAudioBitrate(bitrate) }
-  }
-
-  /**
    * Updates the [AudioAttributes] that the sounds use for playback.
    */
   fun setAudioAttributes(attrs: AudioAttributes) {
@@ -118,40 +88,6 @@ class SoundPlayerManager(
     audioAttrs = attrs
     audioFocusManager.setAudioAttributes(attrs)
     soundPlayers.values.forEach { it.setAudioAttributes(attrs) }
-  }
-
-  /**
-   * Sets the [SoundPlayer.Factory] instance of the [SoundPlayerManager], and recreates all existing
-   * [SoundPlayer] instances with the new factory.
-   */
-  fun setSoundPlayerFactory(factory: SoundPlayer.Factory) {
-    if (factory == soundPlayerFactory) {
-      return
-    }
-
-    soundPlayerFactory = factory
-    val soundIds = soundPlayers.keys.filterNot { soundId ->
-      val playerState = soundPlayers[soundId]?.state
-      playerState == SoundPlayer.State.STOPPING || playerState == SoundPlayer.State.STOPPED
-    }
-
-    val pausedSoundIds = soundIds.filter { soundId ->
-      val playerState = soundPlayers[soundId]?.state
-      playerState == SoundPlayer.State.PAUSING || playerState == SoundPlayer.State.PAUSED
-    }.toHashSet()
-
-    stop(true)
-    soundPlayers.clear()
-    soundIds.forEach { soundId ->
-      if (soundId in pausedSoundIds) {
-        initSoundPlayer(soundId)
-        listener.onSoundStateChange(soundId, soundPlayers.getValue(soundId).state)
-      } else {
-        playSound(soundId)
-      }
-    }
-
-    reconcileState()
   }
 
   /**
@@ -287,8 +223,6 @@ class SoundPlayerManager(
     soundPlayers[soundId] = soundPlayerFactory.buildPlayer(soundId).also { p ->
       p.setFadeInDuration(fadeInDuration)
       p.setFadeOutDuration(fadeOutDuration)
-      p.setPremiumSegmentsEnabled(isPremiumSegmentsEnabled)
-      p.setAudioBitrate(audioBitrate)
       p.setAudioAttributes(audioAttrs)
       p.setVolume(volume * (soundPlayerVolumes[soundId] ?: 1F))
       p.setStateChangeListener { onSoundPlayerStateChange(soundId, it) }

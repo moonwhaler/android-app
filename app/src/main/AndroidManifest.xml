@@ -5,17 +5,11 @@
     android:name="android.hardware.audio.output"
     android:required="true" />
 
-  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-
-  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
-
-  <uses-permission android:name="android.permission.INTERNET" />
 
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
@@ -70,44 +64,12 @@
         <category android:name="android.intent.category.BROWSABLE" />
 
         <data
-          android:host="trynoice.com"
-          android:path="/preset"
-          android:scheme="https" />
-
-      </intent-filter>
-
-      <intent-filter>
-
-        <action android:name="android.intent.action.VIEW" />
-
-        <category android:name="android.intent.category.DEFAULT" />
-        <category android:name="android.intent.category.BROWSABLE" />
-
-        <data
           android:host="preset"
           android:scheme="noice" />
 
       </intent-filter>
 
-      <intent-filter>
-
-        <action android:name="android.intent.action.VIEW" />
-
-        <category android:name="android.intent.category.DEFAULT" />
-        <category android:name="android.intent.category.BROWSABLE" />
-
-        <data
-          android:host="subscriptions"
-          android:path="/purchases"
-          android:scheme="noice" />
-
-      </intent-filter>
-
     </activity>
-
-    <activity
-      android:name=".activity.AppIntroActivity"
-      android:theme="@style/Theme.Material3.Dark.NoActionBar" />
 
     <activity
       android:name=".activity.PresetShortcutHandlerActivity"
@@ -119,41 +81,6 @@
       android:name=".activity.AlarmRingerActivity"
       android:excludeFromRecents="true"
       android:launchMode="singleInstance" />
-
-    <activity
-      android:name=".activity.SignInLinkHandlerActivity"
-      android:excludeFromRecents="true"
-      android:exported="true"
-      android:theme="@style/Theme.App.SignInLinkHandler">
-
-      <intent-filter android:autoVerify="true">
-
-        <action android:name="android.intent.action.VIEW" />
-
-        <category android:name="android.intent.category.DEFAULT" />
-        <category android:name="android.intent.category.BROWSABLE" />
-
-        <data
-          android:host="trynoice.com"
-          android:path="/sign-in"
-          android:scheme="https" />
-
-      </intent-filter>
-
-      <intent-filter>
-
-        <action android:name="android.intent.action.VIEW" />
-
-        <category android:name="android.intent.category.DEFAULT" />
-        <category android:name="android.intent.category.BROWSABLE" />
-
-        <data
-          android:host="sign-in"
-          android:scheme="noice" />
-
-      </intent-filter>
-
-    </activity>
 
     <activity
       android:name=".activity.SetAlarmHandlerActivity"
@@ -169,45 +96,9 @@
 
     </activity>
 
-    <activity
-      android:name=".billing.StripeCheckoutSessionCallbackActivity"
-      android:excludeFromRecents="true"
-      android:exported="true"
-      android:theme="@style/Theme.App.Translucent">
-
-      <intent-filter>
-
-        <action android:name="android.intent.action.VIEW" />
-
-        <category android:name="android.intent.category.DEFAULT" />
-        <category android:name="android.intent.category.BROWSABLE" />
-
-        <data
-          android:host="subscriptions"
-          android:path="/stripe/callback"
-          android:scheme="noice" />
-
-      </intent-filter>
-
-    </activity>
-
     <service
       android:name=".service.SoundPlaybackService"
       android:foregroundServiceType="mediaPlayback" />
-
-    <service
-      android:name=".service.SoundDownloadService"
-      android:exported="false"
-      android:foregroundServiceType="dataSync">
-
-      <intent-filter>
-        <action android:name="com.google.android.exoplayer.downloadService.action.RESTART" />
-        <category android:name="android.intent.category.DEFAULT" />
-      </intent-filter>
-
-    </service>
-
-    <service android:name=".service.SubscriptionStatusPollService" />
 
     <service
       android:name=".service.AlarmRingerService"
@@ -232,24 +123,6 @@
       </intent-filter>
 
     </receiver>
-
-    <provider
-      android:name="androidx.startup.InitializationProvider"
-      android:authorities="${applicationId}.androidx-startup"
-      android:exported="false"
-      tools:node="merge">
-
-      <meta-data
-        android:name="androidx.work.WorkManagerInitializer"
-        android:value="androidx.startup"
-        tools:node="remove" />
-
-    </provider>
-
-    <service
-      android:name="androidx.work.impl.foreground.SystemForegroundService"
-      android:foregroundServiceType="dataSync"
-      tools:node="merge" />
 
   </application>
 

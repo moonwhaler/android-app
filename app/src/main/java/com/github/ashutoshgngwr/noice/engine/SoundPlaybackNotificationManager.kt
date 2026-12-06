@@ -7,7 +7,6 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
-import android.os.Build
 import androidx.annotation.VisibleForTesting
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -29,7 +28,6 @@ class SoundPlaybackNotificationManager(
   resumePi: PendingIntent,
   pausePi: PendingIntent,
   stopPi: PendingIntent,
-  randomPresetPi: PendingIntent,
   skipToNextPresetPi: PendingIntent,
   skipToPrevPresetPi: PendingIntent,
 ) {
@@ -56,12 +54,6 @@ class SoundPlaybackNotificationManager(
     setStyle(style)
     setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
   }
-
-  private val randomPresetAction = NotificationCompat.Action(
-    R.drawable.round_shuffle_32,
-    service.getString(R.string.random_preset),
-    randomPresetPi,
-  )
 
   private val skipPrevAction = NotificationCompat.Action(
     R.drawable.round_skip_previous_32,
@@ -122,35 +114,17 @@ class SoundPlaybackNotificationManager(
       return
     }
 
+    val isPresetSaved = currentPresetName != defaultTitle
+    val actions = buildList {
+      if (isPresetSaved) add(skipPrevAction)
+      add(if (soundPlayerManagerState == SoundPlayerManager.State.PLAYING) pauseAction else playAction)
+      if (isPresetSaved) add(skipNextAction)
+      if (soundPlayerManagerState != SoundPlayerManager.State.STOPPING) add(closeAction)
+    }
+
     builder.clearActions()
-    if (currentPresetName == defaultTitle) {
-      builder.addAction(randomPresetAction)
-    } else {
-      builder.addAction(skipPrevAction)
-    }
-
-    if (soundPlayerManagerState != SoundPlayerManager.State.PLAYING) {
-      builder.addAction(playAction)
-    } else {
-      builder.addAction(pauseAction)
-    }
-
-    var actionCount = 2
-    if (currentPresetName != defaultTitle) {
-      builder.addAction(skipNextAction)
-      actionCount++
-    }
-
-    if (soundPlayerManagerState != SoundPlayerManager.State.STOPPING) {
-      builder.addAction(closeAction)
-      actionCount++
-    }
-
-    if (actionCount > 2) {
-      style.setShowActionsInCompactView(0, 1, 2)
-    } else {
-      style.setShowActionsInCompactView(0, 1)
-    }
+    actions.forEach(builder::addAction)
+    style.setShowActionsInCompactView(*IntArray(minOf(actions.size, 3)) { it })
 
     if (isServiceInForeground) {
       notificationManager.notify(NOTIFICATION_ID, builder.build())
@@ -161,10 +135,6 @@ class SoundPlaybackNotificationManager(
   }
 
   private fun initChannel(context: Context) {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-      return
-    }
-
     val channelName = context.getString(R.string.notification_channel_default__name)
     NotificationChannel(CHANNEL_ID, channelName, NotificationManager.IMPORTANCE_LOW)
       .apply {

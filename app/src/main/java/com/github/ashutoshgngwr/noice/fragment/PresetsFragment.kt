@@ -30,8 +30,6 @@ import com.github.ashutoshgngwr.noice.databinding.PresetsListItemBinding
 import com.github.ashutoshgngwr.noice.ext.launchAndRepeatOnStarted
 import com.github.ashutoshgngwr.noice.ext.showErrorSnackBar
 import com.github.ashutoshgngwr.noice.ext.showSuccessSnackBar
-import com.github.ashutoshgngwr.noice.metrics.AnalyticsProvider
-import com.github.ashutoshgngwr.noice.metrics.ReviewFlowProvider
 import com.github.ashutoshgngwr.noice.models.Preset
 import com.github.ashutoshgngwr.noice.repository.PresetRepository
 import com.github.ashutoshgngwr.noice.service.SoundPlaybackService
@@ -55,11 +53,7 @@ class PresetsFragment : Fragment(), PresetViewHolder.ViewController {
   @set:Inject
   internal lateinit var playbackServiceController: SoundPlaybackService.Controller
 
-  @set:Inject
-  internal var analyticsProvider: AnalyticsProvider? = null
 
-  @set:Inject
-  internal lateinit var reviewFlowProvider: ReviewFlowProvider
 
   private lateinit var binding: PresetsFragmentBinding
   private val viewModel: PresetsViewModel by viewModels()
@@ -95,7 +89,6 @@ class PresetsFragment : Fragment(), PresetViewHolder.ViewController {
         .collect(adapter::setActivePresetId)
     }
 
-    analyticsProvider?.setCurrentScreen(this::class)
   }
 
   override fun onPresetPlayToggleClicked(preset: Preset) {
@@ -129,7 +122,6 @@ class PresetsFragment : Fragment(), PresetViewHolder.ViewController {
 
         ShortcutManagerCompat.removeDynamicShortcuts(requireContext(), listOf(preset.id))
         showSuccessSnackBar(R.string.preset_deleted, snackBarAnchorView())
-        reviewFlowProvider.maybeAskForReview(requireActivity()) // maybe show in-app review dialog to the user
       }
     }
   }
@@ -154,7 +146,6 @@ class PresetsFragment : Fragment(), PresetViewHolder.ViewController {
       positiveButton(R.string.save) {
         viewModel.save(preset.copy(name = nameGetter.invoke()))
         // maybe show in-app review dialog to the user
-        reviewFlowProvider.maybeAskForReview(requireActivity())
       }
     }
   }

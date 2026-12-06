@@ -7,7 +7,6 @@ data class SoundSegmentDto(
   val soundId: String,
   val name: String,
   val basePath: String,
-  val isFree: Boolean,
   val isBridgeSegment: Boolean,
   val from: String?,
   val to: String?,

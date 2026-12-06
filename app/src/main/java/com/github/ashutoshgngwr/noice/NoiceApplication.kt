@@ -2,8 +2,6 @@ package com.github.ashutoshgngwr.noice
 
 import android.app.Application
 import android.content.Intent
-import androidx.hilt.work.HiltWorkerFactory
-import androidx.work.Configuration
 import com.github.ashutoshgngwr.noice.receiver.AlarmInitReceiver
 import com.github.ashutoshgngwr.noice.repository.SettingsRepository
 import com.google.android.material.color.DynamicColors
@@ -12,18 +10,10 @@ import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
 @HiltAndroidApp
-class NoiceApplication : Application(), Configuration.Provider {
+class NoiceApplication : Application() {
 
   @set:Inject
   internal lateinit var settingsRepository: SettingsRepository
-
-  @set:Inject
-  internal lateinit var workerFactory: HiltWorkerFactory
-
-  override val workManagerConfiguration: Configuration
-    get() = Configuration.Builder()
-      .setWorkerFactory(workerFactory)
-      .build()
 
   override fun onCreate() {
     super.onCreate()

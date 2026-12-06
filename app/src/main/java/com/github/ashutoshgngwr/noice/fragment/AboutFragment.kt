@@ -12,22 +12,14 @@ import androidx.navigation.Navigation
 import com.github.ashutoshgngwr.noice.BuildConfig
 import com.github.ashutoshgngwr.noice.R
 import com.github.ashutoshgngwr.noice.ext.startCustomTab
-import com.github.ashutoshgngwr.noice.metrics.AnalyticsProvider
 import com.mikepenz.aboutlibraries.LibsBuilder
 import com.mikepenz.aboutlibraries.LibsConfiguration
 import com.mikepenz.aboutlibraries.entity.Library
 import com.mikepenz.aboutlibraries.util.SpecialButton
-import dagger.hilt.android.AndroidEntryPoint
 import mehdi.sakout.aboutpage.AboutPage
 import mehdi.sakout.aboutpage.Element
-import java.util.Calendar
-import javax.inject.Inject
 
-@AndroidEntryPoint
 class AboutFragment : Fragment(), LibsConfiguration.LibsListener {
-
-  @set:Inject
-  internal var analyticsProvider: AnalyticsProvider? = null
 
   private val mainNavController by lazy {
     Navigation.findNavController(requireActivity(), R.id.main_nav_host_fragment)
@@ -40,16 +32,8 @@ class AboutFragment : Fragment(), LibsConfiguration.LibsListener {
       addItem(
         buildElement(
           R.drawable.round_code_24,
-          "v${BuildConfig.VERSION_NAME} (${if (BuildConfig.IS_FREE_BUILD) "Free" else "Full"})",
-          getString(R.string.app_changelog_url),
-        )
-      )
-
-      addItem(
-        buildElement(
-          R.drawable.round_copyright_24,
-          getString(R.string.app_copyright, Calendar.getInstance().get(Calendar.YEAR)),
-          getString(R.string.app_authors_url),
+          "v${BuildConfig.VERSION_NAME}",
+          getString(R.string.app_github_url),
         )
       )
 
@@ -63,95 +47,19 @@ class AboutFragment : Fragment(), LibsConfiguration.LibsListener {
 
       addItem(
         buildElement(
-          R.drawable.round_privacy_tip_outline_24,
-          R.string.privacy_policy,
-          R.string.app_privacy_policy_url,
-        )
-      )
-
-      addItem(
-        buildElement(
-          R.drawable.round_policy_outline_24,
-          R.string.terms_of_service,
-          R.string.app_tos_url,
-        )
-      )
-
-      addGroup(getString(R.string.reach_us))
-
-      if (!BuildConfig.IS_FREE_BUILD) {
-        addItem(
-          buildElement(
-            R.drawable.google_play_24,
-            R.string.write_review_play_store,
-            R.string.play_store_url,
-          ).apply { skipTint = true }
-        )
-      }
-
-      addItem(
-        buildElement(
-          R.drawable.round_alternate_email_24,
-          getString(R.string.connect_through_email),
-          "mailto:trynoiceapp@gmail.com",
-        )
-      )
-
-      addItem(
-        buildElement(
-          R.drawable.round_link_24,
-          mehdi.sakout.aboutpage.R.string.about_website,
-          R.string.app_website_url,
-        )
-      )
-
-      addItem(
-        buildElement(
-          R.drawable.twitter_24,
-          mehdi.sakout.aboutpage.R.string.about_twitter,
-          R.string.app_twitter_url,
-        ).apply { skipTint = true }
-      )
-
-      addItem(
-        buildElement(
-          R.drawable.instagram_24,
-          mehdi.sakout.aboutpage.R.string.about_instagram,
-          R.string.app_instagram_url,
-        ).apply { skipTint = true }
-      )
-
-      addItem(
-        buildElement(
-          R.drawable.linkedin_24,
-          R.string.about_linkedin,
-          R.string.app_linkedin_url,
-        ).apply { skipTint = true }
-      )
-
-      addItem(
-        buildElement(
-          R.drawable.facebook_24,
-          mehdi.sakout.aboutpage.R.string.about_facebook,
-          R.string.app_facebook_url,
-        ).apply { skipTint = true }
-      )
-
-      addItem(
-        buildElement(
           R.drawable.github_24,
           mehdi.sakout.aboutpage.R.string.about_github,
           R.string.app_github_url,
         ).apply { skipTint = true }
       )
 
-      addGroup(getString(R.string.created_by))
+      addGroup(getString(R.string.based_on))
       addItem(
         buildElement(
-          R.drawable.twitter_24,
-          "Ashutosh Gangwar",
-          "https://twitter.com/ashutoshgngwr",
-        ).apply { skipTint = true }
+          R.drawable.round_copyright_24,
+          getString(R.string.upstream_copyright),
+          getString(R.string.upstream_github_url),
+        )
       )
 
       addGroup(getString(R.string.third_party_attributions))
@@ -196,10 +104,6 @@ class AboutFragment : Fragment(), LibsConfiguration.LibsListener {
 
       create()
     }
-  }
-
-  override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-    analyticsProvider?.setCurrentScreen(this::class)
   }
 
   private fun buildElement(

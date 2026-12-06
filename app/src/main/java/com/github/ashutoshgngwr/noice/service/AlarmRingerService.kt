@@ -45,7 +45,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.math.min
-import kotlin.random.Random
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -186,8 +185,6 @@ class AlarmRingerService : LifecycleService(), AudioFocusManager.Listener {
 
     val preset: Preset? = alarm.preset // use the alarm's selected preset if it has one
       ?: presetRepository.getRandom() // or pick one at random from the saved presets
-      ?: presetRepository.generate(emptySet(), Random.nextInt(2, 6))
-        .lastOrNull()?.data // or attempt to generate one
 
     val fadeDurationMillis = min(
       settingsRepository.getAlarmVolumeRampDuration().inWholeMilliseconds,

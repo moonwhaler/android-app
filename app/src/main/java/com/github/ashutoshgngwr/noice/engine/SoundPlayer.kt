@@ -6,8 +6,7 @@ import kotlin.time.Duration
 
 /**
  * The SoundPlayer interface represents a player for a sound entry from the Sound Library Manifest.
- * The interface provides methods to set fade-in and fade-out durations, enable/disable premium
- * segments, set the audio bitrate, and adjust the volume. It also provides methods to start, pause,
+ * The interface provides methods to set fade-in and fade-out durations and adjust the volume. It also provides methods to start, pause,
  * and stop playback.
  *
  * [SoundPlayer.State] enum represents playback states of the sound player. The player initialises
@@ -39,19 +38,6 @@ abstract class SoundPlayer {
    * Sets the duration of the fade-out effect when pausing or stopping playback.
    */
   abstract fun setFadeOutDuration(duration: Duration)
-
-  /**
-   * Enables or disables premium segments. Premium segments are parts of the sound that require a
-   * premium subscription to be played.
-   */
-  abstract fun setPremiumSegmentsEnabled(enabled: Boolean)
-
-  /**
-   * Sets the audio bitrate of the sound player.
-   *
-   * @param bitrate acceptable values are `128k`, `192k`, `256k` and `320k`.
-   */
-  abstract fun setAudioBitrate(bitrate: String)
 
   /**
    * Sets the attributes for audio playback using an [AudioAttributes] instance, used by the

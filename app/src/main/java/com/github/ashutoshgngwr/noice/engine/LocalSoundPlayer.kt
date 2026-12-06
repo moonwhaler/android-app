@@ -29,8 +29,6 @@ class LocalSoundPlayer @VisibleForTesting constructor(
 
   private var fadeInDuration = Duration.ZERO
   private var fadeOutDuration = Duration.ZERO
-  private var isPremiumSegmentsEnabled = false
-  private var audioBitrate = "128k"
   private var volume = 1F
 
   private var hasLoadedMetadata = false
@@ -98,26 +96,6 @@ class LocalSoundPlayer @VisibleForTesting constructor(
 
   override fun setFadeOutDuration(duration: Duration) {
     fadeOutDuration = duration
-  }
-
-  override fun setPremiumSegmentsEnabled(enabled: Boolean) {
-    if (enabled == isPremiumSegmentsEnabled) {
-      return
-    }
-
-    isPremiumSegmentsEnabled = enabled
-    currentSegment = null
-    mediaPlayer.clearPlaylist()
-  }
-
-  override fun setAudioBitrate(bitrate: String) {
-    if (bitrate == audioBitrate) {
-      return
-    }
-
-    audioBitrate = bitrate
-    currentSegment = null
-    mediaPlayer.clearPlaylist()
   }
 
   override fun setAudioAttributes(attrs: AudioAttributes) {
@@ -212,24 +190,22 @@ class LocalSoundPlayer @VisibleForTesting constructor(
   }
 
   private fun queueNextSegment() {
-    val validSegments = if (isPremiumSegmentsEnabled) segments else segments.filter { it.isFree }
-
     val nextSegment = when {
       currentSegment?.isBridgeSegment == true -> {
-        validSegments.find { it.name == currentSegment?.to }
+        segments.find { it.name == currentSegment?.to }
       }
 
       maxSilenceSeconds == 0 && currentSegment != null -> {
         val from = requireNotNull(currentSegment)
-        validSegments.filter { it.isBridgeSegment && it.from == from.name }.random(RANDOM)
+        segments.filter { it.isBridgeSegment && it.from == from.name }.random(RANDOM)
       }
 
-      else -> validSegments.random(RANDOM)
+      else -> segments.random(RANDOM)
     } ?: throw IllegalStateException("couldn't find a segment to queue next")
 
     Log.d(LOG_TAG, "queueNextSegment: queuing ${nextSegment.name}")
     currentSegment = nextSegment
-    mediaPlayer.addToPlaylist("noice://cdn/library/${nextSegment.path(audioBitrate)}")
+    mediaPlayer.addToPlaylist("asset:///library/${nextSegment.path()}")
   }
 
   private fun <T> List<T>.random(random: Random): T {

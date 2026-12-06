@@ -1,70 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
   xmlns:app="http://schemas.android.com/apk/res-auto"
-  xmlns:tools="http://schemas.android.com/tools">
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:animateLayoutChanges="true">
 
-  <data>
+  <TextView
+    android:id="@+id/empty_library_indicator"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_margin="32dp"
+    android:gravity="center"
+    android:text="@string/library_empty"
+    android:textAppearance="?attr/textAppearanceBodyLarge"
+    android:visibility="gone"
+    app:layout_constraintBottom_toBottomOf="parent"
+    app:layout_constraintEnd_toEndOf="parent"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toTopOf="parent" />
 
-    <variable
-      name="viewModel"
-      type="com.github.ashutoshgngwr.noice.fragment.LibraryViewModel" />
-
-  </data>
-
-  <androidx.constraintlayout.widget.ConstraintLayout
+  <androidx.recyclerview.widget.RecyclerView
+    android:id="@+id/sound_list"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:animateLayoutChanges="true">
+    android:clipToPadding="false"
+    android:paddingBottom="@dimen/sound_list_padding_normal"
+    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
-    <include
-      android:id="@+id/error_container"
-      layout="@layout/simple_error_layout"
-      app:isVisible="@{viewModel.apiErrorStrRes != null &amp;&amp; viewModel.libraryItems.empty}"
-      app:retryAction="@{() -> viewModel.loadLibrary()}"
-      tools:visibility="gone" />
+  <com.google.android.material.floatingactionbutton.FloatingActionButton
+    android:id="@+id/save_preset_button"
+    style="?attr/floatingActionButtonPrimaryStyle"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_margin="16dp"
+    android:contentDescription="@string/save_preset"
+    android:src="@drawable/round_save_24"
+    android:visibility="gone"
+    app:layout_constraintBottom_toBottomOf="parent"
+    app:layout_constraintEnd_toEndOf="parent" />
 
-    <com.github.ashutoshgngwr.noice.widget.SwipeRefreshLayout
-      android:layout_width="match_parent"
-      android:layout_height="match_parent"
-      app:isVisible="@{!viewModel.libraryItems.empty || viewModel.apiErrorStrRes == null}"
-      app:onRefreshListener="@{() -> viewModel.loadLibrary()}"
-      app:refreshing="@{viewModel.isLoading}">
-
-      <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/sound_list"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:clipToPadding="false"
-        android:paddingBottom="@{viewModel.isSavePresetButtonVisible ? @dimen/sound_list_padding_extended : @dimen/sound_list_padding_normal}"
-        app:hasFixedSize="@{true}"
-        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
-
-    </com.github.ashutoshgngwr.noice.widget.SwipeRefreshLayout>
-
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-      android:id="@+id/save_preset_button"
-      style="?attr/floatingActionButtonPrimaryStyle"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:layout_margin="16dp"
-      android:contentDescription="@string/save_preset"
-      android:src="@drawable/round_save_24"
-      android:visibility="gone"
-      app:layout_constraintBottom_toBottomOf="parent"
-      app:layout_constraintEnd_toEndOf="parent" />
-
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-      android:id="@+id/random_preset_button"
-      style="?attr/floatingActionButtonSecondaryStyle"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:layout_margin="16dp"
-      android:contentDescription="@string/random_preset"
-      android:src="@drawable/round_shuffle_24"
-      app:isVisible="@{!viewModel.libraryItems.empty || viewModel.apiErrorStrRes == null}"
-      app:layout_constraintBottom_toTopOf="@id/save_preset_button"
-      app:layout_constraintEnd_toEndOf="parent" />
-
-  </androidx.constraintlayout.widget.ConstraintLayout>
-
-</layout>
+</androidx.constraintlayout.widget.ConstraintLayout>

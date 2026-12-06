@@ -7,9 +7,6 @@ import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import com.github.ashutoshgngwr.noice.R
 import com.github.ashutoshgngwr.noice.ext.keyFlow
-import com.github.ashutoshgngwr.noice.metrics.AnalyticsProvider
-import com.github.ashutoshgngwr.noice.metrics.CrashlyticsProvider
-import com.github.ashutoshgngwr.noice.models.AudioQuality
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -25,8 +22,6 @@ import kotlin.time.toDuration
 @Singleton
 class SettingsRepository @Inject constructor(
   @ApplicationContext private val context: Context,
-  private val crashlyticsProvider: CrashlyticsProvider?,
-  private val analyticsProvider: AnalyticsProvider?,
 ) {
 
   private val prefs = PreferenceManager.getDefaultSharedPreferences(context)
@@ -139,16 +134,6 @@ class SettingsRepository @Inject constructor(
   }
 
   /**
-   * Enables/disables the data collection preferences on the [AnalyticsProvider] and the
-   * [CrashlyticsProvider]. Both providers persist these settings across app sessions, so there's no
-   * need to handle their persistence.
-   */
-  fun setShouldShareUsageData(enabled: Boolean) {
-    crashlyticsProvider?.setCollectionEnabled(enabled)
-    analyticsProvider?.setCollectionEnabled(enabled)
-  }
-
-  /**
    * Returns the value of switch preference with key [R.string.enable_media_buttons_key]
    */
   private fun isMediaButtonsEnabled(): Boolean {
@@ -164,30 +149,6 @@ class SettingsRepository @Inject constructor(
    */
   fun isMediaButtonsEnabledAsFlow(): Flow<Boolean> {
     return keyFlow(R.string.enable_media_buttons_key).map { isMediaButtonsEnabled() }
-  }
-
-  /**
-   * Sets the value of list preference with key [R.string.audio_bitrate_key].
-   */
-  fun setAudioQuality(quality: AudioQuality) {
-    prefs.edit { putString(context.getString(R.string.audio_bitrate_key), quality.bitrate) }
-  }
-
-  /**
-   * Returns the value of list preference with key [R.string.audio_bitrate_key].
-   */
-  fun getAudioQuality(): AudioQuality {
-    return prefs.getString(context.getString(R.string.audio_bitrate_key), null)
-      ?.let { AudioQuality.fromBitrate(it) }
-      ?: AudioQuality.MEDIUM
-  }
-
-  /**
-   * Returns a [Flow] for key [R.string.audio_bitrate_key] that listens for changes and emits its
-   * latest value.
-   */
-  fun getAudioQualityAsFlow(): Flow<AudioQuality> {
-    return keyFlow(R.string.audio_bitrate_key).map { getAudioQuality() }
   }
 
   fun getAlarmRingerMaxDuration(): Duration {
@@ -219,8 +180,5 @@ class SettingsRepository @Inject constructor(
     internal const val APP_THEME_LIGHT = 0
     internal const val APP_THEME_DARK = 1
     internal const val APP_THEME_SYSTEM_DEFAULT = 2
-
-    val FREE_AUDIO_QUALITY = AudioQuality.fromBitrate(null)
   }
-
 }

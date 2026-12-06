@@ -1,5 +1,8 @@
 package com.nordinary.hush.fragment
 
+import android.Manifest
+import android.app.Activity
+import android.app.Instrumentation
 import android.provider.Settings
 import android.widget.EditText
 import androidx.paging.LoadState
@@ -16,6 +19,7 @@ import androidx.test.espresso.intent.Intents
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
 import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.*
+import androidx.test.rule.GrantPermissionRule
 import com.nordinary.hush.EspressoX.clickOn
 import com.nordinary.hush.EspressoX.itemAtPosition
 import com.nordinary.hush.EspressoX.launchFragmentInHiltContainer
@@ -24,6 +28,7 @@ import com.nordinary.hush.di.AlarmRepositoryModule
 import com.nordinary.hush.models.Alarm
 import com.nordinary.hush.models.Preset
 import com.nordinary.hush.repository.AlarmRepository
+import com.nordinary.hush.repository.PresetRepository
 import com.nordinary.hush.service.SoundPlaybackService
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -37,7 +42,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import org.hamcrest.Matchers.*
-import org.hamcrest.core.AllOf.allOf
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Rule
@@ -50,17 +54,26 @@ class AlarmsFragmentTest {
   @get:Rule
   val hiltRule = HiltAndroidRule(this)
 
+  @get:Rule
+  val notificationPermissionRule: GrantPermissionRule = GrantPermissionRule.grant(
+    Manifest.permission.POST_NOTIFICATIONS,
+  )
+
   @BindValue
   internal lateinit var playbackServiceControllerMock: SoundPlaybackService.Controller
 
   @BindValue
   internal lateinit var alarmRepositoryMock: AlarmRepository
 
+  @BindValue
+  internal lateinit var presetRepositoryMock: PresetRepository
+
   @Before
   fun setUp() {
     // prevents sound playback service from being created. it's causing issues!
     playbackServiceControllerMock = mockk(relaxed = true)
     alarmRepositoryMock = mockk(relaxed = true)
+    presetRepositoryMock = mockk(relaxed = true)
   }
 
   @Test
@@ -101,8 +114,9 @@ class AlarmsFragmentTest {
     every { alarmRepositoryMock.pagingDataFlow() } returns buildPagingDataFlow(alarms)
     launchFragmentInHiltContainer<AlarmsFragment>()
 
+    val visible = withEffectiveVisibility(Visibility.VISIBLE)
     alarms.forEachIndexed { index, alarm ->
-      val labelMatcher = allOf(isDisplayed(), withText(alarm.label ?: ""))
+      val labelMatcher = allOf(visible, withText(alarm.label ?: ""))
       val enableSwitchMatcher = allOf(
         isDisplayed(),
         if (alarm.isEnabled) isChecked() else isNotChecked(),
@@ -117,11 +131,11 @@ class AlarmsFragmentTest {
       )
 
       val presetMatcher = allOf(
-        isDisplayed(),
+        visible,
         if (alarm.preset == null) withText(R.string.random_preset) else withText(alarm.preset?.name),
       )
 
-      val vibrateMatcher = allOf(isDisplayed(), if (alarm.vibrate) isChecked() else isNotChecked())
+      val vibrateMatcher = allOf(visible, if (alarm.vibrate) isChecked() else isNotChecked())
 
       onView(withId(R.id.list))
         .perform(scrollToPosition<AlarmViewHolder>(index)) // ensure view holder exists
@@ -195,7 +209,7 @@ class AlarmsFragmentTest {
           itemAtPosition(
             position = index,
             viewId = R.id.schedule_toggle_container,
-            assertion = matches(isDisplayed()),
+            assertion = matches(visible),
           ),
         )
         .check(
@@ -216,7 +230,7 @@ class AlarmsFragmentTest {
           itemAtPosition(
             position = index,
             viewId = R.id.delete,
-            assertion = matches(isDisplayed()),
+            assertion = matches(visible),
           ),
         )
 
@@ -236,7 +250,7 @@ class AlarmsFragmentTest {
               viewId = viewId,
               assertion = matches(
                 allOf(
-                  isDisplayed(),
+                  visible,
                   if (alarm.weeklySchedule and bitMask != 0) isChecked() else isNotChecked(),
                 ),
               ),
@@ -283,6 +297,9 @@ class AlarmsFragmentTest {
 
       try {
         Intents.init()
+        Intents.intending(hasAction(Settings.ACTION_APPLICATION_DETAILS_SETTINGS))
+          .respondWith(Instrumentation.ActivityResult(Activity.RESULT_OK, null))
+
         onView(withText(R.string.settings))
           .inRoot(isDialog())
           .perform(click())
@@ -467,6 +484,8 @@ class AlarmsFragmentTest {
   fun updatePreset() {
     val alarm = buildAlarm(id = 1, preset = null)
     every { alarmRepositoryMock.pagingDataFlow() } returns buildPagingDataFlow(listOf(alarm))
+    every { presetRepositoryMock.pagingDataFlow(any()) } returns
+      flowOf(PagingData.from(listOf(Preset("preset-1", sortedMapOf()))))
     // since code under test needs access to home nav controller, launch home fragment.
     launchFragmentInHiltContainer<HomeFragment>()
 

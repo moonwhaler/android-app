@@ -62,6 +62,8 @@ android {
   packaging {
     // https://github.com/Kotlin/kotlinx.coroutines#avoiding-including-the-debug-infrastructure-in-the-resulting-apk
     resources.excludes += "DebugProbesKt.bin"
+    // MockK attaches its JVMTI agent from an extracted .so in instrumented tests.
+    jniLibs.useLegacyPackaging = true
   }
 }
 

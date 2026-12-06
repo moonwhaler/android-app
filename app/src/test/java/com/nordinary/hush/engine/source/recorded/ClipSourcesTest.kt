@@ -1,0 +1,67 @@
+package com.nordinary.hush.engine.source.recorded
+
+import com.nordinary.hush.engine.source.renderFrames
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ClipSourcesTest {
+
+  @Test
+  fun loop_wrapsAroundFromStartFrame() {
+    val clip = PcmClip(ShortArray(2 * 4) { (it / 2 * 8192).toShort() })
+    val out = FloatArray(2 * 6)
+    ClipLoop(clip, 2).addTo(out, 6)
+    assertEquals(listOf(0.5F, 0.75F, 0F, 0.25F, 0.5F, 0.75F), out.filterIndexed { i, _ -> i % 2 == 0 })
+  }
+
+  @Test
+  fun layer_spacesEventsWithinGapRange() {
+    val starts = eventStarts(layer(listOf(clip(100, 1000)), minGap = 0.1F, maxGap = 0.2F), seconds = 20)
+    val gaps = starts.zipWithNext { a, b -> b - a }
+    assertTrue(gaps.size in 99..201)
+    assertTrue(gaps.all { it in 4_800..9_600 })
+  }
+
+  @Test
+  fun layer_neverRepeatsAClipImmediately() {
+    val clips = listOf(clip(100, 1000), clip(100, 2000), clip(100, 3000))
+    val out = renderFrames(source(layer(clips, minGap = 0.05F, maxGap = 0.1F)), 48_000 * 10)
+    val values = eventStarts(out).map { (out[it * 2] * 32768).toInt() }
+    assertTrue(values.toSet().size == 3)
+    assertTrue(values.zipWithNext().none { (a, b) -> a == b })
+  }
+
+  @Test
+  fun layer_capsOverlappingEvents() {
+    val out =
+      renderFrames(source(layer(listOf(clip(48_000, 1000)), minGap = 0.01F, maxGap = 0.02F, maxOverlap = 2)), 48_000)
+    val peak = out.maxOf { it } * 32768
+    assertEquals(2000F, peak, 2F)
+  }
+
+  @Test
+  fun recordedSource_isBlockSizeIndependentAndDeterministic() {
+    val build = {
+      RecordedSource(
+        ClipLoop(PcmClip(ShortArray(2 * 999) { (it * 7 % 2000).toShort() }), 17),
+        listOf(layer(listOf(clip(300, 500), clip(200, -700)), minGap = 0.01F, maxGap = 0.05F)),
+      )
+    }
+
+    assertArrayEquals(renderFrames(build(), 20_000, 1024), renderFrames(build(), 20_000, 333), 0F)
+  }
+
+  private fun clip(frames: Int, value: Int) = PcmClip(ShortArray(frames * 2) { value.toShort() })
+
+  private fun layer(clips: List<PcmClip>, minGap: Float, maxGap: Float, maxOverlap: Int = 4) =
+    ClipLayer(clips, LayerParams(minGap, maxGap, 0F, 0F, 0F, maxOverlap), 48_000, 42L)
+
+  private fun source(layer: ClipLayer) = RecordedSource(null, listOf(layer))
+
+  private fun eventStarts(layer: ClipLayer, seconds: Int) = eventStarts(renderFrames(source(layer), 48_000 * seconds))
+
+  private fun eventStarts(out: FloatArray) =
+    (0 until out.size / 2).filter { out[it * 2] != 0F && (it == 0 || out[(it - 1) * 2] == 0F) }
+}

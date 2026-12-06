@@ -1,4 +1,0 @@
-- Added French translations
-- Minor bug fixes
-
-See detailed changelog at https://trynoice.com/changelog

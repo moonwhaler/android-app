@@ -67,7 +67,7 @@ object SoundCatalog {
       R.drawable.ic_sound_rain,
       ::RainSource,
     ),
-  )
+  ) + recordedSounds
 
   private val entriesById = entries.associateBy { it.info.id }
 

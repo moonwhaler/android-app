@@ -10,7 +10,7 @@
     android:orientation="vertical"
     android:padding="@dimen/root_layout_padding">
 
-    <com.github.ashutoshgngwr.noice.widget.CountdownTextView
+    <com.nordinary.hush.widget.CountdownTextView
       android:id="@+id/countdown_view"
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
@@ -31,7 +31,7 @@
       android:layout_width="wrap_content"
       android:layout_height="24dp" />
 
-    <com.github.ashutoshgngwr.noice.widget.DurationPicker
+    <com.nordinary.hush.widget.DurationPicker
       android:id="@+id/duration_picker"
       android:layout_width="match_parent"
       android:layout_height="wrap_content" />

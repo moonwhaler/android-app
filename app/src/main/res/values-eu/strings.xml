@@ -3,11 +3,7 @@
     <string name="stop">Gelditu</string>
     <string name="play">Erreproduzitu</string>
     <string name="save">Gorde</string>
-    <string name="intensity">Intentsitatea</string>
-    <string name="support_development">Garapena babestu</string>
-    <string name="report_issue">Arazoen berri eman</string>
     <string name="library">Liburutegia</string>
-    <string name="help">Laguntza</string>
     <string name="app_theme">Itxura</string>
     <string name="about">Honi buruz</string>
 </resources>

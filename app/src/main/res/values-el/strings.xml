@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="appintro__getting_started_title">Καλώς ήρθατε</string>
-    <string name="appintro__getting_started_desc_1">Ας αρχίσουμε!</string>
-    <string name="appintro__getting_started_desc_0">Σύρετε προς τα αριστερά για να δείτε όλα τα χαρακτηριστικά!</string>
-    <string name="appintro__chromecast_title">Συμβατό με Chromecast</string>
-    <string name="appintro__chromecast_desc">Χρησιμοποιήστε την εφαρμογή για μετάδοση του ήχου της σε άλλες συσκευές Chromecast, όπως ηχεία, τηλεοράσεις κλπ.</string>
     <string name="app_description">Χαλαρώστε και βελτιώστε την συγκέντρωση σας με φυσικό, χαλαρωτικό ήχο.</string>
     <string name="app_theme_system_default">Συστήματος</string>
     <string name="app_theme_dark">Σκούρο</string>
@@ -38,34 +33,13 @@
     <string name="cancel">Ακύρωση</string>
     <string name="random_preset">Τυχαία σύνθεση</string>
     <string name="okay">Εντάξει</string>
-    <string name="intensity">Ένταση</string>
-    <string name="submit_feedback">Υποβολή σχολίων</string>
-    <string name="support_development">Υποστήριξη προγραμματιστή</string>
     <string name="sleep_timer">Χρονοδιακόπτης ύπνου</string>
     <string name="presets">Αποθηκευμένες συνθέσεις</string>
-    <string name="report_issue">Αναφορά προβλήματος</string>
     <string name="library">Βιβλιοθήκη</string>
-    <string name="help">Βοήθεια</string>
     <string name="app_theme">Θέμα</string>
     <string name="about">Περί</string>
-    <string name="support_development__share_description">Η κοινοποίηση της εφαρμογής σε φίλους είναι αντίστοιχη με τη δωρεά χρημάτων. Με περισσότερες λήψεις, μπορούμε να λάβουμε περισσότερα σχόλια, το οποίο μας βοηθάει να κάνουμε την εφαρμογή καλύτερη.</string>
-    <string name="support_development__share">Κοινοποίηση σε φίλους</string>
-    <string name="support_development__donate_thank_you_description">Σας ευχαριστούμε εγκάρδια για τη γενναιόδωρη συνεισφορά σας στο Noice.</string>
-    <string name="support_development__donate_google_play_description">Η πληρωμή σας γίνεται με ασφάλεια από το Google Play. Ανάλογα την περιοχή σας, μπορεί να προστεθούν επιπλέον φόροι στο ποσό.</string>
-    <string name="support_development__donate">Δωρεά</string>
-    <string name="appintro__timer_title">Δυσκολεύεστε να κοιμηθείτε ή να ξυπνήσετε;</string>
-    <string name="appintro__timer_desc">Ένα ήρεμο περιβάλλον σας βοηθάει να κοιμηθείτε εύκολα. Χρησιμοποιήστε το χρονοδιακόπτη ύπνου για να αυτοτερματιστεί η εφαρμογή. Αντίστοιχα, για να ξυπνήσετε σε ένα ήρεμο περιβάλλον, χρησιμοποιήστε το χρονοδιακόπτη έγερσης για να ορίσετε το ξυπνητήρι.</string>
-    <string name="appintro__library_title">Δημιουργήστε το τέλειο περιβάλλον</string>
-    <string name="appintro__library_desc">Χρησιμοποιήστε το ρυθμιστικό για τη ρύθμιση της έντασης των ήχων. Στους επαναλαμβανόμενους ήχους επιλέγεται ένας τυχαίος χρόνος καθυστέρησης, από το επιλεγμένο εύρος με το αντίστοιχο ρυθμιστικό.</string>
-    <string name="appintro__presets_title">Αποθηκεύστε τις αγαπημένες σας συνθέσεις</string>
-    <string name="appintro__presets_desc">Αφού ξεκινήσετε κάποιους ήχους, μπορείτε να χρησιμοποιήσετε το κουμπί στην κάτω δεξιά γωνία για να αποθηκεύσετε τη σύνθεση σας. Για να την ξαναχρησιμοποιήσετε, ανατρέξτε στη λίστα των συνθέσεων από το μενού της εφαρμογής.</string>
     <string name="notification_channel_default__name">Αναπαραγωγή</string>
     <string name="notification_channel_default__description">Χειριστήρια αναπαραγωγής</string>
-    <string name="never">Ποτέ</string>
-    <string name="later">Αργότερα</string>
-    <string name="in_app_feedback__title">Υποβολή αξιολόγησης</string>
-    <string name="in_app_feedback__description">Θα θέλαμε τα σχόλια σας. Σας παρακαλούμε επισκεφτείτε τη σελίδα μας στο GitHub. Αν δε σας άρεσε η εφαρμογή σας παρακαλούμε εξηγήστε μας τους λόγους. Αλλιώς, δώστε μια καλή αξιολόγηση για να δείξετε την αγάπη και την υποστήριξη σας.</string>
-    <string name="cast_media">Σύνδεση σε Chromecast</string>
     <string name="invalid_import_file_format">Ο τύπος του αρχείου εισαγωγής δεν είναι έγκυρος!</string>
     <string name="failed_to_read_file">Αποτυχία ανάγνωσης του επιλεγμένου αρχείου!</string>
     <string name="failed_to_write_file">Αποτυχία εγγραφής στο επιλεγμένο αρχείο!</string>
@@ -83,7 +57,6 @@
     <string name="unsaved_preset">Μη αποθηκευμένη σύνθεση</string>
     <string name="skip_to_next">Επόμενη σύνθεση</string>
     <string name="skip_to_prev">Προηγούμενη σύνθεση</string>
-    <string name="pinned_shortcut_created">Η συντόμευση προστέθηκε στην αρχική οθόνη!</string>
     <string name="pinned_shortcut_creation_failed">Αποτυχία προσθήκης συντόμευσης στην αρχική οθόνη!</string>
     <string name="appearance">Εμφάνιση</string>
     <string name="presets_as_home_screen">Αρχική οθόνη οι \"αποθηκευμένες συνθέσεις\"</string>
@@ -94,24 +67,10 @@
     <string name="remove_from_app_shortcuts">Αφαίρεση από τις συντομεύσεις εφαρμογής</string>
     <string name="add_to_app_shortcuts">Προσθήκη στις συντομεύσεις εφαρμογής</string>
     <string name="should_display_sound_icons">Εμφάνιση εικονιδίων ήχων</string>
-    <string name="should_share_usage_data_summary">Αυτόματη αποστολή δεδομένων χρήσης και συμπεριφοράς στον προγραμματιστή</string>
-    <string name="should_share_usage_data">Αποστολή δεδομένων χρήσης και συμπεριφοράς</string>
-    <string name="others">Αλλά</string>
-    <string name="decline">Απόρριψη</string>
-    <string name="accept">Αποδοχή</string>
-    <string name="share_usage_data_consent_message">Συλλέγουμε δεδομένα χρήσης της εφαρμογής για τη βελτίωση της εμπειρίας χρήσης. Επίσης συλλέγουμε δεδομένα συμπεριφοράς της εφαρμογής, για ανάλυση και διάγνωση σφαλμάτων που συμβαίνουν κατά τη χρήση της. Διαβάστε την [πολιτική ιδιωτικότητας μας](https://trynoice.com/privacy-policy) για περισσότερες πληροφορίες.
-\n
-\n Μπορείτε να ρυθμίσετε την αποστολή δεδομένων στις ρυθμίσεις της εφαρμογής, πηγαίνοντας στις \"Ρυθμίσεις &gt; Αποστολή δεδομένων χρήσης και συμπεριφοράς\".</string>
-    <string name="share_usage_data_consent_title">Προτιμήσεις αποστολής δεδομένων</string>
-    <string name="payment_pending">Θα σας ενημερώσουμε μόλις ολοκληρώσουμε την επεξεργασία της πληρωμής σας.</string>
-    <string name="failed_to_purchase">Αδυναμία έναρξης διαδικασίας πληρωμής. Παρακαλούμε δοκιμάστε αργότερα!</string>
-    <string name="failed_to_load_inapp_purchases">Αποτυχία φόρτωσης λεπτομερειών αγοράς. Παρακαλούμε δοκιμάστε αργότερα!</string>
     <string name="sound_fade_in_duration_summary">Διάρκεια του fade-in των ήχων (σε δευτερόλεπτα)</string>
     <string name="sound_fade_in_duration">Διάρκεια fade-in ήχου</string>
-    <string name="created_by">Δημιουργήθηκε από</string>
     <string name="enable_media_buttons_summary">Χρήση φυσικών κουμπιών πολυμέσων για τον έλεγχο της αναπαραγωγής</string>
     <string name="enable_media_buttons">Ενεργοποίηση κουμπιών πολυμέσων</string>
     <string name="import_presets_successful">Επιτυχής εισαγωγή των συνθέσεων από το αρχείο!</string>
     <string name="export_presets_successful">Επιτυχής εξαγωγή των συνθέσεων σε αρχείο!</string>
-    <string name="email">Ηλεκτρονικό ταχυδρομείο</string>
 </resources>

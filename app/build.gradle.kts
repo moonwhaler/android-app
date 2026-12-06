@@ -7,16 +7,16 @@ plugins {
 }
 
 android {
-  namespace = "com.github.ashutoshgngwr.noice"
+  namespace = "com.nordinary.hush"
   compileSdk = 37
 
   defaultConfig {
-    applicationId = "com.github.ashutoshgngwr.noice"
+    applicationId = "com.nordinary.hush"
     minSdk = 31
     targetSdk = 37
     versionCode = 1
     versionName = "0.1.0"
-    testInstrumentationRunner = "com.github.ashutoshgngwr.noice.InstrumentedTestRunner"
+    testInstrumentationRunner = "com.nordinary.hush.InstrumentedTestRunner"
   }
 
   signingConfigs {

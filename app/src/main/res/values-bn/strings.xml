@@ -1,15 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="library">গ্রন্থাগার</string>
-    <string name="help">সহায়তা</string>
     <string name="app_theme">থিম</string>
     <string name="about">সম্পর্কে</string>
     <string name="name">নাম</string>
-    <string name="submit_feedback">প্রতিক্রিয়া জমা দিন</string>
-    <string name="intensity">তীব্রতা</string>
-    <string name="report_issue">সমস্যা বিবরণ করুন</string>
     <string name="sleep_timer">ঘুমের সময় নির্ণায়ক</string>
-    <string name="support_development">উন্নয়নকে সমর্থন করুন</string>
     <string name="presets">পূর্বনির্ধারিতসমূহ</string>
     <string name="okay">ঠিক আছে</string>
     <string name="pause">বিরতি</string>
@@ -25,7 +20,6 @@
     <string name="play">বাজান</string>
     <string name="preset_name_cannot_be_empty">প্রিসেট নামটি খালি। অনুগ্রহ করে, একটি অনন্য লিখুন!</string>
     <string name="random_preset">এলোমেলো প্রিসেট</string>
-    <string name="random_preset_description">’জেনারেট করা প্রিসেটে নির্বাচিত কীওয়ার্ড সহ শব্দ থাকতে পারে। অধিকন্তু, তীব্র প্রিসেটগুলি একই সাথে আরও শব্দ বাজানোর চেষ্টা করবে।</string>
     <string name="preset_does_not_exist">পূর্বনির্ধারিতির অস্তিত্ব নেই। এটি বোধহয় অপসারিত হয়েছে!</string>
     <string name="preset_delete_confirmation">%s এর অপসারণ নিশ্চিত করুন\?</string>
     <string name="open_context_menu">প্রসঙ্গ মেনু খুলুন</string>

@@ -1,36 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="submit_feedback">Lähetä palautetta</string>
-    <string name="support_development">Tue kehitystyötä</string>
     <string name="sleep_timer">Uniajastin</string>
-    <string name="report_issue">Raportoi ongelmat</string>
     <string name="library">Äänikirjasto</string>
-    <string name="help">Ohje</string>
     <string name="app_theme">Teema</string>
     <string name="about">Tietoja</string>
     <string name="presets">Esiasetukset</string>
-    <string name="support_development__share_description">Noicen jakaminen ystäviesi kanssa on verrattavissa rahan lahjoittamiseen. Kun latauksia on enemmän, voimme vastaanottaa palautetta useista eri näkökulmista, joka auttaa meitä tekemään Noicesta entistäkin paremman.</string>
-    <string name="support_development__share">Jaa ystäviesi kanssa</string>
-    <string name="support_development__donate_thank_you_description">Kiitämme vilpittömästi anteliaasta lahjoituksestasi Noice-hankkeelle.</string>
-    <string name="support_development__donate_google_play_description">Google Play käsittelee maksun turvallisesti. Sijainnistasi riippuen lopulliseen summaan voidaan _mahdollisesti_ lisätä ylimääräisiä veroja.</string>
-    <string name="support_development__donate">Lahjoita</string>
-    <string name="appintro__timer_title">Vaikeuksia nukahtamisessa tai heräämisessä\?</string>
-    <string name="appintro__timer_desc">Pieni tunnelma-ääni voi auttaa sinua nukahtamaan vaivattomasti. Käytä uniajastinta antaaksesi Noicen sammuttaa itsensä. Vastaavasti, jos haluat herätä rauhalliseen tunnelmaan, käytä herätysajastinta hälytyksen asettamiseen.</string>
-    <string name="appintro__library_title">Luo täydellinen äänimaailmasi</string>
-    <string name="appintro__library_desc">Säädä äänenvoimakkuus äänenvoimakkuussäätimellä. Jokaisen ei-toistuvan äänen toiston yhteydessä viiveaika valitaan satunnaisesti aikaliukusäätimellä asetetusta alueesta.</string>
-    <string name="appintro__presets_title">Tallenna suosikkimiksauksesi</string>
-    <string name="appintro__presets_desc">Kun olet soittanut muutaman äänen, voit tallentaa miksauksesi alareunan Tallenna painikkeella. Jos haluat käyttää tallennettua miksausta uudelleen, siirry esiasetusluetteloon alapalkista.</string>
-    <string name="appintro__getting_started_title">Tervetuloa</string>
-    <string name="appintro__getting_started_desc_1">Aloitetaan!</string>
-    <string name="appintro__getting_started_desc_0">Tutustu kaikkiin ominaisuuksiin pyyhkäisemällä vasemmalle!</string>
-    <string name="appintro__chromecast_title">Chromecast käytössä</string>
-    <string name="appintro__chromecast_desc">Käytä Noicea tunnelman siirtämiseen muihin Chromecast-yhteensopiviin laitteisiin, kuten kaiuttimiin, televisioihin jne.</string>
     <string name="app_description">Rentoudu ja paranna keskittymistä luonnollisen rauhoittavan melun avulla.</string>
     <string name="app_theme_system_default">Järjestelmän oletus</string>
     <string name="app_theme_dark">Tumma</string>
     <string name="app_theme_light">Vaalea</string>
     <string name="select_preset">Valitse esiasetukset</string>
-    <string name="sleep_timer_description">Noice sovellus sammuttaa itsensä, kun ajastin päättyy. Käytä alla olevia painikkeita lisätäksesi aikaa ja käynnistääksesi ajastimen.</string>
+    <string name="sleep_timer_description">Hush sovellus sammuttaa itsensä, kun ajastin päättyy. Käytä alla olevia painikkeita lisätäksesi aikaa ja käynnistääksesi ajastimen.</string>
     <string name="reset">Nollaa</string>
     <string name="auto_sleep_schedule_cancelled">Automaattinen uniajastin peruutettu!</string>
     <string name="presets_as_home_screen_summary">Näytä \"esiasetukset\" sovelluksen käynnistyksen yhteydessä (vaatii sovelluksen uudelleenkäynnistyksen)</string>
@@ -58,20 +38,6 @@
     <string name="cancel">Peruuta</string>
     <string name="random_preset">Satunnaiset esiasetukset</string>
     <string name="okay">OK</string>
-    <string name="intensity">Intensiteetti</string>
-    <string name="created_by">Tekijä(t)</string>
-    <string name="payment_pending">Ilmoitamme sinulle heti, kun olemme käsitelleet maksusi.</string>
-    <string name="failed_to_purchase">Maksuvirran käynnistäminen epäonnistui. Yritä myöhemmin uudelleen!</string>
-    <string name="failed_to_load_inapp_purchases">Sovelluksen sisäisen oston tietoja ei onnistuttu lataamaan. Yritä myöhemmin uudelleen!</string>
-    <string name="should_share_usage_data_summary">Jaa käyttö- ja käyttäytymistiedot automaattisesti kehittäjien kanssa</string>
-    <string name="should_share_usage_data">Jaa käyttö- ja käyttäytymistiedot</string>
-    <string name="others">Muut</string>
-    <string name="decline">Hylkää</string>
-    <string name="accept">Hyväksy</string>
-    <string name="share_usage_data_consent_message">Keräämme sovelluksen käyttötietoja käyttäjäkokemuksen parantamiseksi. Keräämme myös sovelluksen käyttäytymistietoja analysoidaksemme ja diagnosoidaksemme sovelluksen käytön aikana ilmeneviä virheitä. Lue [tietosuojakäytäntö](https://trynoice.com/privacy-policy) saadaksesi lisätietoja.
-\n
-\nVoit määrittää automaattisen tietojen jakamisen milloin tahansa sovelluksen sisällä valitsemalla \"**Asetukset** &gt; **Käyttö- ja käyttäytymistietojen jakaminen**\".</string>
-    <string name="share_usage_data_consent_title">Tietojen jakamisasetukset</string>
     <string name="should_display_sound_icons">Näytä äänikuvakkeet</string>
     <string name="import_presets_successful">Esiasetusten tuonti varmuuskopiotiedostosta onnistui!</string>
     <string name="invalid_import_file_format">Tuontitiedoston muoto on virheellinen!</string>
@@ -92,7 +58,6 @@
     <string name="unsaved_preset">Tallentamaton esiasetus</string>
     <string name="skip_to_next">Seuraava esiasetus</string>
     <string name="skip_to_prev">Edellinen esiasetus</string>
-    <string name="pinned_shortcut_created">Pikakuvake on lisätty aloitusnäyttöön!</string>
     <string name="pinned_shortcut_creation_failed">Pikakuvakkeen lisääminen aloitusnäyttöön epäonnistui!</string>
     <string name="sound_fade_in_duration_summary">Äänten häivytyksen kesto (sekunteina)</string>
     <string name="sound_fade_in_duration">Äänen häivytyksen kesto aloittaessa</string>
@@ -106,15 +71,6 @@
     <string name="add_to_app_shortcuts">Lisää sovelluksen pikavalintoihin</string>
     <string name="notification_channel_default__name">Median toisto</string>
     <string name="notification_channel_default__description">Mediatoiston ohjaimet</string>
-    <string name="never">Ei koskaan</string>
-    <string name="later">Myöhemmin</string>
-    <string name="in_app_feedback__title">Lähetä arvostelu</string>
-    <string name="in_app_feedback__description">Haluaisimme kuulla sinun ajatuksiasi sovelluksesta. Vieraile hetki GitHub-sivuillamme. Jos sovellus ei miellyttänyt sinua, voit avata ongelman, jossa kerrot huolistasi. Muussa tapauksessa anna projektille tähtiä osoittaaksesi rakkautta ja tukea.</string>
-    <string name="cast_media">Yhdistä Chromecastiin</string>
     <string name="enable_media_buttons_summary">Käytä laitteiston mediapainikkeita ohjataksesi toistoa</string>
     <string name="enable_media_buttons">Käytä media painikkeita</string>
-    <string name="support_development__donate_description">Ellet ole maksanut premium tilausta, voit tehdä sen kertamaksulla. Se tulee auttamaan meitä ylläpitämään ilmaisien ominaisuuksien kehitystä, ja pitämään ne mainoksettomina.</string>
-    <string name="random_preset_description">On mahdollista, että luotu esiasetus sisältää ääniä valituilla avainsanoilla. Lisäksi, intensiiviset esiasetukset yrittävät toistaa useampia ääniä samanaikaisesti.</string>
-    <string name="invalid_name">Syötetty nimi on virheellinen!</string>
-    <string name="email">Sähköposti</string>
 </resources>

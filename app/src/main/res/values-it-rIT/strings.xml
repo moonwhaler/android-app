@@ -77,9 +77,6 @@
     <string name="sound_fade_out_duration_summary">Durata di tempo in secondi per sfumatura suono</string>
     <string name="playback">Riproduzione</string>
     <string name="sound_info">Di più su questo suono</string>
-    <string name="looping_sound">Si ripete senza interruzioni</string>
-    <string name="non_looping_sound">Si ripete con un ritardo casuale</string>
-    <string name="media_sources">Fonti multimediali</string>
     <string name="preset_url_invalid">L\'URL della preimpostazione sembra non essere valido!</string>
     <string name="playing">Riproducendo</string>
     <string name="pausing">Mettendo in pausa</string>

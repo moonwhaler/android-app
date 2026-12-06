@@ -74,11 +74,8 @@
     <string name="sound_fade_in_duration">Duración del desvanecimiento del sonido</string>
     <string name="sound_fade_in_duration_summary">Tiempo de duración en segundos para los sonidos de desvanecimiento</string>
     <string name="sound_info">Acerca de este sonido</string>
-    <string name="non_looping_sound">Se repite con un retardo aleatorio</string>
-    <string name="media_sources">Fuentes de medios</string>
     <string name="sound_fade_out_duration_summary">Tiempo de duración en segundos para los sonidos de desvanecimiento</string>
     <string name="sound_fade_out_duration">Duración del desvanecimiento del sonido</string>
-    <string name="looping_sound">Se repite sin interrupciones</string>
     <string name="use_material_you_colors">Utilizar colores \'Material You\'</string>
     <string name="use_material_you_colors_summary">Utiliza el mismo esquema de colores que la configuración de tu dispositivo</string>
     <string name="oss_licenses">Licencias de Software de Código Libre</string>

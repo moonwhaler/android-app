@@ -149,8 +149,9 @@ abstract class SoundPlayer {
      * Creates a new [SoundPlayer] instance for the specified [soundId].
      *
      * @param soundId ID of the sound that the [SoundPlayer] will play.
-     * @return A [SoundPlayer] instance for playing the specified sound.
+     * @return A [SoundPlayer] instance for playing the specified sound, or `null` if the sound
+     * doesn't exist.
      */
-    fun buildPlayer(soundId: String): SoundPlayer
+    fun buildPlayer(soundId: String): SoundPlayer?
   }
 }

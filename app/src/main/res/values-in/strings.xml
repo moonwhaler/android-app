@@ -76,10 +76,7 @@
     <string name="sound_fade_out_duration_summary">Durasi waktu dalam detik untuk suara yang memudar</string>
     <string name="sound_fade_out_duration">Durasi pemudaran suara</string>
     <string name="sound_info">Tentang suara ini</string>
-    <string name="non_looping_sound">Berulang dengan penundaan acak</string>
-    <string name="media_sources">Sumber Media</string>
     <string name="playback">Pemutaran</string>
-    <string name="looping_sound">Berulang dengan mulus</string>
     <string name="pausing">Menjeda</string>
     <string name="stopping">Menghentikan</string>
     <string name="use_material_you_colors">Pakai warna Material You</string>

@@ -121,10 +121,14 @@ class SoundPlayerManager(
 
   /**
    * Plays the sound identified by the [soundId] parameter. It also resumes all sounds if the
-   * [SoundPlayerManager] is in the [State.PAUSED].
+   * [SoundPlayerManager] is in the [State.PAUSED]. It ignores sounds that don't exist.
    */
   fun playSound(soundId: String) {
-    initSoundPlayer(soundId)
+    if (!initSoundPlayer(soundId)) {
+      Log.w(LOG_TAG, "playSound: ignoring unknown sound $soundId")
+      return
+    }
+
     val player = soundPlayers.getValue(soundId)
     listener.onSoundStateChange(soundId, player.state)
     if (!audioFocusManager.hasFocus || state == State.PAUSING || state == State.PAUSED) {
@@ -185,7 +189,8 @@ class SoundPlayerManager(
 
   /**
    * Plays a set of sounds identified by keys in the [soundStates] map and sets their volumes to the
-   * values in the [soundStates] map, stopping the ones that are not in the [soundStates].
+   * values in the [soundStates] map, stopping the ones that are not in the [soundStates]. It
+   * ignores sounds that don't exist.
    *
    * @param soundStates a map of sound ids to their desired volumes.
    */
@@ -195,6 +200,11 @@ class SoundPlayerManager(
     // into stopping state unnecessarily.
     val soundsToStop = soundPlayers.keys.subtract(soundStates.keys)
     soundStates.forEach { (soundId, volume) ->
+      if (!initSoundPlayer(soundId)) {
+        Log.w(LOG_TAG, "playPreset: ignoring unknown sound $soundId")
+        return@forEach
+      }
+
       setSoundVolume(soundId, volume)
       if (soundPlayers[soundId]?.state != SoundPlayer.State.PLAYING) {
         playSound(soundId)
@@ -218,18 +228,25 @@ class SoundPlayerManager(
       .toSortedMap()
   }
 
-  private fun initSoundPlayer(soundId: String) {
+  /**
+   * Ensures that a sound player in a non-terminal state exists for [soundId].
+   *
+   * @return `false` if the sound doesn't exist.
+   */
+  private fun initSoundPlayer(soundId: String): Boolean {
     if (soundPlayers.containsKey(soundId) && soundPlayers[soundId]?.state != SoundPlayer.State.STOPPED) {
-      return // a sound player already exists and is not in its terminal state.
+      return true
     }
 
-    soundPlayers[soundId] = soundPlayerFactory.buildPlayer(soundId).also { p ->
+    val player = soundPlayerFactory.buildPlayer(soundId) ?: return false
+    soundPlayers[soundId] = player.also { p ->
       p.setFadeInDuration(fadeInDuration)
       p.setFadeOutDuration(fadeOutDuration)
       p.setAudioAttributes(audioAttrs)
       p.setVolume(volume * (soundPlayerVolumes[soundId] ?: 1F))
       p.setStateChangeListener { onSoundPlayerStateChange(soundId, it) }
     }
+    return true
   }
 
   private fun onSoundPlayerStateChange(soundId: String, state: SoundPlayer.State) {

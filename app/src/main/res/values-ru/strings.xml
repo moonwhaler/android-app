@@ -81,12 +81,9 @@
     <string name="paused">Пауза</string>
     <string name="app_license">Защищено лицензией GNU GPL-3.0</string>
     <string name="pausing">Ставим на паузу</string>
-    <string name="looping_sound">Плавно повторяется</string>
     <string name="playing">Играет</string>
     <string name="stopping">Остановка</string>
     <string name="preset_url_invalid">URL-адрес шаблона кажется недействительным!</string>
-    <string name="media_sources">Источники медиа</string>
-    <string name="non_looping_sound">Повторяется со случайной задержкой</string>
     <string name="third_party_attributions">Сторонние атрибуции</string>
     <string name="use_material_you_colors">Используйте цвета Material You</string>
     <string name="use_material_you_colors_summary">Использовать ту же цветовую схему, что и в настройках вашего устройства</string>

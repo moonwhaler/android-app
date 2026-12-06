@@ -1,0 +1,56 @@
+package com.nordinary.hush.data
+
+import androidx.room.testing.MigrationTestHelper
+import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class AppDatabaseMigrationTest {
+
+  @get:Rule
+  val helper = MigrationTestHelper(
+    InstrumentationRegistry.getInstrumentation(),
+    AppDatabase::class.java,
+    listOf(AppDatabase.DropSoundLibrary()),
+    FrameworkSQLiteOpenHelperFactory(),
+  )
+
+  @Test
+  fun migrate1To2_keepsPresetsAndAlarmsAndDropsSoundLibrary() {
+    helper.createDatabase(DB_NAME, 1).use { db ->
+      db.execSQL("INSERT INTO preset (id, name, soundStatesJson) VALUES ('p1', 'Rain', '{\"rain\":1.0}')")
+      db.execSQL(
+        "INSERT INTO alarm (label, isEnabled, minuteOfDay, weeklySchedule, presetId, vibrate) " +
+          "VALUES ('Wake up', 1, 420, 31, 'p1', 1)",
+      )
+      db.execSQL("INSERT INTO sound_group (id, name) VALUES ('nature', 'Nature')")
+    }
+
+    helper.runMigrationsAndValidate(DB_NAME, 2, true).use { db ->
+      db.query("SELECT name, soundStatesJson FROM preset").use {
+        it.moveToFirst()
+        assertEquals("Rain", it.getString(0))
+        assertEquals("{\"rain\":1.0}", it.getString(1))
+      }
+
+      db.query("SELECT presetId FROM alarm").use {
+        it.moveToFirst()
+        assertEquals("p1", it.getString(0))
+      }
+
+      db.query("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name LIKE 'sound%'").use {
+        it.moveToFirst()
+        assertEquals(0, it.getInt(0))
+      }
+    }
+  }
+
+  private companion object {
+    const val DB_NAME = "migration-test"
+  }
+}

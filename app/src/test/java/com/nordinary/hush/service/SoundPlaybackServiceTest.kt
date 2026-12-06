@@ -8,10 +8,10 @@ import com.nordinary.hush.engine.SoundPlaybackMediaSession
 import com.nordinary.hush.engine.SoundPlaybackNotificationManager
 import com.nordinary.hush.engine.SoundPlayer
 import com.nordinary.hush.engine.SoundPlayerManager
+import com.nordinary.hush.engine.mixer.AudioMixer
 import com.nordinary.hush.models.Preset
 import com.nordinary.hush.repository.PresetRepository
 import com.nordinary.hush.repository.SettingsRepository
-import com.nordinary.hush.repository.SoundRepository
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -54,9 +54,6 @@ class SoundPlaybackServiceTest {
   internal lateinit var presetRepositoryMock: PresetRepository
 
   @BindValue
-  internal lateinit var soundRepositoryMock: SoundRepository
-
-  @BindValue
   internal lateinit var settingsRepositoryMock: SettingsRepository
 
   private lateinit var robolectricServiceController: ServiceController<SoundPlaybackService>
@@ -66,6 +63,7 @@ class SoundPlaybackServiceTest {
   @Before
   fun setUp() {
     mockkConstructor(
+      AudioMixer::class,
       AudioFocusManager::class,
       SoundPlaybackMediaSession::class,
       SoundPlaybackNotificationManager::class,
@@ -73,7 +71,6 @@ class SoundPlaybackServiceTest {
     )
 
     presetRepositoryMock = mockk(relaxed = true)
-    soundRepositoryMock = mockk(relaxed = true)
     settingsRepositoryMock = mockk(relaxed = true)
   }
 
@@ -81,6 +78,16 @@ class SoundPlaybackServiceTest {
   fun tearDown() {
     robolectricServiceController.destroy()
     unmockkAll()
+  }
+
+  @Test
+  fun service_onDestroy_releasesMixer() {
+    every { anyConstructed<SoundPlayerManager>().stop(any()) } returns Unit
+    every { anyConstructed<AudioMixer>().release() } returns Unit
+    setUpServiceAndController()
+    robolectricServiceController.destroy()
+    verify(exactly = 1) { anyConstructed<AudioMixer>().release() }
+    setUpServiceAndController() // tearDown destroys the service again
   }
 
   @Test
@@ -252,8 +259,16 @@ class SoundPlaybackServiceTest {
   fun controller_playSound() {
     every { anyConstructed<SoundPlayerManager>().playSound(any()) } returns Unit
     setUpServiceAndController()
+    controller.playSound("noise.white")
+    verify(exactly = 1) { anyConstructed<SoundPlayerManager>().playSound("noise.white") }
+  }
+
+  @Test
+  fun controller_playSound_unknownSound() {
+    every { anyConstructed<SoundPlayerManager>().playSound(any()) } returns Unit
+    setUpServiceAndController()
     controller.playSound("test-sound-id")
-    verify(exactly = 1) { anyConstructed<SoundPlayerManager>().playSound("test-sound-id") }
+    verify(exactly = 0) { anyConstructed<SoundPlayerManager>().playSound(any()) }
   }
 
   @Test
@@ -312,9 +327,17 @@ class SoundPlaybackServiceTest {
   fun controller_playPreset() {
     every { anyConstructed<SoundPlayerManager>().playPreset(any()) } returns Unit
     setUpServiceAndController()
-    val testPreset = Preset("test-preset", sortedMapOf("sound-1" to 1F, "sound-2" to 0.8F))
+    val testPreset = Preset("test-preset", sortedMapOf("noise.pink" to 1F, "sound-2" to 0.8F))
     controller.playPreset(testPreset)
-    verify(exactly = 1) { anyConstructed<SoundPlayerManager>().playPreset(testPreset.soundStates) }
+    verify(exactly = 1) { anyConstructed<SoundPlayerManager>().playPreset(sortedMapOf("noise.pink" to 1F)) }
+  }
+
+  @Test
+  fun controller_playPreset_noPlayableSounds() {
+    every { anyConstructed<SoundPlayerManager>().playPreset(any()) } returns Unit
+    setUpServiceAndController()
+    controller.playPreset(Preset("test-preset", sortedMapOf("sound-1" to 1F)))
+    verify(exactly = 0) { anyConstructed<SoundPlayerManager>().playPreset(any()) }
   }
 
   @Test

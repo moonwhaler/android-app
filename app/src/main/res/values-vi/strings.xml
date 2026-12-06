@@ -79,15 +79,12 @@
     <string name="paused">Tạm dừng</string>
     <string name="playback">Phát</string>
     <string name="preset_url_invalid">URL thiết lập có vẻ không hợp lệ!</string>
-    <string name="looping_sound">Âm thanh này lặp lại mượt mà.</string>
     <string name="app_license">Giấy phép GNU GPL-3.0</string>
     <string name="pausing">Đang tạm dừng</string>
-    <string name="non_looping_sound">Âm thanh này có tạm nghỉ giữa chừng.</string>
     <string name="stopping">Đang dừng</string>
     <string name="sound_info">Về âm thanh này</string>
     <string name="playing">Đang phát</string>
     <string name="sound_fade_out_duration_summary">Thời lượng tính bằng giây để giảm âm lượng từ từ</string>
-    <string name="media_sources">Nguồn âm thanh</string>
     <string name="use_material_you_colors">Sử dụng màu sắc Material You</string>
     <string name="use_material_you_colors_summary">Kế thừa bảng màu Material You từ hệ thống Android</string>
     <string name="alarms">Báo thức</string>

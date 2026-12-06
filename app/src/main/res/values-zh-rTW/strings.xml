@@ -110,10 +110,7 @@
     <string name="main_volume">主音量</string>
     <string name="alarm_gradually_increase_volume">逐漸增加鬧鐘音量</string>
     <string name="alarm_gradually_increase_volume_summary">持續時間以分鐘為單位，以在鬧鐘啟動時逐漸增加音量</string>
-    <string name="non_looping_sound">之間包含中斷</string>
     <string name="sound_info">關於這個聲音</string>
-    <string name="looping_sound">無縫重複</string>
-    <string name="media_sources">媒體資源</string>
     <string name="notification_channel_alarm_primary__description">預定鬧鐘觸發時顯示的通知。</string>
     <string name="alarm_ringer_max_duration_summary">以分鐘為單位的持續時間，之後自動靜音警報提醒</string>
     <string name="alarm">鬧鐘</string>

@@ -101,9 +101,6 @@
     <string name="alarm_missed">Pominięty alarm</string>
     <string name="preset_url_invalid">Ustawiony adres URL jest nieprawidłowy!</string>
     <string name="app_license">Licencja GNU GPL-3.0</string>
-    <string name="looping_sound">Płynne powtórzenia</string>
-    <string name="non_looping_sound">Powtórzenia z losowym opóźnieniem</string>
-    <string name="media_sources">Źródła mediów</string>
     <string name="playing">Odtwarzanie</string>
     <string name="no_alarms">Brak alarmów</string>
     <string name="post_notifications_permission_rationale_title">Zezwól Hush na wyświetlanie powiadomień</string>

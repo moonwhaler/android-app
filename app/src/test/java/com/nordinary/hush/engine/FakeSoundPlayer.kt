@@ -46,12 +46,13 @@ class FakeSoundPlayer private constructor() : SoundPlayer() {
     this.state = state
   }
 
-  class Factory : SoundPlayer.Factory {
+  class Factory(private val unknownSoundIds: Set<String> = emptySet()) : SoundPlayer.Factory {
 
     private val _builtInstances = mutableMapOf<String, FakeSoundPlayer>()
     val builtInstances: Map<String, FakeSoundPlayer> = _builtInstances
 
-    override fun buildPlayer(soundId: String): SoundPlayer {
+    override fun buildPlayer(soundId: String): SoundPlayer? {
+      if (soundId in unknownSoundIds) return null
       _builtInstances[soundId] = FakeSoundPlayer()
       return _builtInstances.getValue(soundId)
     }

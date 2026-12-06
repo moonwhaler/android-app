@@ -60,7 +60,6 @@
     <string name="import_presets">Importeer een bestand</string>
     <string name="export_presets">Naar een bestand exporteren</string>
     <string name="share">Delen</string>
-    <string name="media_sources">Mediabronnen</string>
     <string name="sound_fade_out_duration">Uitvaagduur van geluid</string>
     <string name="sound_fade_out_duration_summary">Tijdsduur voor het uitvagen van geluiden (in seconden)</string>
     <string name="sound_fade_in_duration">Invaagduur van geluid</string>

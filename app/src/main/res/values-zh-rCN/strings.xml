@@ -74,11 +74,8 @@
     <string name="all_app_shortcuts_removed">已移除所有应用快捷方式！</string>
     <string name="failed_to_write_file">抱歉，我们无法写入所选文件！</string>
     <string name="sound_info">关于这个声音</string>
-    <string name="non_looping_sound">两次播放间有随机的延迟</string>
-    <string name="media_sources">媒体资源</string>
     <string name="sound_fade_out_duration">音量递减周期</string>
     <string name="sound_fade_out_duration_summary">声音淡出持续时间（秒）</string>
-    <string name="looping_sound">流畅地重复</string>
     <string name="pausing">暂停中</string>
     <string name="stopping">正在停止</string>
     <string name="app_license">通用公共许可证 GNU GPL-3.0</string>

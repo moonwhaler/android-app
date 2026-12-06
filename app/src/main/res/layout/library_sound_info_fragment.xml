@@ -24,40 +24,22 @@
       android:layout_height="24dp" />
 
     <TextView
-      android:id="@+id/looping"
-      style="@style/Widget.App.LibrarySoundInfo.LineItem"
+      android:id="@+id/description"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:text="@string/looping_sound"
-      app:drawableStartCompat="@drawable/round_repeat_24" />
-
-    <TextView
-      android:id="@+id/non_looping"
-      style="@style/Widget.App.LibrarySoundInfo.LineItem"
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:text="@string/non_looping_sound"
-      app:drawableStartCompat="@drawable/round_shuffle_24" />
+      android:textAppearance="?attr/textAppearanceBodyLarge"
+      tools:text="Sound description" />
 
     <Space
       android:layout_width="match_parent"
       android:layout_height="16dp" />
 
     <TextView
+      style="@style/Widget.App.LibrarySoundInfo.LineItem"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:text="@string/media_sources"
-      android:textAppearance="?attr/textAppearanceTitleLarge" />
-
-    <Space
-      android:layout_width="match_parent"
-      android:layout_height="12dp" />
-
-    <com.nordinary.hush.widget.MarkdownTextView
-      android:id="@+id/sources"
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:textAppearance="?attr/textAppearanceBodyMedium" />
+      android:text="@string/sound_generated"
+      app:drawableStartCompat="@drawable/round_repeat_24" />
 
     <Space
       android:layout_width="match_parent"

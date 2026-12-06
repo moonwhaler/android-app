@@ -54,6 +54,10 @@ android {
     ignoreTestSources = true
   }
 
+  sourceSets {
+    getByName("androidTest").assets.directories.add("$projectDir/schemas")
+  }
+
   testOptions {
     unitTests.isIncludeAndroidResources = true
     unitTests.all { it.systemProperty("user.timezone", "UTC") }
@@ -84,7 +88,6 @@ dependencies {
 
   implementation(libs.aboutlibraries)
   implementation(libs.android.about.page)
-  implementation(libs.androidsvg)
   implementation(libs.androidx.activity.ktx)
   implementation(libs.androidx.appcompat)
   implementation(libs.androidx.browser)
@@ -94,7 +97,6 @@ dependencies {
   implementation(libs.androidx.lifecycle.viewmodel.ktx)
   implementation(libs.androidx.media)
   implementation(libs.androidx.media3.common)
-  implementation(libs.androidx.media3.exoplayer)
   implementation(libs.androidx.media3.session)
   implementation(libs.androidx.navigation.fragment.ktx)
   implementation(libs.androidx.navigation.ui.ktx)
@@ -112,8 +114,6 @@ dependencies {
   implementation(libs.material)
 
   kspTest(libs.hilt.compiler)
-  testImplementation(libs.androidx.media3.test.utils)
-  testImplementation(libs.androidx.media3.test.utils.robolectric)
   testImplementation(libs.androidx.test.core)
   testImplementation(libs.hilt.android.testing)
   testImplementation(libs.junit)
@@ -122,6 +122,7 @@ dependencies {
   testImplementation(libs.robolectric)
 
   kspAndroidTest(libs.hilt.compiler)
+  androidTestImplementation(libs.androidx.room.testing)
   androidTestImplementation(libs.androidx.test.core)
   androidTestImplementation(libs.androidx.test.ext.junit)
   androidTestImplementation(libs.androidx.test.rules)

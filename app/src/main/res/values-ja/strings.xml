@@ -75,8 +75,6 @@
     <string name="enable_media_buttons">メデイアボタンを有効化</string>
     <string name="sound_fade_out_duration">音声のフェードアウト時間</string>
     <string name="sound_fade_out_duration_summary">音声フェードアウトの時間 (秒)</string>
-    <string name="looping_sound">シームレスに繰り返す</string>
-    <string name="non_looping_sound">ランダムな遅延で繰り返し再生する</string>
     <string name="playing">再生中</string>
     <string name="no_presets">プリセットがありません</string>
     <string name="playback">再生</string>
@@ -105,7 +103,6 @@
     <string name="notification_channel_missed_alarms__name">アラームの見逃し</string>
     <string name="notification_channel_missed_alarms__description">リマインダーの継続時間が経過した後、スケジュールされたアラームを消音するときに表示される通知です。</string>
     <string name="alarm_missed">アラームが届きませんでした</string>
-    <string name="media_sources">メディアソース</string>
     <string name="preset_url_invalid">プリセットされたURLが無効のようです!</string>
     <string name="pausing">一時停止中</string>
     <string name="paused">一時停止中</string>

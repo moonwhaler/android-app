@@ -76,11 +76,8 @@
     <string name="sound_info">Sobre este som</string>
     <string name="playing">Reproduzindo</string>
     <string name="sound_fade_out_duration_summary">Duração em segundos para sons com fade-out</string>
-    <string name="media_sources">Fontes de mídias</string>
-    <string name="non_looping_sound">Repete com um atraso aleatório</string>
     <string name="playback">Reprodução</string>
     <string name="app_license">Licenciado sob GNU GPL-3.0</string>
-    <string name="looping_sound">Repete perfeitamente</string>
     <string name="stopping">Parando</string>
     <string name="pausing">Pausando</string>
     <string name="paused">Pausado</string>

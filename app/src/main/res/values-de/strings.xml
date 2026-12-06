@@ -79,10 +79,7 @@
     <string name="oss_licenses">Lizenzen für Open-Source-Software</string>
     <string name="playback">Wiedergabe</string>
     <string name="sound_info">Über diesen Sound</string>
-    <string name="media_sources">Medien-Quellen</string>
     <string name="paused">Pausiert</string>
-    <string name="looping_sound">Dieser Sound wiederholt sich nahtlos.</string>
-    <string name="non_looping_sound">Dieser Sound enthält zwischendrin Pausen.</string>
     <string name="pausing">Pausiere</string>
     <string name="stopping">Stoppe</string>
     <string name="playing">Spiele</string>

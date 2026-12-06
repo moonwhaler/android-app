@@ -76,7 +76,6 @@
     <string name="sound_fade_out_duration_summary">Doba trvání doznívání zvuků v sekundách</string>
     <string name="sound_fade_out_duration">Délka doznívání zvuku</string>
     <string name="add_alarm">Přidat budík</string>
-    <string name="media_sources">Zdroje médií</string>
     <string name="use_material_you_colors_summary">Používat stejné barevné schéma jako nastavení zařízení</string>
     <string name="sound_info">O tomto zvuku</string>
     <string name="pausing">Pozastavuji</string>
@@ -85,8 +84,6 @@
     <string name="oss_licenses">Licence open-source softwaru</string>
     <string name="no_alarms">Žádné budíky</string>
     <string name="playback">Přehrávání</string>
-    <string name="non_looping_sound">Opakuje se s náhodným zpožděním</string>
-    <string name="looping_sound">Opakuje se plynule</string>
     <string name="playing">Přehrávám</string>
     <string name="preset_url_invalid">URL mixu je neplatná!</string>
     <string name="paused">Pozastaveno</string>

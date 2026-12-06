@@ -230,15 +230,20 @@ class PresetRepositoryTest {
 
   @Test
   fun getRandom() = runTest {
-    val randomIndex = presetDtos.indices.random()
-    coEvery { presetDaoMock.getRandom() } returns null andThen presetDtos[randomIndex]
+    val playable = PresetDto(
+      id = "test-preset-4",
+      name = "test-name-4",
+      soundStatesJson = """{"crickets":1.0,"noise.pink":0.5}""",
+    )
+    coEvery { presetDaoMock.list() } returns emptyList() andThen presetDtos andThen presetDtos + playable
 
     val repository = presetRepository(this)
     assertNull(repository.getRandom())
-
-    val expected = presets[randomIndex]
-    val actual = repository.getRandom()
-    assertEquals(expected, actual)
+    assertNull(repository.getRandom())
+    assertEquals(
+      Preset(id = "test-preset-4", name = "test-name-4", soundStates = sortedMapOf("noise.pink" to 0.5F)),
+      repository.getRandom(),
+    )
   }
 
   @Test

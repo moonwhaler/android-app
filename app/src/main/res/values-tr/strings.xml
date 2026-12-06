@@ -77,7 +77,6 @@
     <string name="sound_fade_out_duration_summary">Yavaşlayan seslerin saniye cinsinden süresi</string>
     <string name="sound_fade_out_duration">Sesin azalma süresi</string>
     <string name="sound_info">Bu ses hakkında</string>
-    <string name="media_sources">Medya Kaynakları</string>
     <string name="playback">Kayıttan çalma</string>
     <string name="preset_url_invalid">Önayarlı bağlantı geçersiz görünüyor!</string>
     <string name="playing">Oynatılıyor</string>
@@ -93,7 +92,6 @@
     <string name="alarm_snooze_length">Erteleme süresi</string>
     <string name="alarm_snooze_length_summary">Alarmların ertelenmesi için dakika cinsinden süre</string>
     <string name="use_material_you_colors_summary">Cihazınızın ayarlarıyla aynı renk şemasını kullanın</string>
-    <string name="non_looping_sound">Rastgele bir gecikmeyle tekrarlanır</string>
     <string name="third_party_attributions">Üçüncü taraf atıfları</string>
     <string name="oss_licenses">Açık kaynaklı yazılım lisansları</string>
     <string name="alarms">Alarmlar</string>
@@ -122,7 +120,6 @@
     <string name="app_license">GNU GPL-3.0 kapsamında lisanslanmıştır</string>
     <string name="no_alarms_description">\"+\" düğmesine dokunarak yeni bir alarm ekleyin!</string>
     <string name="browser_app_not_found">Amanın! Görünüşe göre cihazınızda bir tarayıcı uygulaması yok.</string>
-    <string name="looping_sound">Sorunsuz bir şekilde tekrarlanır</string>
     <string name="post_notifications_permission_rationale_title">Hush\'in bildirim göstermesine izin ver</string>
     <string name="wednesday_initial">W</string>
     <string name="use_material_you_colors">Material You renklerini kullanın</string>

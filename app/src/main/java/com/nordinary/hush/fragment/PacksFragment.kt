@@ -352,12 +352,12 @@ data class PackItem(
 )
 
 fun errorText(context: Context, error: Throwable): String = when (error) {
-  is HttpStatusException -> context.getString(R.string.packs_error_http, error.status)
+  is HttpStatusException -> context.getString(R.string.online_error_http, error.status)
   is NoPackInReleaseException -> context.getString(R.string.packs_error_no_pack)
   is NotEnoughSpaceException -> context.getString(R.string.packs_error_space)
   is InvalidPackException -> context.getString(R.string.packs_error_invalid)
   is IllegalArgumentException -> context.getString(R.string.packs_invalid_url)
-  else -> context.getString(R.string.packs_error_offline)
+  else -> context.getString(R.string.online_error_offline)
 }
 
 private class PacksAdapter(

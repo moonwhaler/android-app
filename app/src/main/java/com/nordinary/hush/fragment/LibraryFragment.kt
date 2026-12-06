@@ -152,6 +152,7 @@ class LibraryFragment : Fragment(), SoundViewHolder.ViewController {
           R.id.import_file -> importAudio.launch(arrayOf("audio/*"))
           R.id.record -> mainNavController.navigate(R.id.recorder)
           R.id.browse_packs -> mainNavController.navigate(R.id.packs)
+          R.id.search_freesound -> mainNavController.navigate(R.id.freesound_search)
         }
 
         true

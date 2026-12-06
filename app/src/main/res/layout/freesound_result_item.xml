@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:gravity="center_vertical"
+  android:orientation="horizontal"
+  android:paddingVertical="8dp"
+  android:paddingStart="8dp"
+  android:paddingEnd="16dp">
+
+  <com.google.android.material.button.MaterialButton
+    android:id="@+id/preview"
+    style="?attr/materialIconButtonStyle"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    tools:icon="@drawable/round_play_arrow_24" />
+
+  <LinearLayout
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="8dp"
+    android:layout_weight="1"
+    android:orientation="vertical">
+
+    <TextView
+      android:id="@+id/name"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:ellipsize="end"
+      android:maxLines="2"
+      android:textAppearance="?attr/textAppearanceBodyLarge"
+      tools:text="Rain on a tin roof.wav" />
+
+    <TextView
+      android:id="@+id/meta"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:textAppearance="?attr/textAppearanceBodySmall"
+      tools:text="someone · 1:42 · CC BY 4.0" />
+
+  </LinearLayout>
+
+  <Button
+    android:id="@+id/use"
+    style="?attr/materialButtonOutlinedStyle"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="@string/freesound_use" />
+
+</LinearLayout>

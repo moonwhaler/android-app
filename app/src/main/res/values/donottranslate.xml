@@ -25,4 +25,6 @@
   <string name="alarm_snooze_length_key">alarm_snooze_length</string>
   <string name="alarm_ringer_max_duration_key">alarm_ringer_max_duration</string>
   <string name="alarm_gradually_increase_volume_key">alarm_gradually_increase_volume</string>
+  <string name="freesound_api_key_key">freesound_api_key</string>
+  <string name="freesound_apply_url">https://freesound.org/apiv2/apply</string>
 </resources>

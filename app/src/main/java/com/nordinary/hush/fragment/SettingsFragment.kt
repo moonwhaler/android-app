@@ -2,12 +2,14 @@ package com.nordinary.hush.fragment
 
 import android.net.Uri
 import android.os.Bundle
+import android.text.InputType
 import android.util.Log
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.lifecycle.lifecycleScope
+import androidx.preference.EditTextPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreferenceCompat
@@ -73,6 +75,13 @@ class SettingsFragment : PreferenceFragmentCompat() {
       }
 
       true
+    }
+
+    findPreference<EditTextPreference>(R.string.freesound_api_key_key).apply {
+      setOnBindEditTextListener { it.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD }
+      setSummaryProvider {
+        getString(if (text.isNullOrBlank()) R.string.freesound_api_key_not_set else R.string.freesound_api_key_set)
+      }
     }
 
     with(findPreference<Preference>(R.string.app_theme_key)) {

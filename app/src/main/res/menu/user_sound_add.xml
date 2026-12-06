@@ -13,4 +13,8 @@
     android:id="@+id/browse_packs"
     android:title="@string/user_sound_browse_packs" />
 
+  <item
+    android:id="@+id/search_freesound"
+    android:title="@string/user_sound_search_freesound" />
+
 </menu>

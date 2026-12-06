@@ -228,7 +228,7 @@ class UserSoundEditorViewModel @Inject constructor(
     stateFlow.value = State.Loading(R.string.user_sound_saving)
     viewModelScope.launch {
       try {
-        userSoundRepository.add(name, args.kind, args.sourceName, frames(range.crossfade)) { file ->
+        userSoundRepository.add(name, args.kind, args.sourceName, frames(range.crossfade), args.credit) { file ->
           val clip = decode(range)
           OpusFileWriter.write(clip, scan.channels.coerceAtMost(2), file)
           clip.frames

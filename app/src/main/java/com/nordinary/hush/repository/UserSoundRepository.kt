@@ -10,6 +10,7 @@ import com.nordinary.hush.engine.source.recorded.BedSpec
 import com.nordinary.hush.engine.source.recorded.ClipRef
 import com.nordinary.hush.engine.source.recorded.ClipSource
 import com.nordinary.hush.engine.source.recorded.RecordedSpec
+import com.nordinary.hush.models.Credit
 import com.nordinary.hush.models.SoundGroup
 import com.nordinary.hush.models.SoundInfo
 import com.nordinary.hush.models.Text
@@ -46,7 +47,8 @@ class UserSoundRepository @Inject constructor(
   /**
    * Adds a sound to the library. [write] writes its Opus file at 48 kHz to the given file and returns
    * its frame count: the loop followed by a tail of [crossfadeFrames]. The file is deleted if [write]
-   * fails. Files left without a sound by earlier failures are deleted first.
+   * fails. Files left without a sound by earlier failures are deleted first. [credit] names the
+   * source of a sound from an online provider.
    *
    * @return the id of the new sound.
    */
@@ -55,6 +57,7 @@ class UserSoundRepository @Inject constructor(
     kind: UserSoundDto.Kind,
     sourceName: String?,
     crossfadeFrames: Int,
+    credit: Credit? = null,
     write: suspend (File) -> Int,
   ): String {
     deleteOrphanFiles()
@@ -76,6 +79,7 @@ class UserSoundRepository @Inject constructor(
       frames = frames,
       crossfadeFrames = crossfadeFrames,
       createdAt = System.currentTimeMillis(),
+      credit = credit,
     )
 
     withContext(NonCancellable) { appDb.userSounds().insert(dto) }
@@ -110,6 +114,11 @@ class UserSoundRepository @Inject constructor(
 
   private fun toEntry(sound: UserSoundDto): SoundCatalog.Entry {
     val description = when {
+      sound.credit != null -> Text.Res(
+        R.string.user_sound_from_freesound,
+        listOf(sound.credit.title, sound.credit.author),
+      )
+
       sound.kind == UserSoundDto.Kind.RECORDING -> {
         val date = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(sound.createdAt))
         Text.Res(R.string.user_sound_recorded_on, listOf(date))
@@ -123,7 +132,7 @@ class UserSoundRepository @Inject constructor(
     val icon = if (sound.kind == UserSoundDto.Kind.RECORDING) R.drawable.ic_sound_mic else R.drawable.ic_sound_file
     val clip = ClipRef(ClipSource.File(File(dir, sound.fileName).path), sound.frames)
     return SoundCatalog.Entry(
-      SoundInfo(sound.id, SoundGroup.USER, Text.Plain(sound.name), description, icon),
+      SoundInfo(sound.id, SoundGroup.USER, Text.Plain(sound.name), description, icon, listOfNotNull(sound.credit)),
       SoundCatalog.Source.Recorded(RecordedSpec(BedSpec(clip, sound.crossfadeFrames), emptyList())),
     )
   }

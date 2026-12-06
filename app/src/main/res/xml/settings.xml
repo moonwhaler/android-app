@@ -69,6 +69,29 @@
   </PreferenceCategory>
 
   <PreferenceCategory
+    android:title="@string/online_sources"
+    app:iconSpaceReserved="false">
+
+    <EditTextPreference
+      android:dialogMessage="@string/freesound_api_key_dialog_message"
+      android:key="@string/freesound_api_key_key"
+      android:title="@string/freesound_api_key"
+      app:iconSpaceReserved="false" />
+
+    <Preference
+      android:summary="@string/freesound_get_api_key_summary"
+      android:title="@string/freesound_get_api_key"
+      app:iconSpaceReserved="false">
+
+      <intent
+        android:action="android.intent.action.VIEW"
+        android:data="@string/freesound_apply_url" />
+
+    </Preference>
+
+  </PreferenceCategory>
+
+  <PreferenceCategory
     android:title="@string/alarms"
     app:iconSpaceReserved="false">
 

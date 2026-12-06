@@ -219,8 +219,8 @@
   <string name="packs_confirm_replace">This pack replaces the installed pack with the same id, which came from another source.</string>
   <string name="packs_confirm_presets">This version removes sounds from these presets: %1$s. Presets without other sounds are deleted.</string>
   <string name="packs_index_failed">The list of packs could not be loaded.</string>
-  <string name="packs_error_offline">Could not connect. Check the connection and try again.</string>
-  <string name="packs_error_http">The server responded with error %1$d.</string>
+  <string name="online_error_offline">Could not connect. Check the connection and try again.</string>
+  <string name="online_error_http">The server responded with error %1$d.</string>
   <string name="packs_error_invalid">The pack is damaged or needs a newer version of Hush.</string>
   <string name="packs_error_space">There is not enough free space on this device.</string>
   <string name="packs_error_no_pack">The latest release of this repository holds no sound pack.</string>
@@ -233,8 +233,31 @@
   <string name="packs_remove_message">Its sounds are deleted from this device.</string>
   <string name="packs_remove_message_presets">Its sounds are deleted from this device and removed from these presets: %1$s. Presets without other sounds are deleted.</string>
   <string name="user_sound_browse_packs">Browse sound packs</string>
+  <string name="user_sound_search_freesound">Search Freesound</string>
   <plurals name="packs_sound_count">
     <item quantity="one">%1$d sound</item>
     <item quantity="other">%1$d sounds</item>
   </plurals>
+  <string name="online_sources">Online sources</string>
+  <string name="freesound_api_key">Freesound API key</string>
+  <string name="freesound_api_key_dialog_message">Hush sends this key only to Freesound, with searches you start. It stays on this device.</string>
+  <string name="freesound_api_key_set">Key saved</string>
+  <string name="freesound_api_key_not_set">Needed to search Freesound</string>
+  <string name="freesound_get_api_key">Get a Freesound API key</string>
+  <string name="freesound_get_api_key_summary">Free with a Freesound account; copy the client secret into the field above.</string>
+  <string name="freesound_search">Search Freesound</string>
+  <string name="freesound_search_hint">Search, for example “rain on a roof”</string>
+  <string name="freesound_search_description">Recordings under CC0 1.0, CC BY 3.0 or CC BY 4.0 that are long enough for a loop. Sounds you use are credited to their authors.</string>
+  <string name="freesound_missing_key">Searching Freesound needs your own API key.</string>
+  <string name="freesound_open_settings">Open settings</string>
+  <string name="freesound_key_rejected">Freesound rejected the API key. Check it in the settings.</string>
+  <string name="freesound_no_results">No recordings found.</string>
+  <string name="freesound_load_more">Load more</string>
+  <string name="freesound_use">Use</string>
+  <string name="freesound_preview">Play preview</string>
+  <string name="freesound_stop_preview">Stop preview</string>
+  <string name="freesound_preview_failed">The preview could not be played.</string>
+  <string name="freesound_downloading">Downloading…</string>
+  <string name="freesound_result_meta">%1$s · %2$s · %3$s</string>
+  <string name="user_sound_from_freesound">From Freesound: %1$s by %2$s</string>
 </resources>

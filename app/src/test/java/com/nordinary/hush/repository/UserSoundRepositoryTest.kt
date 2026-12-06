@@ -9,6 +9,7 @@ import com.nordinary.hush.data.models.UserSoundDto
 import com.nordinary.hush.engine.SoundCatalog
 import com.nordinary.hush.engine.SoundLibrary
 import com.nordinary.hush.engine.source.recorded.ClipSource
+import com.nordinary.hush.models.Credit
 import com.nordinary.hush.models.Preset
 import com.nordinary.hush.models.SoundGroup
 import com.nordinary.hush.models.Text
@@ -53,6 +54,26 @@ class UserSoundRepositoryTest {
     assertEquals(96_000, bed.clip.frames)
     assertEquals(4_800, bed.crossfadeFrames)
     assertTrue(soundFile().isFile)
+  }
+
+  @Test
+  fun add_keepsTheCredit() = runTest {
+    val credit =
+      Credit(
+        "Rain.wav",
+        "someone",
+        "CC BY 4.0",
+        "https://creativecommons.org/licenses/by/4.0/",
+        "https://freesound.org/s/1/",
+      )
+    repository.add("Rain", UserSoundDto.Kind.IMPORT, "Rain.wav", 4_800, credit) { file ->
+      file.writeBytes(ByteArray(8))
+      96_000
+    }
+
+    val info = repository.entries().first().single().info
+    assertEquals(listOf(credit), info.credits)
+    assertEquals(listOf("Rain.wav", "someone"), (info.description as Text.Res).args)
   }
 
   @Test

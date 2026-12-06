@@ -5,7 +5,7 @@ version = 1
 name = "Test tones"
 description = "Synthetic tones and noise for testing sound packs."
 author = "Hush"
-homepage = "https://github.com/moonwhaler/android-app"
+homepage = "https://github.com/moonwhaler/hush"
 
 [[sound]]
 key = "hum"
@@ -25,7 +25,7 @@ title = "Synthetic test tone"
 author = "Hush"
 license = "CC0 1.0"
 license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
-url = "https://github.com/moonwhaler/android-app/tree/main/tools/sounds/test-pack"
+url = "https://github.com/moonwhaler/hush/tree/main/tools/sounds/test-pack"
 
 [[sound]]
 key = "chimes"
@@ -44,7 +44,7 @@ title = "Synthetic test tone"
 author = "Hush"
 license = "CC0 1.0"
 license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
-url = "https://github.com/moonwhaler/android-app/tree/main/tools/sounds/test-pack"
+url = "https://github.com/moonwhaler/hush/tree/main/tools/sounds/test-pack"
 
 [[sound.layer]]
 min_gap = 3.0
@@ -61,7 +61,7 @@ title = "Synthetic test tone"
 author = "Hush"
 license = "CC0 1.0"
 license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
-url = "https://github.com/moonwhaler/android-app/tree/main/tools/sounds/test-pack"
+url = "https://github.com/moonwhaler/hush/tree/main/tools/sounds/test-pack"
 
 [[sound.layer.clip]]
 lavfi = "sine=frequency=1320:duration=2,afade=t=out:st=0:d=2"
@@ -72,7 +72,7 @@ title = "Synthetic test tone"
 author = "Hush"
 license = "CC0 1.0"
 license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
-url = "https://github.com/moonwhaler/android-app/tree/main/tools/sounds/test-pack"
+url = "https://github.com/moonwhaler/hush/tree/main/tools/sounds/test-pack"
 
 [[sound]]
 key = "surf"
@@ -91,4 +91,4 @@ title = "Synthetic test tone"
 author = "Hush"
 license = "CC0 1.0"
 license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
-url = "https://github.com/moonwhaler/android-app/tree/main/tools/sounds/test-pack"
+url = "https://github.com/moonwhaler/hush/tree/main/tools/sounds/test-pack"

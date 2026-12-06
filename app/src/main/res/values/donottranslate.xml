@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="app_name">Hush</string>
-  <string name="app_license_url">https://github.com/moonwhaler/android-app/blob/main/LICENSE</string>
-  <string name="app_github_url">https://github.com/moonwhaler/android-app</string>
+  <string name="app_license_url">https://github.com/moonwhaler/hush/blob/main/LICENSE</string>
+  <string name="app_github_url">https://github.com/moonwhaler/hush</string>
   <string name="upstream_copyright">Noice for Android, 2019–2024 the Noice Authors (GPL-3.0)</string>
   <string name="upstream_github_url">https://github.com/trynoice/android-app</string>
   <string name="plus1m">1m</string>

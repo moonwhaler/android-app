@@ -5,7 +5,7 @@ import java.io.Serializable
 
 /**
  * User-presentable details of a sound in the library. Recorded sounds list the works they are made
- * from in [credits]; generated sounds have none.
+ * from in [credits]; generated sounds have none. [pack] names the sound pack that holds the sound.
  */
 data class SoundInfo(
   val id: String,
@@ -14,4 +14,5 @@ data class SoundInfo(
   val description: Text,
   @DrawableRes val iconRes: Int,
   val credits: List<Credit> = emptyList(),
+  val pack: String? = null,
 ) : Serializable

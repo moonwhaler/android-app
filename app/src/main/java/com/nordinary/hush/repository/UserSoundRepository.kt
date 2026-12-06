@@ -1,9 +1,6 @@
 package com.nordinary.hush.repository
 
 import android.content.Context
-import androidx.core.content.pm.ShortcutManagerCompat
-import androidx.room.withTransaction
-import com.google.gson.Gson
 import com.nordinary.hush.R
 import com.nordinary.hush.data.AppDatabase
 import com.nordinary.hush.data.models.UserSoundDto
@@ -13,12 +10,10 @@ import com.nordinary.hush.engine.source.recorded.BedSpec
 import com.nordinary.hush.engine.source.recorded.ClipRef
 import com.nordinary.hush.engine.source.recorded.ClipSource
 import com.nordinary.hush.engine.source.recorded.RecordedSpec
-import com.nordinary.hush.models.Preset
+import com.nordinary.hush.models.Credit
 import com.nordinary.hush.models.SoundGroup
 import com.nordinary.hush.models.SoundInfo
 import com.nordinary.hush.models.Text
-import com.nordinary.hush.models.toDomainEntity
-import com.nordinary.hush.models.toRoomDto
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -37,9 +32,9 @@ import javax.inject.Singleton
  */
 @Singleton
 class UserSoundRepository @Inject constructor(
-  @ApplicationContext private val context: Context,
+  @ApplicationContext context: Context,
   private val appDb: AppDatabase,
-  private val gson: Gson,
+  private val presetSoundRemover: PresetSoundRemover,
 ) {
 
   private val dir = File(context.filesDir, DIRECTORY)
@@ -52,7 +47,8 @@ class UserSoundRepository @Inject constructor(
   /**
    * Adds a sound to the library. [write] writes its Opus file at 48 kHz to the given file and returns
    * its frame count: the loop followed by a tail of [crossfadeFrames]. The file is deleted if [write]
-   * fails. Files left without a sound by earlier failures are deleted first.
+   * fails. Files left without a sound by earlier failures are deleted first. [credit] names the
+   * Freesound recording a sound comes from.
    *
    * @return the id of the new sound.
    */
@@ -61,6 +57,7 @@ class UserSoundRepository @Inject constructor(
     kind: UserSoundDto.Kind,
     sourceName: String?,
     crossfadeFrames: Int,
+    credit: Credit? = null,
     write: suspend (File) -> Int,
   ): String {
     deleteOrphanFiles()
@@ -82,6 +79,7 @@ class UserSoundRepository @Inject constructor(
       frames = frames,
       crossfadeFrames = crossfadeFrames,
       createdAt = System.currentTimeMillis(),
+      credit = credit,
     )
 
     withContext(NonCancellable) { appDb.userSounds().insert(dto) }
@@ -93,13 +91,6 @@ class UserSoundRepository @Inject constructor(
   }
 
   /**
-   * @return the saved presets that contain the sound with [id].
-   */
-  suspend fun presetsUsing(id: String): List<Preset> {
-    return appDb.presets().list().map { it.toDomainEntity(gson) }.filter { id in it.soundStates }
-  }
-
-  /**
    * Deletes the sound with [id] and removes it from the saved presets. Presets that contain no
    * other sound are deleted with their shortcuts. Runs to the end once started, even if the caller
    * is cancelled.
@@ -108,24 +99,8 @@ class UserSoundRepository @Inject constructor(
    */
   suspend fun delete(id: String): List<String> = withContext(NonCancellable) {
     val sound = appDb.userSounds().getById(id) ?: return@withContext emptyList()
-    val deletedPresetIds = appDb.withTransaction {
-      val deleted = mutableListOf<String>()
-      presetsUsing(id).forEach { preset ->
-        val soundStates = preset.soundStates.filterKeys { it != id }
-        if (soundStates.isEmpty()) {
-          appDb.presets().deleteById(preset.id)
-          deleted += preset.id
-        } else {
-          appDb.presets().save(preset.copy(soundStates = soundStates.toSortedMap()).toRoomDto(gson))
-        }
-      }
-
-      appDb.userSounds().deleteById(id)
-      deleted
-    }
-
+    val deletedPresetIds = presetSoundRemover.removeSounds(setOf(id)) { appDb.userSounds().deleteById(id) }
     File(dir, sound.fileName).delete()
-    ShortcutManagerCompat.removeDynamicShortcuts(context, deletedPresetIds)
     deletedPresetIds
   }
 
@@ -139,6 +114,11 @@ class UserSoundRepository @Inject constructor(
 
   private fun toEntry(sound: UserSoundDto): SoundCatalog.Entry {
     val description = when {
+      sound.credit != null -> Text.Res(
+        R.string.user_sound_from_freesound,
+        listOf(sound.credit.title, sound.credit.author),
+      )
+
       sound.kind == UserSoundDto.Kind.RECORDING -> {
         val date = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(sound.createdAt))
         Text.Res(R.string.user_sound_recorded_on, listOf(date))
@@ -152,7 +132,7 @@ class UserSoundRepository @Inject constructor(
     val icon = if (sound.kind == UserSoundDto.Kind.RECORDING) R.drawable.ic_sound_mic else R.drawable.ic_sound_file
     val clip = ClipRef(ClipSource.File(File(dir, sound.fileName).path), sound.frames)
     return SoundCatalog.Entry(
-      SoundInfo(sound.id, SoundGroup.USER, Text.Plain(sound.name), description, icon),
+      SoundInfo(sound.id, SoundGroup.USER, Text.Plain(sound.name), description, icon, listOfNotNull(sound.credit)),
       SoundCatalog.Source.Recorded(RecordedSpec(BedSpec(clip, sound.crossfadeFrames), emptyList())),
     )
   }

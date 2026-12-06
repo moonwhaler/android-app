@@ -15,10 +15,11 @@ import com.nordinary.hush.data.models.UserSoundDto
     PresetDto::class,
     UserSoundDto::class,
   ],
-  version = 3,
+  version = 4,
   autoMigrations = [
     AutoMigration(from = 1, to = 2, spec = AppDatabase.DropSoundLibrary::class),
     AutoMigration(from = 2, to = 3),
+    AutoMigration(from = 3, to = 4),
   ],
 )
 abstract class AppDatabase : RoomDatabase() {

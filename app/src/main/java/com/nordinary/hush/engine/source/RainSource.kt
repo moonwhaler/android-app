@@ -4,24 +4,26 @@ import com.nordinary.hush.engine.source.Generator.Companion.RIGHT_CHANNEL_SEED
 import com.nordinary.hush.engine.source.dsp.Biquad
 import com.nordinary.hush.engine.source.dsp.Rng
 import com.nordinary.hush.engine.source.dsp.SlowRandom
+import kotlin.math.abs
 import kotlin.math.exp
+import kotlin.math.ln
+import kotlin.math.pow
 
 /**
- * High-passed noise as a steady patter with sparse, randomly timed drops on top.
+ * Rain built from four layers: a soft wash of distant rain, a dense patter of short clicks from
+ * drops hitting surfaces, drops falling into water that ring with a rising pitch, and occasional
+ * heavier drops close by with a small splash. The intensity drifts slowly; each channel has its
+ * own drops.
  */
 class RainSource(private val sampleRate: Int, seed: Long) : Generator(sampleRate) {
 
-  private val modulation = Rng(seed - 1)
-  private val level = SlowRandom(modulation, controlRate, 5F, 15F)
-  private val density = SlowRandom(modulation, controlRate, 3F, 10F)
+  private val intensity = SlowRandom(Rng(seed - 1), controlRate, 8F, 25F)
   private val left = Channel(seed)
   private val right = Channel(seed + RIGHT_CHANNEL_SEED)
-  private var bedGain = 0F
-  private var dropProbability = 0F
+  private var amount = 0F
 
   override fun control() {
-    bedGain = BED * (0.7F + 0.3F * level.tick())
-    dropProbability = (40F + 110F * density.tick()) / sampleRate
+    amount = 0.75F + 0.5F * intensity.tick()
   }
 
   override fun renderFrame(out: FloatArray, index: Int) {
@@ -31,26 +33,111 @@ class RainSource(private val sampleRate: Int, seed: Long) : Generator(sampleRate
 
   private inner class Channel(seed: Long) {
     private val rng = Rng(seed)
-    private val bed = Biquad().apply { setHighPass(sampleRate, 2500F, 0.707F) }
-    private val drop = Biquad().apply { setBandPass(sampleRate, 4000F, 0.8F) }
-    private var dropEnvelope = 0F
-    private var dropDecay = 0F
+    private val pink = PinkChannel(Rng(seed + 1))
+    private val washLow = Biquad().apply { setHighPass(sampleRate, 300F, 0.707F) }
+    private val washHigh = Biquad().apply { setLowPass(sampleRate, 4500F, 0.6F) }
+    private val patterFilter = Biquad()
+    private val splashFilter = Biquad().apply { setLowPass(sampleRate, 2500F, 0.707F) }
+    private val bubbles = Array(MAX_BUBBLES) { Bubble() }
+    private var patterEnvelope = 0F
+    private var patterDecay = 0F
+    private var splashEnvelope = 0F
+    private var splashDecay = 0F
 
     fun next(): Float {
-      if (rng.nextFloat() < dropProbability) {
-        dropEnvelope += rng.nextFloat(0.3F, 1F)
-        dropDecay = exp(-1F / (rng.nextFloat(0.001F, 0.005F) * sampleRate))
+      val patterChance = amount * PATTER_RATE / sampleRate
+      if (rng.nextFloat() < patterChance) {
+        val a = rng.nextFloat()
+        patterEnvelope += 0.1F + 0.9F * a * a * a
+        patterDecay = decayFor(rng.nextFloat(0.0008F, 0.003F))
+        patterFilter.setBandPass(sampleRate, logUniform(800F, 4500F), 1.5F)
+      }
+
+      if (rng.nextFloat() < amount * PLINK_RATE / sampleRate) {
+        val a = rng.nextFloat()
+        startBubble(logUniform(1400F, 4500F), rng.nextFloat(0.003F, 0.012F), 0.15F + 0.5F * a * a)
+      }
+
+      if (rng.nextFloat() < amount * CLOSE_RATE / sampleRate) {
+        startBubble(logUniform(500F, 1600F), rng.nextFloat(0.01F, 0.03F), rng.nextFloat(0.5F, 1F))
+        splashEnvelope += rng.nextFloat(0.4F, 1F)
+        splashDecay = decayFor(rng.nextFloat(0.003F, 0.008F))
       }
 
       val noise = rng.nextBipolar()
-      val drops = drop.process(dropEnvelope * noise)
-      dropEnvelope *= dropDecay
-      return bedGain * bed.process(noise) + drops
+      val wash = washHigh.process(washLow.process(pink.next()))
+      val patter = patterFilter.process(patterEnvelope * noise)
+      val splash = splashFilter.process(splashEnvelope * noise)
+      patterEnvelope *= patterDecay
+      splashEnvelope *= splashDecay
+
+      var plinks = 0F
+      for (bubble in bubbles) if (bubble.active) plinks += bubble.next()
+      return amount * WASH_MIX * wash + PATTER_MIX * patter + PLINK_MIX * plinks + SPLASH_MIX * splash
+    }
+
+    private fun startBubble(frequency: Float, duration: Float, amplitude: Float) {
+      val bubble = bubbles.firstOrNull { !it.active } ?: return
+      bubble.start(frequency, duration, amplitude)
+    }
+
+    private fun logUniform(min: Float, max: Float) = min * (max / min).pow(rng.nextFloat())
+  }
+
+  /**
+   * A decaying sine whose pitch rises while it fades, as a drop does when it hits water.
+   */
+  private inner class Bubble {
+    var active = false
+      private set
+    private var phase = 0F
+    private var step = 0F
+    private var sweep = 1F
+    private var amplitude = 0F
+    private var decay = 0F
+
+    fun start(frequency: Float, duration: Float, amplitude: Float) {
+      active = true
+      phase = 0F
+      step = frequency / sampleRate
+      sweep = exp(ln(1F + BUBBLE_RISE) / (3 * duration * sampleRate))
+      this.amplitude = amplitude
+      decay = decayFor(duration)
+    }
+
+    fun next(): Float {
+      val value = amplitude * sine(phase)
+      phase += step
+      if (phase >= 1F) phase -= 1F
+      step *= sweep
+      amplitude *= decay
+      if (amplitude < SILENT) active = false
+      return value
     }
   }
 
+  private fun decayFor(seconds: Float) = exp(-1F / (seconds * sampleRate))
+
   private companion object {
-    const val GAIN = 0.1677F
-    const val BED = 0.5F
+    const val GAIN = 0.87F
+    const val MAX_BUBBLES = 24
+    const val PATTER_RATE = 300F
+    const val PLINK_RATE = 60F
+    const val CLOSE_RATE = 6F
+    const val WASH_MIX = 0.018F
+    const val PATTER_MIX = 1F
+    const val PLINK_MIX = 0.125F
+    const val SPLASH_MIX = 0.8F
+    const val BUBBLE_RISE = 0.6F
+    const val SILENT = 1e-4F
+
+    /**
+     * Sine of one period in [0, 1), from a parabola with one correction step.
+     */
+    fun sine(phase: Float): Float {
+      val x = 2F * (if (phase < 0.5F) phase else phase - 1F)
+      val y = 4F * x * (1F - abs(x))
+      return 0.225F * (y * abs(y) - y) + y
+    }
   }
 }

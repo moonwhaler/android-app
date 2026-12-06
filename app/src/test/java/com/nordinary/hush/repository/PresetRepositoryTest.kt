@@ -343,7 +343,7 @@ class PresetRepositoryTest {
       },
       gson = gson,
       appDispatchers = AppDispatchers(io = dispatcher),
-      soundLibrary = SoundLibrary(flowOf(emptyList()), scope.backgroundScope),
+      soundLibrary = SoundLibrary(flowOf(emptyList()), flowOf(emptyList()), scope.backgroundScope),
     )
   }
 }

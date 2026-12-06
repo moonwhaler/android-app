@@ -9,6 +9,7 @@ import com.nordinary.hush.data.models.UserSoundDto
 import com.nordinary.hush.engine.SoundCatalog
 import com.nordinary.hush.engine.SoundLibrary
 import com.nordinary.hush.engine.source.recorded.ClipSource
+import com.nordinary.hush.models.Credit
 import com.nordinary.hush.models.Preset
 import com.nordinary.hush.models.SoundGroup
 import com.nordinary.hush.models.Text
@@ -32,7 +33,7 @@ class UserSoundRepositoryTest {
   private val context = ApplicationProvider.getApplicationContext<Context>()
   private val gson = Gson()
   private val db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).allowMainThreadQueries().build()
-  private val repository = UserSoundRepository(context, db, gson)
+  private val repository = UserSoundRepository(context, db, PresetSoundRemover(context, db, gson))
 
   @After
   fun tearDown() {
@@ -53,6 +54,26 @@ class UserSoundRepositoryTest {
     assertEquals(96_000, bed.clip.frames)
     assertEquals(4_800, bed.crossfadeFrames)
     assertTrue(soundFile().isFile)
+  }
+
+  @Test
+  fun add_keepsTheCredit() = runTest {
+    val credit =
+      Credit(
+        "Rain.wav",
+        "someone",
+        "CC BY 4.0",
+        "https://creativecommons.org/licenses/by/4.0/",
+        "https://freesound.org/s/1/",
+      )
+    repository.add("Rain", UserSoundDto.Kind.IMPORT, "Rain.wav", 4_800, credit) { file ->
+      file.writeBytes(ByteArray(8))
+      96_000
+    }
+
+    val info = repository.entries().first().single().info
+    assertEquals(listOf(credit), info.credits)
+    assertEquals(listOf("Rain.wav", "someone"), (info.description as Text.Res).args)
   }
 
   @Test
@@ -96,7 +117,12 @@ class UserSoundRepositoryTest {
     val alone = Preset("alone", "Alone", sortedMapOf(id to 1F))
     val other = Preset("other", "Other", sortedMapOf("noise.white" to 1F))
     listOf(mixed, alone, other).forEach { db.presets().save(it.toRoomDto(gson)) }
-    assertEquals(setOf("mixed", "alone"), repository.presetsUsing(id).map { it.id }.toSet())
+    assertEquals(
+      setOf("mixed", "alone"),
+      PresetSoundRemover(context, db, gson).presetsUsing(setOf(id)).map {
+        it.id
+      }.toSet(),
+    )
 
     assertEquals(listOf("alone"), repository.delete(id))
     assertTrue(repository.entries().first().isEmpty())

@@ -151,6 +151,8 @@ class LibraryFragment : Fragment(), SoundViewHolder.ViewController {
         when (item.itemId) {
           R.id.import_file -> importAudio.launch(arrayOf("audio/*"))
           R.id.record -> mainNavController.navigate(R.id.recorder)
+          R.id.browse_packs -> mainNavController.navigate(R.id.packs)
+          R.id.search_freesound -> mainNavController.navigate(R.id.freesound_search)
         }
 
         true
@@ -457,6 +459,16 @@ class SoundViewHolder(
 
     binding.bufferingIndicator.isInvisible = soundState != SoundPlayer.State.BUFFERING
     binding.title.text = binding.root.context.getString(soundInfo.name)
+    binding.title.contentDescription = soundInfo.pack?.let {
+      binding.root.context.getString(R.string.sound_title_with_pack, binding.title.text, it)
+    }
+
+    binding.title.setCompoundDrawablesRelativeWithIntrinsicBounds(
+      0,
+      0,
+      if (soundInfo.pack == null) 0 else R.drawable.round_inventory_18,
+      0,
+    )
     binding.icon.isVisible = isIconsEnabled
     binding.icon.setImageResource(soundInfo.iconRes)
 

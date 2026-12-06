@@ -18,6 +18,7 @@ import com.nordinary.hush.ext.showSuccessSnackBar
 import com.nordinary.hush.models.SoundGroup
 import com.nordinary.hush.models.SoundInfo
 import com.nordinary.hush.models.getString
+import com.nordinary.hush.repository.PresetSoundRemover
 import com.nordinary.hush.repository.UserSoundRepository
 import com.nordinary.hush.service.SoundPlaybackService
 import dagger.hilt.android.AndroidEntryPoint
@@ -29,6 +30,9 @@ class LibrarySoundInfoFragment : BottomSheetDialogFragment() {
 
   @set:Inject
   internal lateinit var userSoundRepository: UserSoundRepository
+
+  @set:Inject
+  internal lateinit var presetSoundRemover: PresetSoundRemover
 
   @set:Inject
   internal lateinit var playbackServiceController: SoundPlaybackService.Controller
@@ -46,6 +50,8 @@ class LibrarySoundInfoFragment : BottomSheetDialogFragment() {
     val isUserSound = info.group == SoundGroup.USER
     binding.name.text = requireContext().getString(info.name)
     binding.description.text = requireContext().getString(info.description)
+    binding.pack.isVisible = info.pack != null
+    binding.pack.text = info.pack?.let { getString(R.string.sound_from_pack, it) }
     binding.generated.isVisible = !isUserSound && info.credits.isEmpty()
     binding.credits.isVisible = info.credits.isNotEmpty()
     info.credits.forEach { credit ->
@@ -87,7 +93,7 @@ class LibrarySoundInfoFragment : BottomSheetDialogFragment() {
   }
 
   private suspend fun showDeleteDialog(info: SoundInfo) {
-    val presets = userSoundRepository.presetsUsing(info.id)
+    val presets = presetSoundRemover.presetsUsing(setOf(info.id))
     DialogFragment.show(childFragmentManager) {
       title(getString(R.string.user_sound_delete_title, requireContext().getString(info.name)))
       if (presets.isEmpty()) {

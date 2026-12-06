@@ -5,6 +5,7 @@ import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -65,6 +66,24 @@ class AppDatabaseMigrationTest {
       db.query("SELECT COUNT(*) FROM user_sound").use {
         it.moveToFirst()
         assertEquals(0, it.getInt(0))
+      }
+    }
+  }
+
+  @Test
+  fun migrate3To4_keepsUserSoundsWithoutCredit() {
+    helper.createDatabase(DB_NAME, 3).use { db ->
+      db.execSQL(
+        "INSERT INTO user_sound (id, name, kind, sourceName, fileName, frames, crossfadeFrames, createdAt) " +
+          "VALUES ('user.a', 'Rain', 'IMPORT', 'rain.mp3', 'a.ogg', 96000, 4800, 1)",
+      )
+    }
+
+    helper.runMigrationsAndValidate(DB_NAME, 4, true).use { db ->
+      db.query("SELECT name, credit_title FROM user_sound").use {
+        it.moveToFirst()
+        assertEquals("Rain", it.getString(0))
+        assertTrue(it.isNull(1))
       }
     }
   }

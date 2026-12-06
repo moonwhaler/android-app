@@ -38,7 +38,37 @@
       android:id="@id/recorder"
       app:destination="@id/recorder" />
 
+    <action
+      android:id="@id/packs"
+      app:destination="@id/packs" />
+
+    <action
+      android:id="@id/freesound_search"
+      app:destination="@id/freesound_search" />
+
   </fragment>
+
+  <fragment
+    android:id="@+id/freesound_search"
+    android:name="com.nordinary.hush.fragment.FreesoundSearchFragment"
+    android:label="@string/freesound_search"
+    tools:layout="@layout/freesound_search_fragment">
+
+    <action
+      android:id="@+id/action_freesound_search_to_user_sound_editor"
+      app:destination="@id/user_sound_editor" />
+
+    <action
+      android:id="@id/settings"
+      app:destination="@id/settings" />
+
+  </fragment>
+
+  <fragment
+    android:id="@+id/packs"
+    android:name="com.nordinary.hush.fragment.PacksFragment"
+    android:label="@string/packs"
+    tools:layout="@layout/packs_fragment" />
 
   <fragment
     android:id="@+id/user_sound_editor"
@@ -64,6 +94,12 @@
       android:name="sourceName"
       android:defaultValue="@null"
       app:argType="string"
+      app:nullable="true" />
+
+    <argument
+      android:name="credit"
+      android:defaultValue="@null"
+      app:argType="com.nordinary.hush.models.Credit"
       app:nullable="true" />
 
   </fragment>

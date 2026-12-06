@@ -172,6 +172,10 @@ class SettingsRepository @Inject constructor(
     ).toDuration(DurationUnit.MINUTES)
   }
 
+  fun getFreesoundApiKey(): String? {
+    return prefs.getString(context.getString(R.string.freesound_api_key_key), null)?.trim()?.takeIf { it.isNotEmpty() }
+  }
+
   private fun keyFlow(@StringRes keyStrRes: Int): Flow<String> {
     return prefs.keyFlow(context.getString(keyStrRes))
   }

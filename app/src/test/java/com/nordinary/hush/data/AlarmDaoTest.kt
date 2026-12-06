@@ -49,7 +49,7 @@ class AlarmDaoTest {
   }
 
   @Test
-  fun saveThenListEnabledAndCountEnabled() = runTest {
+  fun saveThenListEnabled() = runTest {
     val alarm1 = buildAlarm(id = 1, minuteOfDay = 120, weeklySchedule = 0, isEnabled = false)
     val alarm2 = buildAlarm(id = 2, minuteOfDay = 240, weeklySchedule = 1, isEnabled = true)
     alarmDao.save(alarm1)
@@ -58,7 +58,6 @@ class AlarmDaoTest {
     val enabled = alarmDao.listEnabled()
     assertEquals(1, enabled.size)
     assertEquals(alarm2, enabled.firstOrNull())
-    assertEquals(1, alarmDao.countEnabledFlow().firstOrNull())
   }
 
   @Test

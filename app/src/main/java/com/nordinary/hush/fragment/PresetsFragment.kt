@@ -142,7 +142,6 @@ class PresetsFragment : Fragment(), PresetViewHolder.ViewController {
       negativeButton(R.string.cancel)
       positiveButton(R.string.save) {
         viewModel.save(preset.copy(name = nameGetter.invoke()))
-        // maybe show in-app review dialog to the user
       }
     }
   }
@@ -153,7 +152,7 @@ class PresetsFragment : Fragment(), PresetViewHolder.ViewController {
       return
     }
 
-    val info = buildShortcutInfo(UUID.randomUUID().toString(), "pinned", preset)
+    val info = buildShortcutInfo(UUID.randomUUID().toString(), preset)
     val result =
       ShortcutManagerCompat.requestPinShortcut(requireContext(), info, null)
     if (!result) {
@@ -163,7 +162,7 @@ class PresetsFragment : Fragment(), PresetViewHolder.ViewController {
 
   override fun onPresetCreateAppShortcutClicked(preset: Preset) {
     val list = ShortcutManagerCompat.getDynamicShortcuts(requireContext())
-    list.add(buildShortcutInfo(preset.id, "app", preset))
+    list.add(buildShortcutInfo(preset.id, preset))
     val result = ShortcutManagerCompat.addDynamicShortcuts(requireContext(), list)
     if (result) {
       showSuccessSnackBar(R.string.app_shortcut_created, snackBarAnchorView())
@@ -180,7 +179,7 @@ class PresetsFragment : Fragment(), PresetViewHolder.ViewController {
     viewModel.refreshAppShortcuts(requireContext())
   }
 
-  private fun buildShortcutInfo(id: String, type: String, preset: Preset): ShortcutInfoCompat {
+  private fun buildShortcutInfo(id: String, preset: Preset): ShortcutInfoCompat {
     return ShortcutInfoCompat.Builder(requireContext(), id).run {
       setShortLabel(preset.name)
       setIcon(IconCompat.createWithResource(requireContext(), R.mipmap.ic_preset_shortcut))
@@ -189,7 +188,6 @@ class PresetsFragment : Fragment(), PresetViewHolder.ViewController {
           .setAction(Intent.ACTION_VIEW)
           .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
           .putExtra(PresetShortcutHandlerActivity.EXTRA_SHORTCUT_ID, id)
-          .putExtra(PresetShortcutHandlerActivity.EXTRA_SHORTCUT_TYPE, type)
           .putExtra(PresetShortcutHandlerActivity.EXTRA_PRESET_ID, preset.id),
       )
 

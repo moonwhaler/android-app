@@ -5,7 +5,7 @@ import kotlin.properties.Delegates.observable
 import kotlin.time.Duration
 
 /**
- * The SoundPlayer interface represents a player for a sound entry from the Sound Library Manifest.
+ * The SoundPlayer interface represents a player for a sound from the sound library.
  * The interface provides methods to set fade-in and fade-out durations and adjust the volume. It also provides methods to start, pause,
  * and stop playback.
  *

@@ -52,7 +52,6 @@ class SleepTimerFragment : Fragment() {
 
     binding.durationPicker.setResetButtonEnabled(enableResetButton)
     binding.countdownView.startCountdown(remaining)
-    // maybe show in-app review dialog to the user
   }
 
   private fun snackBarAnchorView(): View? {

@@ -336,7 +336,7 @@ class PresetRepositoryTest {
         coEvery { withTransaction(capture(transactionLambda)) } coAnswers { transactionLambda.captured.invoke() }
       },
       gson = gson,
-      appDispatchers = AppDispatchers(main = dispatcher, io = dispatcher),
+      appDispatchers = AppDispatchers(io = dispatcher),
     )
   }
 }

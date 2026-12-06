@@ -8,7 +8,6 @@ import androidx.paging.map
 import androidx.room.withTransaction
 import com.google.gson.Gson
 import com.google.gson.JsonIOException
-import com.google.gson.JsonParseException
 import com.google.gson.JsonSyntaxException
 import com.nordinary.hush.AppDispatchers
 import com.nordinary.hush.data.AppDatabase
@@ -150,8 +149,8 @@ class PresetRepository @Inject constructor(
   @Throws(JsonIOException::class, JsonSyntaxException::class, IllegalArgumentException::class)
   suspend fun importFrom(stream: InputStream): Unit = withContext(appDispatchers.io) {
     val export = InputStreamReader(stream).use { gson.fromJson(it, PresetsExport::class.java) }
-    if (export?.version != PresetsExport.VERSION_STRING) {
-      throw JsonParseException("unknown preset export version: ${export?.version}")
+    require(export?.version == PresetsExport.VERSION_STRING) {
+      "unknown preset export version: ${export?.version}"
     }
 
     appDb.withTransaction {

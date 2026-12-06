@@ -10,7 +10,6 @@ plugins {
 val ktlintRules =
   mapOf(
     "ktlint_code_style" to "intellij_idea",
-    "indent_size" to "2",
     "max_line_length" to "120",
     "ktlint_standard_function-naming" to "disabled",
     "ktlint_standard_no-wildcard-imports" to "disabled",

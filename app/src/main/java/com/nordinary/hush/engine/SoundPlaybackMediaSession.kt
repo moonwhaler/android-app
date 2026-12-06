@@ -7,7 +7,6 @@ import android.content.Context
 import android.os.Looper
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
-import androidx.media3.common.DeviceInfo
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.common.SimpleBasePlayer
@@ -32,20 +31,6 @@ class SoundPlaybackMediaSession(context: Context, sessionActivityPi: PendingInte
     .setId("SoundPlayback")
     .setSessionActivity(sessionActivityPi)
     .build()
-
-  /**
-   * Sets the device controls to manage volume of the local playback stream.
-   */
-  fun setPlaybackToLocal() {
-    sessionPlayer.setPlaybackToLocal()
-  }
-
-  /**
-   * Sets the device controls to manage volume of a remote device using the given [volumeProvider].
-   */
-  fun setPlaybackToRemote(volumeProvider: RemoteDeviceVolumeProvider) {
-    sessionPlayer.setPlaybackToRemote(volumeProvider)
-  }
 
   /**
    * Translates the given [state] to its corresponding [Player] state and sets it on the current
@@ -114,7 +99,6 @@ class SoundPlaybackMediaSession(context: Context, sessionActivityPi: PendingInte
   private class MediaSessionPlayer(queueTitle: String) : SimpleBasePlayer(Looper.getMainLooper()) {
 
     var callback: Callback? = null
-    private var volumeProvider: RemoteDeviceVolumeProvider? = null
     private var state = State.Builder()
       .setAvailableCommands(
         Player.Commands.Builder()
@@ -139,8 +123,6 @@ class SoundPlaybackMediaSession(context: Context, sessionActivityPi: PendingInte
       )
       .setCurrentMediaItemIndex(0)
       .build()
-
-    private val localDeviceInfo = state.deviceInfo
 
     fun updateVolumeState(volume: Float) {
       state = state.buildUpon()
@@ -216,49 +198,6 @@ class SoundPlaybackMediaSession(context: Context, sessionActivityPi: PendingInte
       invalidateState()
     }
 
-    fun setPlaybackToLocal() {
-      volumeProvider = null
-      state = state.buildUpon()
-        .setAvailableCommands(
-          state.availableCommands
-            .buildUpon()
-            .removeAll(
-              Player.COMMAND_GET_DEVICE_VOLUME,
-              Player.COMMAND_SET_DEVICE_VOLUME_WITH_FLAGS,
-              Player.COMMAND_ADJUST_DEVICE_VOLUME_WITH_FLAGS,
-            )
-            .build(),
-        )
-        .setDeviceInfo(localDeviceInfo)
-        .build()
-      invalidateState()
-    }
-
-    fun setPlaybackToRemote(volumeProvider: RemoteDeviceVolumeProvider) {
-      this.volumeProvider = volumeProvider
-      state = state.buildUpon()
-        .setAvailableCommands(
-          state.availableCommands
-            .buildUpon()
-            .addAll(
-              Player.COMMAND_GET_DEVICE_VOLUME,
-              Player.COMMAND_SET_DEVICE_VOLUME_WITH_FLAGS,
-              Player.COMMAND_ADJUST_DEVICE_VOLUME_WITH_FLAGS,
-            )
-            .build(),
-        )
-        .setDeviceInfo(
-          DeviceInfo.Builder(DeviceInfo.PLAYBACK_TYPE_REMOTE)
-            .setMinVolume(0)
-            .setMaxVolume(volumeProvider.getMaxVolume())
-            .build(),
-        )
-        .setDeviceVolume(volumeProvider.getVolume())
-        .setIsDeviceMuted(volumeProvider.isMute())
-        .build()
-      invalidateState()
-    }
-
     override fun getState(): State {
       return state
     }
@@ -294,40 +233,6 @@ class SoundPlaybackMediaSession(context: Context, sessionActivityPi: PendingInte
       callback?.onSetVolume(volume)
       return Futures.immediateVoidFuture()
     }
-
-    override fun handleSetDeviceVolume(deviceVolume: Int, flags: Int): ListenableFuture<*> {
-      volumeProvider?.setVolume(deviceVolume)
-      updateDeviceVolumeState()
-      return Futures.immediateVoidFuture()
-    }
-
-    override fun handleSetDeviceMuted(muted: Boolean, flags: Int): ListenableFuture<*> {
-      volumeProvider?.setMute(muted)
-      updateDeviceVolumeState()
-      return Futures.immediateVoidFuture()
-    }
-
-    override fun handleIncreaseDeviceVolume(flags: Int): ListenableFuture<*> {
-      volumeProvider?.increaseVolume()
-      updateDeviceVolumeState()
-      return Futures.immediateVoidFuture()
-    }
-
-    override fun handleDecreaseDeviceVolume(flags: Int): ListenableFuture<*> {
-      volumeProvider?.decreaseVolume()
-      updateDeviceVolumeState()
-      return Futures.immediateVoidFuture()
-    }
-
-    private fun updateDeviceVolumeState() {
-      volumeProvider?.also { volumeProvider ->
-        state = state.buildUpon()
-          .setDeviceVolume(volumeProvider.getVolume())
-          .setIsDeviceMuted(volumeProvider.isMute())
-          .build()
-        invalidateState()
-      }
-    }
   }
 
   /**
@@ -340,18 +245,5 @@ class SoundPlaybackMediaSession(context: Context, sessionActivityPi: PendingInte
     fun onSkipToPrevious()
     fun onSkipToNext()
     fun onSetVolume(volume: Float)
-  }
-
-  /**
-   * Receives device volume controls from the controllers and the system.
-   */
-  interface RemoteDeviceVolumeProvider {
-    fun getMaxVolume(): Int
-    fun getVolume(): Int
-    fun setVolume(volume: Int)
-    fun increaseVolume()
-    fun decreaseVolume()
-    fun isMute(): Boolean
-    fun setMute(enabled: Boolean)
   }
 }

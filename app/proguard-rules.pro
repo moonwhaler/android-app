@@ -1,8 +1,7 @@
 # Readable stack traces in release builds.
 -keepattributes SourceFile,LineNumberTable
 
-# GSON rules https://github.com/google/gson/blob/master/examples/android-proguard-example/proguard.cfg
-# https://github.com/google/gson/blob/master/examples/android-proguard-example/proguard.cfg
+# Gson rules: https://github.com/google/gson/blob/master/examples/android-proguard-example/proguard.cfg
 
 # Gson uses generic type information stored in a class file when working with fields. Proguard
 # removes such information by default, so configure it to keep all of it.
@@ -10,7 +9,6 @@
 
 # Gson specific classes
 -dontwarn sun.misc.**
-#-keep class com.google.gson.stream.** { *; }
 
 # Application classes that will be serialized/deserialized with Gson.
 -keep class com.nordinary.hush.models.** { <fields>; }

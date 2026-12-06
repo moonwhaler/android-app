@@ -28,8 +28,6 @@ import io.mockk.slot
 import io.mockk.unmockkAll
 import io.mockk.verify
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -146,12 +144,6 @@ class AlarmRepositoryTest {
     )
 
     assertEquals(buildAlarm(id = 1, minuteOfDay = 120, preset = mockPreset), repository.get(1))
-  }
-
-  @Test
-  fun countEnabled() = runTest {
-    coEvery { alarmDaoMock.countEnabledFlow() } returns flowOf(10)
-    assertEquals(10, repository.countEnabled().firstOrNull())
   }
 
   @Test
@@ -334,13 +326,10 @@ class AlarmRepositoryTest {
         .toSortedSet(),
     )
 
-    val offset = 1
-    repository.disableAll(offset)
-    assertEquals(offset, shadowAlarmManager.scheduledAlarms.size)
-    alarms.forEachIndexed { index, alarm ->
-      coVerify(exactly = if (index < offset) 0 else 1, timeout = 5000L) {
-        alarmDaoMock.save(alarm.copy(isEnabled = false))
-      }
+    repository.disableAll()
+    assertEquals(0, shadowAlarmManager.scheduledAlarms.size)
+    alarms.forEach { alarm ->
+      coVerify(exactly = 1, timeout = 5000L) { alarmDaoMock.save(alarm.copy(isEnabled = false)) }
     }
   }
 

@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
-import androidx.media3.common.DeviceInfo
 import androidx.media3.common.Player
 import androidx.test.core.app.ApplicationProvider
 import com.nordinary.hush.R
@@ -41,37 +40,6 @@ class SoundPlaybackMediaSessionTest {
   @After
   fun tearDown() {
     session.release()
-  }
-
-  @Test
-  fun setPlaybackToRemote_setPlaybackToLocal() {
-    val fakeVolumeProvider = FakeVolumeProvider(maxVolume = 20, volume = 10, isMute = true)
-    session.setPlaybackToRemote(fakeVolumeProvider)
-
-    assertEquals(DeviceInfo.PLAYBACK_TYPE_REMOTE, mediaSessionShadow.deviceInfo?.playbackType)
-    assertEquals(fakeVolumeProvider.getMaxVolume(), mediaSessionShadow.deviceInfo?.maxVolume)
-    assertEquals(fakeVolumeProvider.getVolume(), mediaSessionShadow.deviceVolume)
-    assertEquals(fakeVolumeProvider.isMute(), mediaSessionShadow.isDeviceMute)
-
-    mediaSessionShadow.sendSetDeviceVolumeCommand(15)
-    mediaSessionShadow.sendSetDeviceMuteCommand(false)
-    assertEquals(15, fakeVolumeProvider.getVolume())
-    assertEquals(false, fakeVolumeProvider.isMute())
-    // also check if changes propagate back to the media session.
-    assertEquals(15, mediaSessionShadow.deviceVolume)
-    assertEquals(false, mediaSessionShadow.isDeviceMute)
-
-    mediaSessionShadow.sendIncreaseDeviceVolumeCommand()
-    assertEquals(16, fakeVolumeProvider.getVolume())
-
-    mediaSessionShadow.sendDecreaseDeviceVolumeCommand()
-    assertEquals(15, fakeVolumeProvider.getVolume())
-
-    session.setPlaybackToLocal()
-    assertEquals(DeviceInfo.PLAYBACK_TYPE_LOCAL, mediaSessionShadow.deviceInfo?.playbackType)
-
-    mediaSessionShadow.sendSetDeviceVolumeCommand(5)
-    assertNotEquals(5, fakeVolumeProvider.getVolume())
   }
 
   @Test
@@ -165,40 +133,5 @@ class SoundPlaybackMediaSessionTest {
     assertFalse(mediaSessionShadow.isReleased)
     session.release()
     assertTrue(mediaSessionShadow.isReleased)
-  }
-
-  class FakeVolumeProvider(
-    private val maxVolume: Int,
-    private var volume: Int,
-    private var isMute: Boolean,
-  ) : SoundPlaybackMediaSession.RemoteDeviceVolumeProvider {
-
-    override fun getMaxVolume(): Int {
-      return maxVolume
-    }
-
-    override fun getVolume(): Int {
-      return volume
-    }
-
-    override fun setVolume(volume: Int) {
-      this.volume = volume
-    }
-
-    override fun increaseVolume() {
-      this.volume += 1
-    }
-
-    override fun decreaseVolume() {
-      this.volume -= 1
-    }
-
-    override fun isMute(): Boolean {
-      return isMute
-    }
-
-    override fun setMute(enabled: Boolean) {
-      isMute = enabled
-    }
   }
 }

@@ -13,16 +13,16 @@ import com.nordinary.hush.widget.SnackBar
 import java.util.*
 
 /**
- * Shows info level [SnackBar]. It anchors the snack bar to bottom navigation view or network
- * indicator if this fragment is hosted by the MainActivity.
+ * Shows info level [SnackBar]. It anchors the snack bar to the bottom navigation view if
+ * this fragment is hosted by the MainActivity.
  */
 fun Fragment.showInfoSnackBar(@StringRes msgResId: Int, anchorView: View? = null): Snackbar {
   return showInfoSnackBar(getString(msgResId), anchorView)
 }
 
 /**
- * Shows info level [SnackBar]. It anchors the snack bar to bottom navigation view or network
- * indicator if this fragment is hosted by the MainActivity.
+ * Shows info level [SnackBar]. It anchors the snack bar to the bottom navigation view if
+ * this fragment is hosted by the MainActivity.
  */
 fun Fragment.showInfoSnackBar(msg: String, anchorView: View? = null): Snackbar {
   return SnackBar.info(snackBarView(), msg)
@@ -31,16 +31,16 @@ fun Fragment.showInfoSnackBar(msg: String, anchorView: View? = null): Snackbar {
 }
 
 /**
- * Shows success level [SnackBar]. It anchors the snack bar to bottom navigation view or network
- * indicator if this fragment is hosted by the MainActivity.
+ * Shows success level [SnackBar]. It anchors the snack bar to the bottom navigation view if
+ * this fragment is hosted by the MainActivity.
  */
 fun Fragment.showSuccessSnackBar(@StringRes msgResId: Int, anchorView: View? = null): Snackbar {
   return showSuccessSnackBar(getString(msgResId), anchorView)
 }
 
 /**
- * Shows success level [SnackBar]. It anchors the snack bar to bottom navigation view or network
- * indicator if this fragment is hosted by the MainActivity.
+ * Shows success level [SnackBar]. It anchors the snack bar to the bottom navigation view if
+ * this fragment is hosted by the MainActivity.
  */
 fun Fragment.showSuccessSnackBar(msg: String, anchorView: View? = null): Snackbar {
   return SnackBar.success(snackBarView(), msg)
@@ -49,16 +49,16 @@ fun Fragment.showSuccessSnackBar(msg: String, anchorView: View? = null): Snackba
 }
 
 /**
- * Shows error level [SnackBar]. It anchors the snack bar to bottom navigation view or network
- * indicator if this fragment is hosted by the MainActivity.
+ * Shows error level [SnackBar]. It anchors the snack bar to the bottom navigation view if
+ * this fragment is hosted by the MainActivity.
  */
 fun Fragment.showErrorSnackBar(@StringRes msgResId: Int, anchorView: View? = null): Snackbar {
   return showErrorSnackBar(getString(msgResId), anchorView)
 }
 
 /**
- * Shows error level [SnackBar]. It anchors the snack bar to bottom navigation view or network
- * indicator if this fragment is hosted by the MainActivity.
+ * Shows error level [SnackBar]. It anchors the snack bar to the bottom navigation view if
+ * this fragment is hosted by the MainActivity.
  */
 fun Fragment.showErrorSnackBar(msg: String, anchorView: View? = null): Snackbar {
   return SnackBar.error(snackBarView(), msg)

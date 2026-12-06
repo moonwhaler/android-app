@@ -46,10 +46,6 @@ class AlarmRepository(
     return alarmDto?.toDomainEntity(preset)
   }
 
-  fun countEnabled(): Flow<Int> {
-    return appDb.alarms().countEnabledFlow()
-  }
-
   fun pagingDataFlow(): Flow<PagingData<Alarm>> {
     return Pager(PagingConfig(pageSize = 20)) { appDb.alarms().pagingSource() }
       .flow
@@ -88,20 +84,15 @@ class AlarmRepository(
       }
   }
 
-  suspend fun disableAll(offset: Int = 0): Int {
-    var disabledCount = 0
+  suspend fun disableAll() {
     appDb.withTransaction {
       appDb.alarms()
         .listEnabled()
-        .forEachIndexed { index, alarmDto ->
-          if (index < offset) return@forEachIndexed
+        .forEach { alarmDto ->
           alarmManager.cancel(alarmDto.toDomainEntity(null)) // preset association is not needed here
           appDb.alarms().save(alarmDto.copy(isEnabled = false))
-          disabledCount++
         }
     }
-
-    return disabledCount
   }
 
   private fun AlarmManager.setAlarmClock(alarm: Alarm) {

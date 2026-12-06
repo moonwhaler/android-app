@@ -1,11 +1,12 @@
 package com.nordinary.hush.engine
 
+import android.util.Log
 import com.nordinary.hush.models.Preset
-import com.nordinary.hush.repository.UserSoundRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.stateIn
 
 /**
  * All sounds that Hush can play: the user's sounds from [userEntries] followed by [SoundCatalog].
+ * If [userEntries] fails, the library holds only [SoundCatalog].
  */
 class SoundLibrary(userEntries: Flow<List<SoundCatalog.Entry>>, scope: CoroutineScope) {
 
@@ -20,6 +22,10 @@ class SoundLibrary(userEntries: Flow<List<SoundCatalog.Entry>>, scope: Coroutine
    * The library's entries, or `null` until the user's sounds are loaded.
    */
   val entries: StateFlow<List<SoundCatalog.Entry>?> = userEntries
+    .catch { e ->
+      Log.w(LOG_TAG, "failed to load the user's sounds", e)
+      emit(emptyList())
+    }
     .map { it + SoundCatalog.entries }
     .stateIn(scope, SharingStarted.Eagerly, null)
 
@@ -46,7 +52,7 @@ class SoundLibrary(userEntries: Flow<List<SoundCatalog.Entry>>, scope: Coroutine
    */
   fun mayPlay(soundId: String): Boolean {
     if (SoundCatalog.find(soundId) != null) return true
-    val loaded = entries.value ?: return soundId.startsWith(UserSoundRepository.ID_PREFIX)
+    val loaded = entries.value ?: return soundId.startsWith(USER_ID_PREFIX)
     return loaded.any { it.info.id == soundId }
   }
 
@@ -58,5 +64,14 @@ class SoundLibrary(userEntries: Flow<List<SoundCatalog.Entry>>, scope: Coroutine
   private fun Preset.withSounds(predicate: (String) -> Boolean): Preset? {
     val kept = soundStates.filterKeys(predicate)
     return if (kept.isEmpty()) null else copy(soundStates = kept.toSortedMap())
+  }
+
+  companion object {
+    /**
+     * The prefix of the ids of the user's sounds.
+     */
+    const val USER_ID_PREFIX = "user."
+
+    private const val LOG_TAG = "SoundLibrary"
   }
 }

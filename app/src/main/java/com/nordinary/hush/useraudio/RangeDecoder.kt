@@ -7,11 +7,9 @@ import com.nordinary.hush.engine.source.recorded.CLIP_SAMPLE_RATE
 import com.nordinary.hush.engine.source.recorded.PcmClip
 import com.nordinary.hush.engine.source.recorded.PcmDecoder
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
-import kotlin.coroutines.coroutineContext
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
@@ -21,23 +19,27 @@ import kotlin.math.roundToLong
  */
 object RangeDecoder {
 
-  suspend fun decode(file: File, startSeconds: Double, seconds: Double): PcmClip = withContext(Dispatchers.Default) {
+  suspend fun decode(file: File, startSeconds: Double, seconds: Double): PcmClip {
+    val decoded = withContext(Dispatchers.IO) { decodeSection(file, startSeconds, seconds) }
+    return withContext(Dispatchers.Default) {
+      PcmClip(Resampler.resample(decoded.samples, decoded.sampleRate, CLIP_SAMPLE_RATE, circular = false))
+    }
+  }
+
+  private suspend fun decodeSection(file: File, startSeconds: Double, seconds: Double): Section {
     val extractor = MediaExtractor()
-    val decoded = try {
+    return try {
       extractor.setDataSource(file.path)
       val format = PcmDecoder.selectAudioTrack(extractor, file.name)
       val seekUs = ((startSeconds - PRE_ROLL_SECONDS).coerceAtLeast(0.0) * 1e6).roundToLong()
       extractor.seekTo(seekUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
-      decodeSection(extractor, format, file.name, startSeconds, seconds)
+      readSection(extractor, format, file.name, startSeconds, seconds)
     } finally {
       extractor.release()
     }
-
-    coroutineContext.ensureActive()
-    PcmClip(Resampler.resample(decoded.samples, decoded.sampleRate, CLIP_SAMPLE_RATE, circular = false))
   }
 
-  private suspend fun decodeSection(
+  private suspend fun readSection(
     extractor: MediaExtractor,
     format: MediaFormat,
     name: String,

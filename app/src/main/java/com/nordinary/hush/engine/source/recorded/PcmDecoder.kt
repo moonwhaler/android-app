@@ -4,11 +4,9 @@ import android.media.AudioFormat
 import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
-import kotlinx.coroutines.ensureActive
 import java.io.IOException
 import java.nio.ByteOrder
 import java.nio.ShortBuffer
-import kotlin.coroutines.coroutineContext
 
 /**
  * Decodes the first audio track of a source to 16-bit PCM with the platform decoder.
@@ -34,7 +32,8 @@ internal object PcmDecoder {
    * chunk of interleaved samples with its channel count, sample rate and presentation time, and
    * returns `false` to stop decoding.
    *
-   * @throws IOException if the decoder fails, stalls or produces output other than 16-bit PCM.
+   * @throws IOException if the decoder fails, stalls, produces output other than 16-bit PCM, or
+   * changes its sample rate or channel count.
    */
   suspend fun decode(
     extractor: MediaExtractor,
@@ -47,75 +46,55 @@ internal object PcmDecoder {
       format.setInteger(MediaFormat.KEY_PCM_ENCODING, AudioFormat.ENCODING_PCM_16BIT)
       codec.configure(format, null, null, 0)
       codec.start()
-      drain(extractor, codec, name, onPcm)
+      var output: PcmFormat? = null
+      CodecLoop.run(
+        codec = codec,
+        name = name,
+        fillInput = { index ->
+          val size = extractor.readSampleData(requireNotNull(codec.getInputBuffer(index)), 0)
+          if (size < 0) {
+            codec.queueInputBuffer(index, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+          } else {
+            codec.queueInputBuffer(index, 0, size, extractor.sampleTime, 0)
+            extractor.advance()
+          }
+
+          size < 0
+        },
+        onFormat = { output = PcmFormat.of(it, output, name) },
+        onOutput = { index, info ->
+          val pcmFormat = output ?: PcmFormat.of(codec.outputFormat, null, name).also { output = it }
+          val pcm = requireNotNull(codec.getOutputBuffer(index)).order(ByteOrder.nativeOrder()).asShortBuffer()
+          pcm.position(info.offset / 2)
+          pcm.limit((info.offset + info.size) / 2)
+          onPcm(pcm, pcmFormat.channels, pcmFormat.sampleRate, info.presentationTimeUs)
+        },
+      )
     } finally {
       codec.release()
     }
   }
 
-  private suspend fun drain(
-    extractor: MediaExtractor,
-    codec: MediaCodec,
-    name: String,
-    onPcm: (ShortBuffer, Int, Int, Long) -> Boolean,
-  ) {
-    val info = MediaCodec.BufferInfo()
-    var output: MediaFormat? = null
-    var inputDone = false
-    var idlePolls = 0
-    while (true) {
-      coroutineContext.ensureActive()
-      while (!inputDone) {
-        val index = codec.dequeueInputBuffer(0)
-        if (index < 0) break
-        val size = extractor.readSampleData(requireNotNull(codec.getInputBuffer(index)), 0)
-        if (size < 0) {
-          codec.queueInputBuffer(index, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
-          inputDone = true
-        } else {
-          codec.queueInputBuffer(index, 0, size, extractor.sampleTime, 0)
-          extractor.advance()
+  private data class PcmFormat(val channels: Int, val sampleRate: Int) {
+    companion object {
+      /**
+       * Reads the decoder's output [format], which must be 16-bit PCM with the channel count and
+       * sample rate of the [previous] output format, if any.
+       */
+      fun of(format: MediaFormat, previous: PcmFormat?, name: String): PcmFormat {
+        val encoding = format.getInteger(MediaFormat.KEY_PCM_ENCODING, AudioFormat.ENCODING_PCM_16BIT)
+        val pcmFormat = PcmFormat(
+          format.getInteger(MediaFormat.KEY_CHANNEL_COUNT),
+          format.getInteger(MediaFormat.KEY_SAMPLE_RATE),
+        )
+
+        if (pcmFormat.channels < 1 || encoding != AudioFormat.ENCODING_PCM_16BIT) {
+          throw IOException("$name: unsupported decoder output $format")
         }
+
+        if (previous != null && previous != pcmFormat) throw IOException("$name: decoder output changed to $format")
+        return pcmFormat
       }
-
-      val index = codec.dequeueOutputBuffer(info, TIMEOUT_US)
-      if (index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
-        output = checkOutputFormat(codec.outputFormat, name)
-        continue
-      }
-
-      if (index < 0) {
-        if (++idlePolls > MAX_IDLE_POLLS) throw IOException("$name: decoder stalled")
-        continue
-      }
-
-      idlePolls = 0
-      val format = output ?: checkOutputFormat(codec.outputFormat, name).also { output = it }
-      val pcm = requireNotNull(codec.getOutputBuffer(index)).order(ByteOrder.nativeOrder()).asShortBuffer()
-      pcm.position(info.offset / 2)
-      pcm.limit((info.offset + info.size) / 2)
-      val more = onPcm(
-        pcm,
-        format.getInteger(MediaFormat.KEY_CHANNEL_COUNT),
-        format.getInteger(MediaFormat.KEY_SAMPLE_RATE),
-        info.presentationTimeUs,
-      )
-
-      codec.releaseOutputBuffer(index, false)
-      if (!more || info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) return
     }
   }
-
-  private fun checkOutputFormat(format: MediaFormat, name: String): MediaFormat {
-    val channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
-    val encoding = format.getInteger(MediaFormat.KEY_PCM_ENCODING, AudioFormat.ENCODING_PCM_16BIT)
-    if (channels < 1 || encoding != AudioFormat.ENCODING_PCM_16BIT) {
-      throw IOException("$name: unsupported decoder output $format")
-    }
-
-    return format
-  }
-
-  private const val TIMEOUT_US = 10_000L
-  private const val MAX_IDLE_POLLS = 500
 }

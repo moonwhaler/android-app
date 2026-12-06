@@ -1,12 +1,14 @@
 package com.nordinary.hush.repository
 
 import android.content.Context
+import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.room.withTransaction
 import com.google.gson.Gson
 import com.nordinary.hush.R
 import com.nordinary.hush.data.AppDatabase
 import com.nordinary.hush.data.models.UserSoundDto
 import com.nordinary.hush.engine.SoundCatalog
+import com.nordinary.hush.engine.SoundLibrary
 import com.nordinary.hush.engine.source.recorded.BedSpec
 import com.nordinary.hush.engine.source.recorded.ClipRef
 import com.nordinary.hush.engine.source.recorded.ClipSource
@@ -17,10 +19,12 @@ import com.nordinary.hush.models.SoundInfo
 import com.nordinary.hush.models.Text
 import com.nordinary.hush.models.toDomainEntity
 import com.nordinary.hush.models.toRoomDto
-import com.nordinary.hush.useraudio.EncodedSound
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.text.DateFormat
 import java.util.*
@@ -33,7 +37,7 @@ import javax.inject.Singleton
  */
 @Singleton
 class UserSoundRepository @Inject constructor(
-  @ApplicationContext context: Context,
+  @ApplicationContext private val context: Context,
   private val appDb: AppDatabase,
   private val gson: Gson,
 ) {
@@ -46,32 +50,41 @@ class UserSoundRepository @Inject constructor(
   fun entries(): Flow<List<SoundCatalog.Entry>> = appDb.userSounds().listFlow().map { sounds -> sounds.map(::toEntry) }
 
   /**
-   * Returns a new file in the user sounds directory for an encoder to write to before [save].
-   */
-  fun createFile(): File = File(dir.apply { mkdirs() }, "${UUID.randomUUID()}$PARTIAL_SUFFIX")
-
-  /**
-   * Adds [sound], whose file must come from [createFile], to the library.
+   * Adds a sound to the library. [write] writes its Opus file at 48 kHz to the given file and returns
+   * its frame count: the loop followed by a tail of [crossfadeFrames]. The file is deleted if [write]
+   * fails. Files left without a sound by earlier failures are deleted first.
    *
    * @return the id of the new sound.
    */
-  suspend fun save(name: String, kind: UserSoundDto.Kind, sourceName: String?, sound: EncodedSound): String {
+  suspend fun add(
+    name: String,
+    kind: UserSoundDto.Kind,
+    sourceName: String?,
+    crossfadeFrames: Int,
+    write: suspend (File) -> Int,
+  ): String {
+    deleteOrphanFiles()
     val uuid = UUID.randomUUID().toString()
-    val target = File(dir, "$uuid.ogg")
-    check(sound.file.renameTo(target)) { "failed to move ${sound.file} to $target" }
+    val file = File(dir, "$uuid.ogg")
+    val frames = try {
+      write(file)
+    } catch (e: Throwable) {
+      file.delete()
+      throw e
+    }
+
     val dto = UserSoundDto(
-      id = "$ID_PREFIX$uuid",
+      id = "${SoundLibrary.USER_ID_PREFIX}$uuid",
       name = name,
       kind = kind,
       sourceName = sourceName,
-      fileName = target.name,
-      frames = sound.frames,
-      crossfadeFrames = sound.crossfadeFrames,
-      channels = sound.channels,
+      fileName = file.name,
+      frames = frames,
+      crossfadeFrames = crossfadeFrames,
       createdAt = System.currentTimeMillis(),
     )
 
-    appDb.userSounds().insert(dto)
+    withContext(NonCancellable) { appDb.userSounds().insert(dto) }
     return dto.id
   }
 
@@ -88,12 +101,13 @@ class UserSoundRepository @Inject constructor(
 
   /**
    * Deletes the sound with [id] and removes it from the saved presets. Presets that contain no
-   * other sound are deleted.
+   * other sound are deleted with their shortcuts. Runs to the end once started, even if the caller
+   * is cancelled.
    *
    * @return the ids of the deleted presets.
    */
-  suspend fun delete(id: String): List<String> {
-    val sound = appDb.userSounds().getById(id) ?: return emptyList()
+  suspend fun delete(id: String): List<String> = withContext(NonCancellable) {
+    val sound = appDb.userSounds().getById(id) ?: return@withContext emptyList()
     val deletedPresetIds = appDb.withTransaction {
       val deleted = mutableListOf<String>()
       presetsUsing(id).forEach { preset ->
@@ -111,7 +125,16 @@ class UserSoundRepository @Inject constructor(
     }
 
     File(dir, sound.fileName).delete()
-    return deletedPresetIds
+    ShortcutManagerCompat.removeDynamicShortcuts(context, deletedPresetIds)
+    deletedPresetIds
+  }
+
+  private suspend fun deleteOrphanFiles() {
+    val fileNames = appDb.userSounds().fileNames().toHashSet()
+    withContext(Dispatchers.IO) {
+      dir.mkdirs()
+      dir.listFiles { file -> file.name !in fileNames }?.forEach { it.delete() }
+    }
   }
 
   private fun toEntry(sound: UserSoundDto): SoundCatalog.Entry {
@@ -134,9 +157,7 @@ class UserSoundRepository @Inject constructor(
     )
   }
 
-  companion object {
-    const val ID_PREFIX = "user."
-    private const val DIRECTORY = "user_sounds"
-    private const val PARTIAL_SUFFIX = ".part"
+  private companion object {
+    const val DIRECTORY = "user_sounds"
   }
 }

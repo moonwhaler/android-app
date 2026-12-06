@@ -16,7 +16,6 @@ data class UserSoundDto(
   val fileName: String,
   val frames: Int,
   val crossfadeFrames: Int,
-  val channels: Int,
   val createdAt: Long,
 ) {
   enum class Kind { IMPORT, RECORDING }

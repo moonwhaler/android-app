@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent">
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+      android:id="@+id/elapsed"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="24dp"
+      android:text="00:00"
+      android:textAppearance="?attr/textAppearanceDisplayMedium" />
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+      android:id="@+id/level"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="24dp"
+      android:contentDescription="@string/recorder_level"
+      android:max="100"
+      app:trackThickness="8dp" />
+
+    <com.google.android.material.button.MaterialButton
+      android:id="@+id/toggle"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="32dp"
+      android:text="@string/recorder_start"
+      app:icon="@drawable/ic_sound_mic" />
+
+    <TextView
+      android:id="@+id/failed"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="24dp"
+      android:text="@string/recorder_failed"
+      android:textAppearance="?attr/textAppearanceBodyLarge"
+      android:textColor="?attr/colorError"
+      android:visibility="gone" />
+
+    <TextView
+      android:id="@+id/permission_denied"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="24dp"
+      android:text="@string/recorder_permission_denied"
+      android:textAppearance="?attr/textAppearanceBodyLarge"
+      android:visibility="gone" />
+
+    <Button
+      android:id="@+id/open_settings"
+      style="?attr/materialButtonOutlinedStyle"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="8dp"
+      android:text="@string/recorder_open_settings"
+      android:visibility="gone" />
+
+    <TextView
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="32dp"
+      android:text="@string/recorder_hint"
+      android:textAppearance="?attr/textAppearanceBodyMedium" />
+
+  </LinearLayout>
+
+</androidx.core.widget.NestedScrollView>

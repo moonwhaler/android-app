@@ -7,12 +7,12 @@ import com.google.gson.Gson
 import com.nordinary.hush.data.AppDatabase
 import com.nordinary.hush.data.models.UserSoundDto
 import com.nordinary.hush.engine.SoundCatalog
+import com.nordinary.hush.engine.SoundLibrary
 import com.nordinary.hush.engine.source.recorded.ClipSource
 import com.nordinary.hush.models.Preset
 import com.nordinary.hush.models.SoundGroup
 import com.nordinary.hush.models.Text
 import com.nordinary.hush.models.toRoomDto
-import com.nordinary.hush.useraudio.EncodedSound
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -24,6 +24,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.File
+import java.io.IOException
 
 @RunWith(RobolectricTestRunner::class)
 class UserSoundRepositoryTest {
@@ -39,11 +40,11 @@ class UserSoundRepositoryTest {
   }
 
   @Test
-  fun save_movesTheFileAndListsTheSound() = runTest {
+  fun add_listsTheSound() = runTest {
     val id = save("Rain", UserSoundDto.Kind.IMPORT, "rain.mp3")
     val entry = repository.entries().first().single()
     assertEquals(id, entry.info.id)
-    assertTrue(id.startsWith(UserSoundRepository.ID_PREFIX))
+    assertTrue(id.startsWith(SoundLibrary.USER_ID_PREFIX))
     assertEquals(SoundGroup.USER, entry.info.group)
     assertEquals(Text.Plain("Rain"), entry.info.name)
     assertEquals(listOf("rain.mp3"), (entry.info.description as Text.Res).args)
@@ -52,6 +53,32 @@ class UserSoundRepositoryTest {
     assertEquals(96_000, bed.clip.frames)
     assertEquals(4_800, bed.crossfadeFrames)
     assertTrue(soundFile().isFile)
+  }
+
+  @Test
+  fun add_deletesTheFileWhenWritingFails() = runTest {
+    var written: File? = null
+    val result = runCatching {
+      repository.add("Rain", UserSoundDto.Kind.IMPORT, null, 4_800) { file ->
+        written = file.apply { writeBytes(ByteArray(16)) }
+        throw IOException("encoder failed")
+      }
+    }
+
+    assertTrue(result.exceptionOrNull() is IOException)
+    assertFalse(requireNotNull(written).exists())
+    assertTrue(repository.entries().first().isEmpty())
+  }
+
+  @Test
+  fun add_deletesFilesWithoutSound() = runTest {
+    val id = save("Rain", UserSoundDto.Kind.IMPORT, null)
+    val kept = soundFile()
+    val orphan = File(kept.parentFile, "orphan.ogg").apply { writeBytes(ByteArray(16)) }
+    save("Storm", UserSoundDto.Kind.IMPORT, null)
+    assertFalse(orphan.exists())
+    assertTrue(kept.exists())
+    assertTrue(repository.entries().first().any { it.info.id == id })
   }
 
   @Test
@@ -85,7 +112,9 @@ class UserSoundRepositoryTest {
   }
 
   private suspend fun save(name: String, kind: UserSoundDto.Kind, sourceName: String?): String {
-    val file = repository.createFile().apply { writeBytes(ByteArray(16)) }
-    return repository.save(name, kind, sourceName, EncodedSound(file, 96_000, 4_800, 2))
+    return repository.add(name, kind, sourceName, 4_800) { file ->
+      file.writeBytes(ByteArray(16))
+      96_000
+    }
   }
 }

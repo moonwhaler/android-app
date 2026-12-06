@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 3,
-    "identityHash": "fc71c229cec517b8be1d48fecc8107bb",
+    "identityHash": "2a8659c1f78d5047b2c74651b3949a08",
     "entities": [
       {
         "tableName": "alarm",
@@ -88,7 +88,7 @@
       },
       {
         "tableName": "user_sound",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `kind` TEXT NOT NULL, `sourceName` TEXT, `fileName` TEXT NOT NULL, `frames` INTEGER NOT NULL, `crossfadeFrames` INTEGER NOT NULL, `channels` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `kind` TEXT NOT NULL, `sourceName` TEXT, `fileName` TEXT NOT NULL, `frames` INTEGER NOT NULL, `crossfadeFrames` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -132,12 +132,6 @@
             "notNull": true
           },
           {
-            "fieldPath": "channels",
-            "columnName": "channels",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
             "fieldPath": "createdAt",
             "columnName": "createdAt",
             "affinity": "INTEGER",
@@ -154,7 +148,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'fc71c229cec517b8be1d48fecc8107bb')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '2a8659c1f78d5047b2c74651b3949a08')"
     ]
   }
 }

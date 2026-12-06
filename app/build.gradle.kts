@@ -1,3 +1,14 @@
+fun packIndexUrl(debugOverride: Boolean = false): String {
+  val override = providers.gradleProperty("hush.packIndexUrl").orNull
+  return if (debugOverride &&
+    override != null
+  ) {
+    override
+  } else {
+    "https://raw.githubusercontent.com/moonwhaler/hush-sounds/main/index.json"
+  }
+}
+
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.ksp)
@@ -17,6 +28,7 @@ android {
     versionCode = 1
     versionName = "0.1.0"
     testInstrumentationRunner = "com.nordinary.hush.InstrumentedTestRunner"
+    buildConfigField("String", "PACK_INDEX_URL", "\"${packIndexUrl()}\"")
   }
 
   signingConfigs {
@@ -41,6 +53,10 @@ android {
   }
 
   buildTypes {
+    debug {
+      buildConfigField("String", "PACK_INDEX_URL", "\"${packIndexUrl(debugOverride = true)}\"")
+    }
+
     release {
       isMinifyEnabled = true
       isShrinkResources = true
@@ -123,6 +139,7 @@ dependencies {
   testImplementation(libs.junit)
   testImplementation(libs.kotlinx.coroutines.test)
   testImplementation(libs.mockk.jvm)
+  testImplementation(libs.mockwebserver)
   testImplementation(libs.robolectric)
 
   kspAndroidTest(libs.hilt.compiler)

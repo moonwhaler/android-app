@@ -32,7 +32,7 @@ class UserSoundRepositoryTest {
   private val context = ApplicationProvider.getApplicationContext<Context>()
   private val gson = Gson()
   private val db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).allowMainThreadQueries().build()
-  private val repository = UserSoundRepository(context, db, gson)
+  private val repository = UserSoundRepository(context, db, PresetSoundRemover(context, db, gson))
 
   @After
   fun tearDown() {
@@ -96,7 +96,12 @@ class UserSoundRepositoryTest {
     val alone = Preset("alone", "Alone", sortedMapOf(id to 1F))
     val other = Preset("other", "Other", sortedMapOf("noise.white" to 1F))
     listOf(mixed, alone, other).forEach { db.presets().save(it.toRoomDto(gson)) }
-    assertEquals(setOf("mixed", "alone"), repository.presetsUsing(id).map { it.id }.toSet())
+    assertEquals(
+      setOf("mixed", "alone"),
+      PresetSoundRemover(context, db, gson).presetsUsing(setOf(id)).map {
+        it.id
+      }.toSet(),
+    )
 
     assertEquals(listOf("alone"), repository.delete(id))
     assertTrue(repository.entries().first().isEmpty())

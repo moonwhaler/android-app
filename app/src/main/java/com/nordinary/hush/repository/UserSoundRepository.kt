@@ -1,9 +1,6 @@
 package com.nordinary.hush.repository
 
 import android.content.Context
-import androidx.core.content.pm.ShortcutManagerCompat
-import androidx.room.withTransaction
-import com.google.gson.Gson
 import com.nordinary.hush.R
 import com.nordinary.hush.data.AppDatabase
 import com.nordinary.hush.data.models.UserSoundDto
@@ -13,12 +10,9 @@ import com.nordinary.hush.engine.source.recorded.BedSpec
 import com.nordinary.hush.engine.source.recorded.ClipRef
 import com.nordinary.hush.engine.source.recorded.ClipSource
 import com.nordinary.hush.engine.source.recorded.RecordedSpec
-import com.nordinary.hush.models.Preset
 import com.nordinary.hush.models.SoundGroup
 import com.nordinary.hush.models.SoundInfo
 import com.nordinary.hush.models.Text
-import com.nordinary.hush.models.toDomainEntity
-import com.nordinary.hush.models.toRoomDto
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -37,9 +31,9 @@ import javax.inject.Singleton
  */
 @Singleton
 class UserSoundRepository @Inject constructor(
-  @ApplicationContext private val context: Context,
+  @ApplicationContext context: Context,
   private val appDb: AppDatabase,
-  private val gson: Gson,
+  private val presetSoundRemover: PresetSoundRemover,
 ) {
 
   private val dir = File(context.filesDir, DIRECTORY)
@@ -93,13 +87,6 @@ class UserSoundRepository @Inject constructor(
   }
 
   /**
-   * @return the saved presets that contain the sound with [id].
-   */
-  suspend fun presetsUsing(id: String): List<Preset> {
-    return appDb.presets().list().map { it.toDomainEntity(gson) }.filter { id in it.soundStates }
-  }
-
-  /**
    * Deletes the sound with [id] and removes it from the saved presets. Presets that contain no
    * other sound are deleted with their shortcuts. Runs to the end once started, even if the caller
    * is cancelled.
@@ -108,24 +95,8 @@ class UserSoundRepository @Inject constructor(
    */
   suspend fun delete(id: String): List<String> = withContext(NonCancellable) {
     val sound = appDb.userSounds().getById(id) ?: return@withContext emptyList()
-    val deletedPresetIds = appDb.withTransaction {
-      val deleted = mutableListOf<String>()
-      presetsUsing(id).forEach { preset ->
-        val soundStates = preset.soundStates.filterKeys { it != id }
-        if (soundStates.isEmpty()) {
-          appDb.presets().deleteById(preset.id)
-          deleted += preset.id
-        } else {
-          appDb.presets().save(preset.copy(soundStates = soundStates.toSortedMap()).toRoomDto(gson))
-        }
-      }
-
-      appDb.userSounds().deleteById(id)
-      deleted
-    }
-
+    val deletedPresetIds = presetSoundRemover.removeSounds(setOf(id)) { appDb.userSounds().deleteById(id) }
     File(dir, sound.fileName).delete()
-    ShortcutManagerCompat.removeDynamicShortcuts(context, deletedPresetIds)
     deletedPresetIds
   }
 

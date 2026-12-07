@@ -79,6 +79,7 @@ import android.graphics.Color as AndroidColor
 internal fun AppearancePage(viewModel: SettingsViewModel) {
   val appearance by viewModel.appearance.collectAsStateWithLifecycle()
   val startTab by viewModel.startTab.collectAsStateWithLifecycle()
+  val introEnabled by viewModel.introEnabled.collectAsStateWithLifecycle()
   val dark = isDarkTheme(appearance)
   val context = LocalContext.current
   var editingTime by rememberSaveable { mutableStateOf<Boolean?>(null) }
@@ -192,6 +193,15 @@ internal fun AppearancePage(viewModel: SettingsViewModel) {
           )
         },
         onSelect = viewModel::setStartTab,
+      )
+    }
+
+    row {
+      SwitchRow(
+        title = stringResource(R.string.intro),
+        summary = stringResource(R.string.intro_summary),
+        checked = introEnabled,
+        onCheckedChange = viewModel::setIntroEnabled,
       )
     }
   }

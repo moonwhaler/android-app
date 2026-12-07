@@ -12,7 +12,10 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nordinary.hush.R
 import com.nordinary.hush.repository.PresetRepository
@@ -20,6 +23,7 @@ import com.nordinary.hush.repository.SettingsRepository
 import com.nordinary.hush.repository.SettingsRepository.HomeTab
 import com.nordinary.hush.service.SoundPlaybackService
 import com.nordinary.hush.ui.HushApp
+import com.nordinary.hush.ui.intro.Intro
 import com.nordinary.hush.ui.nav.LaunchRequest
 import com.nordinary.hush.ui.theme.HushTheme
 import com.nordinary.hush.ui.theme.ThemeMode
@@ -48,6 +52,7 @@ class MainActivity : ComponentActivity() {
     if (savedInstanceState == null) handleIntent(intent)
     val initialTab = settingsRepository.launchTab()
     val requests = launchRequests.receiveAsFlow()
+    val playIntro = savedInstanceState == null && settingsRepository.isIntroEnabled()
     setContent {
       val appearanceFlow = remember { settingsRepository.appearanceFlow() }
       val appearance by appearanceFlow.collectAsStateWithLifecycle(settingsRepository.appearance())
@@ -70,6 +75,9 @@ class MainActivity : ComponentActivity() {
       HushTheme(appearance) {
         HushApp(initialTab = initialTab, launchRequests = requests)
       }
+
+      var introRunning by rememberSaveable { mutableStateOf(playIntro) }
+      if (introRunning) Intro(onFinished = { introRunning = false })
     }
   }
 

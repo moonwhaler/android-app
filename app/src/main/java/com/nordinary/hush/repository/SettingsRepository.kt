@@ -272,6 +272,16 @@ class SettingsRepository @Inject constructor(
     return prefs.keyFlow(KEY_START_TAB).map { startTab() }
   }
 
+  fun isIntroEnabled(): Boolean = prefs.getBoolean(KEY_INTRO, true)
+
+  fun introEnabledFlow(): Flow<Boolean> {
+    return prefs.keyFlow(KEY_INTRO).map { isIntroEnabled() }
+  }
+
+  fun setIntroEnabled(enabled: Boolean) {
+    prefs.edit { putBoolean(KEY_INTRO, enabled) }
+  }
+
   fun setStartTab(tab: StartTab) {
     prefs.edit { putString(KEY_START_TAB, tab.name) }
   }
@@ -409,6 +419,7 @@ class SettingsRepository @Inject constructor(
     private const val KEY_NIGHT_START = "night_window_start"
     private const val KEY_NIGHT_END = "night_window_end"
     private const val KEY_START_TAB = "start_tab"
+    private const val KEY_INTRO = "intro"
     private const val KEY_LAST_TAB = "last_tab"
     private const val KEY_FAVOURITE_SOUNDS = "favourite_sounds"
     private const val KEY_COLLAPSED_GROUPS = "collapsed_sound_groups"

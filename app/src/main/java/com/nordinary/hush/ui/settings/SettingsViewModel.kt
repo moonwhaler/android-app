@@ -61,6 +61,8 @@ class SettingsViewModel @Inject constructor(
 
   val appearance = settings.appearanceFlow().stateIn(viewModelScope, SharingStarted.Eagerly, settings.appearance())
   val startTab = settings.startTabFlow().stateIn(viewModelScope, SharingStarted.Eagerly, settings.startTab())
+  val introEnabled = settings.introEnabledFlow()
+    .stateIn(viewModelScope, SharingStarted.Eagerly, settings.isIntroEnabled())
   val playback = settings.playbackFlow().stateIn(viewModelScope, SharingStarted.Eagerly, null)
   val alarms = settings.alarmsFlow().stateIn(viewModelScope, SharingStarted.Eagerly, null)
   val freesoundApiKey = settings.freesoundApiKeyFlow()
@@ -90,6 +92,8 @@ class SettingsViewModel @Inject constructor(
   fun setNightWindow(window: NightWindow) = settings.setNightWindow(window)
 
   fun setStartTab(tab: SettingsRepository.StartTab) = settings.setStartTab(tab)
+
+  fun setIntroEnabled(enabled: Boolean) = settings.setIntroEnabled(enabled)
 
   fun setInt(@StringRes key: Int, value: Int) = settings.setInt(key, value)
 

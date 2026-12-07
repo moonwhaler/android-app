@@ -244,6 +244,8 @@
     <string name="freesound">Freesound</string>
     <string name="hide_key">Schlüssel verbergen</string>
     <string name="ignore_audio_focus_changes_summary">Weiterspielen, wenn andere Apps Audio abspielen oder ein Anruf eingeht</string>
+    <string name="intro">Intro-Animation</string>
+    <string name="intro_summary">Zeichnet das Logo beim Start der App</string>
     <string name="key_works">Freesound hat den Schlüssel akzeptiert</string>
     <string name="last_used">Zuletzt verwendet</string>
     <string name="minutes_value">%1$d\u00A0min</string>

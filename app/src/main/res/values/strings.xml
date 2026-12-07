@@ -244,6 +244,8 @@
     <string name="freesound">Freesound</string>
     <string name="hide_key">Hide key</string>
     <string name="ignore_audio_focus_changes_summary">Keep playing when other apps play audio or a call comes in</string>
+    <string name="intro">Intro animation</string>
+    <string name="intro_summary">Draws the logo when the app starts</string>
     <string name="key_works">Freesound accepted the key</string>
     <string name="last_used">Last used</string>
     <string name="minutes_value">%1$d\u00A0min</string>

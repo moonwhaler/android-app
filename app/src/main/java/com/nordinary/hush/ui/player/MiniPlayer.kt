@@ -58,7 +58,7 @@ fun MiniPlayer(modifier: Modifier = Modifier, viewModel: PlayerViewModel = hiltV
   val snackbar = LocalSnackbarHostState.current
   val haptics = LocalHapticFeedback.current
   val sheetOpen by viewModel.isSheetOpen.collectAsStateWithLifecycle()
-  val visible = state != SoundPlayerManager.State.STOPPED
+  val visible = state != SoundPlayerManager.State.STOPPED && state != SoundPlayerManager.State.STOPPING
   val playing = state == SoundPlayerManager.State.PLAYING
 
   LaunchedEffect(viewModel) {

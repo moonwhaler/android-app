@@ -201,7 +201,7 @@
     <string name="freesound_api_key">Freesound-API-Schlüssel</string>
     <string name="freesound_api_key_dialog_message">Hush sendet diesen Schlüssel nur an Freesound, zusammen mit Suchen, die du startest. Er bleibt auf diesem Gerät.</string>
     <string name="freesound_api_key_set">Schlüssel gespeichert</string>
-    <string name="freesound_api_key_not_set">Für die Suche auf Freesound nötig</string>
+    <string name="freesound_api_key_not_set">API-Schlüssel fehlt</string>
     <string name="freesound_get_api_key">Freesound-API-Schlüssel holen</string>
     <string name="freesound_get_api_key_summary">Kostenlos mit einem Freesound-Konto; kopiere das Client-Secret in das Feld oben.</string>
     <string name="freesound_search">Freesound durchsuchen</string>

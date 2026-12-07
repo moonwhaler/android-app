@@ -71,6 +71,7 @@ class SettingsScreenTest {
   fun freesoundKeyIsSavedAsTyped() {
     launchSettings().use {
       composeRule.onNodeWithText(string(R.string.online_sources)).performClick()
+      composeRule.onNodeWithText(string(R.string.freesound)).performClick()
       composeRule.onNode(hasSetTextAction()).performTextInput(KEY)
       composeRule.waitUntil(5000) { settings.getFreesoundApiKey() == KEY }
     }

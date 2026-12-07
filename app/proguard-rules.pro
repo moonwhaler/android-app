@@ -12,6 +12,10 @@
 
 # Application classes that will be serialized/deserialized with Gson.
 -keep class com.nordinary.hush.models.** { <fields>; }
+-keep class com.nordinary.hush.packs.PackSource { <fields>; <init>(...); }
+-keep class com.nordinary.hush.packs.PackCatalog$* { <fields>; <init>(...); }
+-keep class com.nordinary.hush.packs.PackManifest$* { <fields>; <init>(...); }
+-keep class com.nordinary.hush.online.FreesoundProvider$* { <fields>; <init>(...); }
 
 # Prevent proguard from stripping interface information from TypeAdapter, TypeAdapterFactory,
 # JsonSerializer, JsonDeserializer instances (so they can be used in @JsonAdapter)

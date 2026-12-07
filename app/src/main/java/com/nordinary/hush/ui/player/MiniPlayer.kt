@@ -2,18 +2,27 @@ package com.nordinary.hush.ui.player
 
 import android.text.format.DateUtils
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledIconButton
@@ -58,7 +67,7 @@ fun MiniPlayer(modifier: Modifier = Modifier, viewModel: PlayerViewModel = hiltV
   val snackbar = LocalSnackbarHostState.current
   val haptics = LocalHapticFeedback.current
   val sheetOpen by viewModel.isSheetOpen.collectAsStateWithLifecycle()
-  val visible = state != SoundPlayerManager.State.STOPPED && state != SoundPlayerManager.State.STOPPING
+  val visible = state.isShown
   val playing = state == SoundPlayerManager.State.PLAYING
 
   LaunchedEffect(viewModel) {
@@ -120,6 +129,45 @@ fun MiniPlayer(modifier: Modifier = Modifier, viewModel: PlayerViewModel = hiltV
     PlayerSheet(viewModel, remaining, onDismiss = viewModel::closeSheet)
   }
 }
+
+/**
+ * The player as a pane beside the tabs on wide screens, shown while sounds play or are paused.
+ */
+@Composable
+fun PlayerPanel(modifier: Modifier = Modifier, viewModel: PlayerViewModel = hiltViewModel()) {
+  val state by viewModel.state.collectAsStateWithLifecycle()
+  val stopAt by viewModel.stopAtMillis.collectAsStateWithLifecycle()
+  val remaining = rememberRemainingMillis(stopAt)
+  val snackbar = LocalSnackbarHostState.current
+
+  LaunchedEffect(viewModel) {
+    viewModel.messages.collect { snackbar.showSnackbar(it) }
+  }
+
+  AnimatedVisibility(
+    visible = state.isShown,
+    enter = expandHorizontally() + fadeIn(),
+    exit = shrinkHorizontally() + fadeOut(),
+    modifier = modifier,
+  ) {
+    Surface(
+      shape = RoundedCornerShape(28.dp),
+      color = MaterialTheme.colorScheme.surfaceContainerLow,
+      modifier = Modifier
+        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.End))
+        .padding(12.dp)
+        .width(PANEL_WIDTH)
+        .fillMaxHeight(),
+    ) {
+      PlayerContent(viewModel, remaining, Modifier.padding(top = 24.dp))
+    }
+  }
+}
+
+private val PANEL_WIDTH = 400.dp
+
+private val SoundPlayerManager.State.isShown: Boolean
+  get() = this != SoundPlayerManager.State.STOPPED && this != SoundPlayerManager.State.STOPPING
 
 /**
  * "Paused" or the number of sounds, followed by the time left on the sleep timer when one runs.

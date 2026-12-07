@@ -63,12 +63,25 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 
 /**
+ * The player as a bottom sheet.
+ */
+@Composable
+internal fun PlayerSheet(viewModel: PlayerViewModel, remainingMillis: Long?, onDismiss: () -> Unit) {
+  ModalBottomSheet(
+    onDismissRequest = onDismiss,
+    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+  ) {
+    PlayerContent(viewModel, remainingMillis, Modifier.navigationBarsPadding())
+  }
+}
+
+/**
  * The playing mix: playback controls, main volume, each sound's volume with mute and remove, the sleep timer, the
  * output device, a random mix and saving the mix as a preset.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun PlayerSheet(viewModel: PlayerViewModel, remainingMillis: Long?, onDismiss: () -> Unit) {
+internal fun PlayerContent(viewModel: PlayerViewModel, remainingMillis: Long?, modifier: Modifier = Modifier) {
   val state by viewModel.state.collectAsStateWithLifecycle()
   val volume by viewModel.volume.collectAsStateWithLifecycle()
   val sounds by viewModel.sounds.collectAsStateWithLifecycle()
@@ -83,161 +96,155 @@ internal fun PlayerSheet(viewModel: PlayerViewModel, remainingMillis: Long?, onD
   var presetNames by remember { mutableStateOf<Set<String>?>(null) }
   var infoSound by remember { mutableStateOf<SoundInfo?>(null) }
 
-  ModalBottomSheet(
-    onDismissRequest = onDismiss,
-    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+  Column(
+    modifier
+      .verticalScroll(rememberScrollState())
+      .padding(bottom = 16.dp),
   ) {
-    Column(
-      Modifier
-        .verticalScroll(rememberScrollState())
-        .navigationBarsPadding()
-        .padding(bottom = 16.dp),
-    ) {
-      Row(Modifier.padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1F)) {
-          Text(
-            text = editedPreset?.name ?: presetName ?: stringResource(R.string.unsaved_preset),
-            style = MaterialTheme.typography.headlineSmall,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-          )
+    Row(Modifier.padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+      Column(Modifier.weight(1F)) {
+        Text(
+          text = editedPreset?.name ?: presetName ?: stringResource(R.string.unsaved_preset),
+          style = MaterialTheme.typography.headlineSmall,
+          maxLines = 2,
+          overflow = TextOverflow.Ellipsis,
+        )
 
-          Text(
-            text = playerStatus(state, sounds.size, remainingMillis),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
+        Text(
+          text = playerStatus(state, sounds.size, remainingMillis),
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
 
-        FilledTonalIconButton(onClick = viewModel::stop) {
-          Icon(painterResource(R.drawable.sym_stop_fill), contentDescription = stringResource(R.string.stop))
-        }
+      FilledTonalIconButton(onClick = viewModel::stop) {
+        Icon(painterResource(R.drawable.sym_stop_fill), contentDescription = stringResource(R.string.stop))
+      }
 
-        Spacer(Modifier.width(8.dp))
-        FilledIconButton(
-          onClick = {
-            haptics.performHapticFeedback(if (playing) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
-            viewModel.togglePlayback()
-          },
-          shapes = IconButtonDefaults.shapes(),
-          modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()),
-        ) {
-          Icon(
-            painterResource(if (playing) R.drawable.sym_pause_fill else R.drawable.sym_play_arrow_fill),
-            contentDescription = stringResource(if (playing) R.string.pause else R.string.play),
-            modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
+      Spacer(Modifier.width(8.dp))
+      FilledIconButton(
+        onClick = {
+          haptics.performHapticFeedback(if (playing) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
+          viewModel.togglePlayback()
+        },
+        shapes = IconButtonDefaults.shapes(),
+        modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()),
+      ) {
+        Icon(
+          painterResource(if (playing) R.drawable.sym_pause_fill else R.drawable.sym_play_arrow_fill),
+          contentDescription = stringResource(if (playing) R.string.pause else R.string.play),
+          modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
+        )
+      }
+    }
+
+    VolumeRow(
+      label = stringResource(R.string.main_volume),
+      icon = R.drawable.sym_volume_up,
+      volume = volume,
+      onChange = viewModel::setVolume,
+      modifier = Modifier.padding(start = 12.dp, end = 24.dp, top = 16.dp),
+    )
+
+    RowGroup(title = stringResource(R.string.sounds), rowColor = RowGroupDefaults.sheetRowColor) {
+      sounds.forEach { sound ->
+        row {
+          val name = context.getString(sound.info.name)
+          VolumeRow(
+            label = name,
+            icon = if (sound.muted) R.drawable.sym_volume_off else sound.info.iconRes,
+            volume = sound.volume,
+            onChange = { viewModel.setSoundVolume(sound.info.id, it) },
+            iconDescription = stringResource(if (sound.muted) R.string.unmute_sound else R.string.mute_sound, name),
+            onIconClick = { viewModel.setSoundMuted(sound.info.id, !sound.muted) },
+            enabled = !sound.muted,
+            showLabel = true,
+            trailing = {
+              IconButton(onClick = { infoSound = sound.info }) {
+                Icon(painterResource(R.drawable.sym_info), stringResource(R.string.sound_info, name))
+              }
+
+              IconButton(onClick = { viewModel.remove(sound.info.id) }) {
+                Icon(painterResource(R.drawable.sym_close), stringResource(R.string.remove_sound, name))
+              }
+            },
+            modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 4.dp),
           )
         }
       }
+    }
 
-      VolumeRow(
-        label = stringResource(R.string.main_volume),
-        icon = R.drawable.sym_volume_up,
-        volume = volume,
-        onChange = viewModel::setVolume,
-        modifier = Modifier.padding(start = 12.dp, end = 24.dp, top = 16.dp),
-      )
+    RowGroup(title = stringResource(R.string.sleep_timer), rowColor = RowGroupDefaults.sheetRowColor) {
+      row {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) {
+          if (remainingMillis != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+              Text(
+                text = stringResource(R.string.stops_in, formatRemaining(remainingMillis)),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1F),
+              )
 
-      RowGroup(title = stringResource(R.string.sounds), rowColor = RowGroupDefaults.sheetRowColor) {
-        sounds.forEach { sound ->
-          row {
-            val name = context.getString(sound.info.name)
-            VolumeRow(
-              label = name,
-              icon = if (sound.muted) R.drawable.sym_volume_off else sound.info.iconRes,
-              volume = sound.volume,
-              onChange = { viewModel.setSoundVolume(sound.info.id, it) },
-              iconDescription = stringResource(if (sound.muted) R.string.unmute_sound else R.string.mute_sound, name),
-              onIconClick = { viewModel.setSoundMuted(sound.info.id, !sound.muted) },
-              enabled = !sound.muted,
-              showLabel = true,
-              trailing = {
-                IconButton(onClick = { infoSound = sound.info }) {
-                  Icon(painterResource(R.drawable.sym_info), stringResource(R.string.sound_info, name))
-                }
+              TextButton(onClick = { viewModel.extendStop(PlayerViewModel.TIMER_EXTENSION) }) {
+                Text(stringResource(R.string.sleep_timer_add_five))
+              }
 
-                IconButton(onClick = { viewModel.remove(sound.info.id) }) {
-                  Icon(painterResource(R.drawable.sym_close), stringResource(R.string.remove_sound, name))
-                }
-              },
-              modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 4.dp),
+              TextButton(onClick = viewModel::clearStop) { Text(stringResource(R.string.sleep_timer_off)) }
+            }
+          }
+
+          FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PlayerViewModel.TIMER_PRESETS.forEach { duration ->
+              AssistChip(onClick = { viewModel.scheduleStop(duration) }, label = { Text(formatDuration(duration)) })
+            }
+
+            AssistChip(
+              onClick = { customTimer = true },
+              label = { Text(stringResource(R.string.sleep_timer_custom)) },
+              leadingIcon = { Icon(painterResource(R.drawable.sym_timer), null, Modifier.size(18.dp)) },
             )
           }
         }
       }
+    }
 
-      RowGroup(title = stringResource(R.string.sleep_timer), rowColor = RowGroupDefaults.sheetRowColor) {
-        row {
-          Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) {
-            if (remainingMillis != null) {
-              Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                  text = stringResource(R.string.stops_in, formatRemaining(remainingMillis)),
-                  style = MaterialTheme.typography.titleMedium,
-                  modifier = Modifier.weight(1F),
-                )
+    RowGroup(title = stringResource(R.string.output), rowColor = RowGroupDefaults.sheetRowColor) {
+      row {
+        ActionRow(
+          title = output.name ?: stringResource(R.string.output_this_phone),
+          icon = output.icon,
+          onClick = { openOutputSwitcher(context) },
+          trailing = { Icon(painterResource(R.drawable.sym_chevron_right), contentDescription = null) },
+        )
+      }
+    }
 
-                TextButton(onClick = { viewModel.extendStop(PlayerViewModel.TIMER_EXTENSION) }) {
-                  Text(stringResource(R.string.sleep_timer_add_five))
-                }
-
-                TextButton(onClick = viewModel::clearStop) { Text(stringResource(R.string.sleep_timer_off)) }
-              }
-            }
-
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-              PlayerViewModel.TIMER_PRESETS.forEach { duration ->
-                AssistChip(onClick = { viewModel.scheduleStop(duration) }, label = { Text(formatDuration(duration)) })
-              }
-
-              AssistChip(
-                onClick = { customTimer = true },
-                label = { Text(stringResource(R.string.sleep_timer_custom)) },
-                leadingIcon = { Icon(painterResource(R.drawable.sym_timer), null, Modifier.size(18.dp)) },
-              )
-            }
-          }
-        }
+    Row(
+      Modifier.padding(horizontal = 24.dp).padding(top = 24.dp),
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      val saveAsPreset = @Composable {
+        Icon(painterResource(R.drawable.sym_playlist_add), contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(R.string.save_as_preset))
       }
 
-      RowGroup(title = stringResource(R.string.output), rowColor = RowGroupDefaults.sheetRowColor) {
-        row {
-          ActionRow(
-            title = output.name ?: stringResource(R.string.output_this_phone),
-            icon = output.icon,
-            onClick = { openOutputSwitcher(context) },
-            trailing = { Icon(painterResource(R.drawable.sym_chevron_right), contentDescription = null) },
-          )
-        }
-      }
-
-      Row(
-        Modifier.padding(horizontal = 24.dp).padding(top = 24.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-      ) {
-        val saveAsPreset = @Composable {
-          Icon(painterResource(R.drawable.sym_playlist_add), contentDescription = null, modifier = Modifier.size(18.dp))
+      val saveEnabled = presetName == null && sounds.isNotEmpty()
+      val askName: () -> Unit = { scope.launch { presetNames = viewModel.presetNames() } }
+      if (editedPreset == null) {
+        FilledTonalButton(onClick = viewModel::playRandomMix) {
+          Icon(painterResource(R.drawable.sym_shuffle), contentDescription = null, modifier = Modifier.size(18.dp))
           Spacer(Modifier.width(8.dp))
-          Text(stringResource(R.string.save_as_preset))
+          Text(stringResource(R.string.random_mix))
         }
 
-        val saveEnabled = presetName == null && sounds.isNotEmpty()
-        val askName: () -> Unit = { scope.launch { presetNames = viewModel.presetNames() } }
-        if (editedPreset == null) {
-          FilledTonalButton(onClick = viewModel::playRandomMix) {
-            Icon(painterResource(R.drawable.sym_shuffle), contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.random_mix))
-          }
-
-          Button(onClick = askName, enabled = saveEnabled) { saveAsPreset() }
-        } else {
-          FilledTonalButton(onClick = askName, enabled = saveEnabled) { saveAsPreset() }
-          Button(onClick = { viewModel.saveEditedPreset() }, enabled = saveEnabled) {
-            Icon(painterResource(R.drawable.sym_check), contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.save_changes))
-          }
+        Button(onClick = askName, enabled = saveEnabled) { saveAsPreset() }
+      } else {
+        FilledTonalButton(onClick = askName, enabled = saveEnabled) { saveAsPreset() }
+        Button(onClick = { viewModel.saveEditedPreset() }, enabled = saveEnabled) {
+          Icon(painterResource(R.drawable.sym_check), contentDescription = null, modifier = Modifier.size(18.dp))
+          Spacer(Modifier.width(8.dp))
+          Text(stringResource(R.string.save_changes))
         }
       }
     }

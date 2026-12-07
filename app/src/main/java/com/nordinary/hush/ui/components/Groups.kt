@@ -48,7 +48,7 @@ private val INNER_CORNER = 6.dp
 
 object RowGroupDefaults {
   /**
-   * The row colour of groups on a bottom sheet, which stands out from the sheet in every theme.
+   * The row colour of groups on a bottom sheet or the player panel, which stands out from them in every theme.
    */
   val sheetRowColor: Color
     @Composable get() = MaterialTheme.colorScheme.surfaceContainerHighest

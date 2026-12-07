@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -160,13 +161,15 @@ fun SoundsTab(
       }
     }
 
+    val addSoundsLabel = stringResource(R.string.add_sounds)
     ExtendedFloatingActionButton(
       onClick = { showAddSheet = true },
       expanded = fabExpanded,
       icon = { Icon(painterResource(R.drawable.sym_add), contentDescription = null) },
-      text = { Text(stringResource(R.string.add_sounds)) },
+      text = { Text(addSoundsLabel) },
       modifier = Modifier
         .align(Alignment.BottomEnd)
+        .semantics { contentDescription = addSoundsLabel }
         .padding(end = 16.dp, bottom = contentPadding.calculateBottomPadding() + 16.dp),
     )
   }

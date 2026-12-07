@@ -194,13 +194,15 @@ fun AlarmsTab(
       }
     }
 
+    val addAlarmLabel = stringResource(R.string.add_alarm)
     ExtendedFloatingActionButton(
       onClick = ::addAlarm,
       expanded = fabExpanded,
       icon = { Icon(painterResource(R.drawable.sym_add), contentDescription = null) },
-      text = { Text(stringResource(R.string.add_alarm)) },
+      text = { Text(addAlarmLabel) },
       modifier = Modifier
         .align(Alignment.BottomEnd)
+        .semantics { contentDescription = addAlarmLabel }
         .padding(end = 16.dp, bottom = contentPadding.calculateBottomPadding() + 16.dp),
     )
   }

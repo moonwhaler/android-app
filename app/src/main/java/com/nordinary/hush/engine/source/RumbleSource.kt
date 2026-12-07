@@ -12,10 +12,9 @@ import kotlin.math.tanh
 
 /**
  * Distant thunder. A low bed of brown noise carries rolls that swell over a few seconds and fade
- * slowly, every 8 to 25 seconds. Every 30 to 90 seconds thunder strikes: three to six peaks that
- * follow each other within a few seconds, bright at first and darker as they roll away; close
- * strikes open with a crack. Soft saturation adds overtones of the low end, so the rumble stays
- * audible on small speakers.
+ * slowly, every 8 to 25 seconds. Every 10 to 20 seconds a soft thunder strike swells within a
+ * second and rolls away over a few seconds, a little brighter at first. Soft saturation adds
+ * overtones of the low end, so the rumble stays audible on small speakers.
  */
 class RumbleSource(private val sampleRate: Int, seed: Long) : Generator(sampleRate) {
 
@@ -50,7 +49,7 @@ class RumbleSource(private val sampleRate: Int, seed: Long) : Generator(sampleRa
     val swell = roll * (0.6F + 0.4F * flutter.tick())
     val strike = thunder.tick()
     val bodyCutoff = 300F + 500F * swell
-    val thunderCutoff = 250F + 1500F * thunder.brightness
+    val thunderCutoff = 250F + 800F * thunder.brightness
     left.control(bodyCutoff, BED + swell, thunderCutoff, strike)
     right.control(bodyCutoff, BED + swell, thunderCutoff, strike)
   }
@@ -63,66 +62,36 @@ class RumbleSource(private val sampleRate: Int, seed: Long) : Generator(sampleRa
   }
 
   /**
-   * The envelope of thunder strikes: each strike is a series of peaks with their own attack and
-   * decay, and a brightness that fades over the strike.
+   * The envelope of a thunder strike: a single swell with its own attack and decay, and a
+   * brightness that fades over the strike.
    */
   private inner class Thunder(private val rng: Rng) {
-    private val delay = IntArray(MAX_PEAKS)
-    private val age = IntArray(MAX_PEAKS)
-    private val attack = IntArray(MAX_PEAKS)
-    private val decay = FloatArray(MAX_PEAKS)
-    private val amplitude = FloatArray(MAX_PEAKS)
-    private val active = BooleanArray(MAX_PEAKS)
     private val brightnessDecay = exp(-1F / (BRIGHTNESS_SECONDS * controlRate))
-    private var ticksUntilStrike = (rng.nextFloat(10F, 40F) * controlRate).toInt()
+    private var ticksUntilStrike = (rng.nextFloat(5F, 15F) * controlRate).toInt()
+    private var age = 0
+    private var attack = 1
+    private var decay = 0F
+    private var amplitude = 0F
 
     var brightness = 0F
       private set
 
     fun tick(): Float {
       if (--ticksUntilStrike <= 0) {
-        strike()
-        ticksUntilStrike = (rng.nextFloat(30F, 90F) * controlRate).toInt()
+        age = 0
+        attack = (rng.nextFloat(0.3F, 0.8F) * controlRate).toInt()
+        decay = 1F / (rng.nextFloat(1.5F, 3.5F) * controlRate)
+        amplitude = rng.nextFloat(0.3F, 0.6F)
+        brightness = rng.nextFloat(0.2F, 0.5F)
+        ticksUntilStrike = (rng.nextFloat(10F, 20F) * controlRate).toInt()
       }
 
       brightness *= brightnessDecay
-      var envelope = 0F
-      for (i in 0 until MAX_PEAKS) {
-        if (!active[i]) continue
-        if (delay[i] > 0) {
-          delay[i]--
-          continue
-        }
-
-        val t = age[i]++
-        val value = if (t < attack[i]) {
-          amplitude[i] * t / attack[i]
-        } else {
-          amplitude[i] * exp(-(t - attack[i]) * decay[i])
-        }
-
-        if (t >= attack[i] && value < 0.001F) active[i] = false
-        envelope += value
-      }
-
-      return envelope
-    }
-
-    private fun strike() {
-      val close = rng.nextFloat() < 0.4F
-      val loudness = if (close) rng.nextFloat(0.8F, 1F) else rng.nextFloat(0.4F, 0.7F)
-      brightness = if (close) 1F else 0.35F
-      var start = 0F
-      repeat(rng.nextFloat(3F, 7F).toInt()) { peak ->
-        val i = active.indexOfFirst { !it }
-        if (i < 0) return
-        active[i] = true
-        age[i] = 0
-        delay[i] = (start * controlRate).toInt()
-        attack[i] = ((if (close && peak == 0) 0.02F else rng.nextFloat(0.1F, 0.4F)) * controlRate).toInt()
-        decay[i] = 1F / (rng.nextFloat(0.6F, 2F) * controlRate)
-        amplitude[i] = loudness * (if (peak == 0) 1F else rng.nextFloat(0.4F, 0.9F))
-        start += rng.nextFloat(0.3F, 1.5F)
+      val t = age++
+      return if (t < attack) {
+        amplitude * (1 - cos(PI * t / attack).toFloat()) / 2
+      } else {
+        amplitude * exp(-(t - attack) * decay)
       }
     }
   }
@@ -151,12 +120,11 @@ class RumbleSource(private val sampleRate: Int, seed: Long) : Generator(sampleRa
   }
 
   private companion object {
-    const val GAIN = 0.9905F
+    const val GAIN = 1.028F
     const val BED = 0.3F
     const val BROWN_MIX = 30F
     const val THUNDER_MIX = 0.75F
     const val DRIVE = 4F
-    const val MAX_PEAKS = 8
     const val BRIGHTNESS_SECONDS = 2.5F
 
     // Low frequencies are heard nearly mono, so the channels share half of each other's signal.

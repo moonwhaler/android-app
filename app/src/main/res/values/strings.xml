@@ -138,7 +138,7 @@
     <string name="sound_texture_wind">Wind</string>
     <string name="sound_texture_wind_description">Gusts of wind that swell and settle.</string>
     <string name="sound_texture_rumble">Distant rumble</string>
-    <string name="sound_texture_rumble_description">Distant thunder that swells and fades, with an occasional strike.</string>
+    <string name="sound_texture_rumble_description">Distant thunder that swells and fades, with soft strikes now and then.</string>
     <string name="sound_texture_surf">Surf</string>
     <string name="sound_texture_surf_description">Waves rolling in and washing out on a shore.</string>
     <string name="sound_texture_rain">Rain</string>

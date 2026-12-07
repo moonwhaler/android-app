@@ -66,6 +66,14 @@ class SettingsRepositoryUiTest {
   }
 
   @Test
+  fun intro_isEnabledUntilSwitchedOff() = runTest {
+    assertEquals(true, repository.isIntroEnabled())
+
+    repository.setIntroEnabled(false)
+    assertEquals(false, repository.introEnabledFlow().first())
+  }
+
+  @Test
   fun startTab_migratesPresetsAsHomeScreen() {
     prefs.edit { putBoolean(context.getString(R.string.presets_as_home_screen_key), true) }
     assertEquals(StartTab.PRESETS, repository.startTab())

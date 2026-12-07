@@ -245,6 +245,9 @@
     <string name="intro">Intro animation</string>
     <string name="intro_summary">Draws the logo when the app starts</string>
     <string name="key_works">Freesound accepted the key</string>
+    <string name="language">Language</string>
+    <string name="language_system">System</string>
+    <string name="app_language">App language</string>
     <string name="last_used">Last used</string>
     <string name="minutes_value">%1$d\u00A0min</string>
     <string name="navigate_up">Navigate up</string>

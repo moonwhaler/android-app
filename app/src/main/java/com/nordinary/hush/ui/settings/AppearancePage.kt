@@ -1,5 +1,6 @@
 package com.nordinary.hush.ui.settings
 
+import android.os.Build
 import android.text.format.DateFormat
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
@@ -174,6 +175,12 @@ internal fun AppearancePage(viewModel: SettingsViewModel) {
           trailing = { TimeText(appearance.nightWindow.endMinute) },
         )
       }
+    }
+  }
+
+  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+    RowGroup(title = stringResource(R.string.language)) {
+      row { LanguageRow() }
     }
   }
 

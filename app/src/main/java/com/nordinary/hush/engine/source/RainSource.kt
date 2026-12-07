@@ -10,10 +10,10 @@ import kotlin.math.ln
 import kotlin.math.pow
 
 /**
- * Rain built from four layers: a soft wash of distant rain, a dense patter of short clicks from
- * drops hitting surfaces, drops falling into water that ring with a rising pitch, and occasional
- * heavier drops close by with a small splash. The intensity drifts slowly; each channel has its
- * own drops.
+ * Rain built from four layers: a soft wash of distant rain, a dense patter of short, soft clicks
+ * from drops hitting surfaces, a few drops falling into water that ring with a rising pitch, and
+ * occasional heavier drops close by with a small splash. The intensity drifts slowly; each channel
+ * has its own drops, and a high shelf softens the top end.
  */
 class RainSource(private val sampleRate: Int, seed: Long) : Generator(sampleRate) {
 
@@ -35,7 +35,8 @@ class RainSource(private val sampleRate: Int, seed: Long) : Generator(sampleRate
     private val rng = Rng(seed)
     private val pink = PinkChannel(Rng(seed + 1))
     private val washLow = Biquad().apply { setHighPass(sampleRate, 300F, 0.707F) }
-    private val washHigh = Biquad().apply { setLowPass(sampleRate, 4500F, 0.6F) }
+    private val washHigh = Biquad().apply { setLowPass(sampleRate, 3500F, 0.6F) }
+    private val soften = Biquad().apply { setHighShelf(sampleRate, 4000F, -6F) }
     private val patterFilter = Biquad()
     private val splashFilter = Biquad().apply { setLowPass(sampleRate, 2500F, 0.707F) }
     private val bubbles = Array(MAX_BUBBLES) { Bubble() }
@@ -49,13 +50,13 @@ class RainSource(private val sampleRate: Int, seed: Long) : Generator(sampleRate
       if (rng.nextFloat() < patterChance) {
         val a = rng.nextFloat()
         patterEnvelope += 0.1F + 0.9F * a * a * a
-        patterDecay = decayFor(rng.nextFloat(0.0008F, 0.003F))
-        patterFilter.setBandPass(sampleRate, logUniform(800F, 4500F), 1.5F)
+        patterDecay = decayFor(rng.nextFloat(0.0008F, 0.002F))
+        patterFilter.setBandPass(sampleRate, logUniform(600F, 3000F), 1.2F)
       }
 
       if (rng.nextFloat() < amount * PLINK_RATE / sampleRate) {
         val a = rng.nextFloat()
-        startBubble(logUniform(1400F, 4500F), rng.nextFloat(0.003F, 0.012F), 0.15F + 0.5F * a * a)
+        startBubble(logUniform(900F, 2500F), rng.nextFloat(0.003F, 0.008F), 0.1F + 0.3F * a * a)
       }
 
       if (rng.nextFloat() < amount * CLOSE_RATE / sampleRate) {
@@ -73,7 +74,7 @@ class RainSource(private val sampleRate: Int, seed: Long) : Generator(sampleRate
 
       var plinks = 0F
       for (bubble in bubbles) if (bubble.active) plinks += bubble.next()
-      return amount * WASH_MIX * wash + PATTER_MIX * patter + PLINK_MIX * plinks + SPLASH_MIX * splash
+      return soften.process(amount * WASH_MIX * wash + PATTER_MIX * patter + PLINK_MIX * plinks + SPLASH_MIX * splash)
     }
 
     private fun startBubble(frequency: Float, duration: Float, amplitude: Float) {
@@ -119,16 +120,16 @@ class RainSource(private val sampleRate: Int, seed: Long) : Generator(sampleRate
   private fun decayFor(seconds: Float) = exp(-1F / (seconds * sampleRate))
 
   private companion object {
-    const val GAIN = 0.87F
+    const val GAIN = 0.7395F
     const val MAX_BUBBLES = 24
-    const val PATTER_RATE = 300F
-    const val PLINK_RATE = 60F
-    const val CLOSE_RATE = 6F
-    const val WASH_MIX = 0.018F
-    const val PATTER_MIX = 1F
-    const val PLINK_MIX = 0.125F
-    const val SPLASH_MIX = 0.8F
-    const val BUBBLE_RISE = 0.6F
+    const val PATTER_RATE = 1200F
+    const val PLINK_RATE = 6F
+    const val CLOSE_RATE = 3F
+    const val WASH_MIX = 0.05F
+    const val PATTER_MIX = 0.6F
+    const val PLINK_MIX = 0.05F
+    const val SPLASH_MIX = 0.5F
+    const val BUBBLE_RISE = 0.25F
     const val SILENT = 1e-4F
 
     /**

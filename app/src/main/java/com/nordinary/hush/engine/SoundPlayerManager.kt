@@ -133,10 +133,12 @@ class SoundPlayerManager(
   }
 
   /**
-   * Plays the sound identified by the [soundId] parameter. It also resumes all sounds if the
-   * [SoundPlayerManager] is in the [State.PAUSED]. It ignores sounds that don't exist.
+   * Plays the sound identified by the [soundId] parameter, at [DEFAULT_SOUND_VOLUME] unless it has
+   * a volume already. It also resumes all sounds if the [SoundPlayerManager] is in the
+   * [State.PAUSED]. It ignores sounds that don't exist.
    */
   fun playSound(soundId: String) {
+    if (!soundPlayerVolumes.containsKey(soundId)) setSoundVolume(soundId, DEFAULT_SOUND_VOLUME)
     if (!initSoundPlayer(soundId)) {
       Log.w(LOG_TAG, "playSound: ignoring unknown sound $soundId")
       return
@@ -315,6 +317,11 @@ class SoundPlayerManager(
 
   companion object {
     private const val LOG_TAG = "SoundPlayerManager"
+
+    /**
+     * Volume of a sound that starts playing without a volume of its own.
+     */
+    const val DEFAULT_SOUND_VOLUME = 0.5F
 
     /**
      * Audio attributes that the [SoundPlayerManager] should use to perform its playback on the

@@ -96,17 +96,23 @@ class SoundPlayerManagerTest {
 
     manager.playSound("test-sound-id-2")
     val soundPlayer2 = fakeSoundPlayerFactory.builtInstances.getValue("test-sound-id-2")
-    assertEquals(0.8F, soundPlayer2.volume)
-    verify(exactly = 0) { listenerMock.onSoundVolumeChange("test-sound-id-2", any()) }
+    assertEquals(0.8F * SoundPlayerManager.DEFAULT_SOUND_VOLUME, soundPlayer2.volume)
+    verify(exactly = 1) {
+      listenerMock.onSoundVolumeChange("test-sound-id-2", SoundPlayerManager.DEFAULT_SOUND_VOLUME)
+    }
 
-    manager.setSoundVolume("test-sound-id-2", 0.5F)
-    assertEquals(0.8F * 0.5F, soundPlayer2.volume)
-    verify(exactly = 1) { listenerMock.onSoundVolumeChange("test-sound-id-2", 0.5F) }
+    manager.setSoundVolume("test-sound-id-2", 0.3F)
+    assertEquals(0.8F * 0.3F, soundPlayer2.volume)
+    verify(exactly = 1) { listenerMock.onSoundVolumeChange("test-sound-id-2", 0.3F) }
+
+    manager.stopSound("test-sound-id-2")
+    manager.playSound("test-sound-id-2")
+    verify(exactly = 1) { listenerMock.onSoundVolumeChange("test-sound-id-2", 0.3F) }
 
     clearMocks(listenerMock)
     manager.setVolume(0.4F)
     assertEquals(0.4F * 0.6F, soundPlayer1.volume)
-    assertEquals(0.4F * 0.5F, soundPlayer2.volume)
+    assertEquals(0.4F * 0.3F, soundPlayer2.volume)
     verify(exactly = 1) { listenerMock.onSoundPlayerManagerVolumeChange(0.4F) }
     verify(exactly = 0) { listenerMock.onSoundVolumeChange(any(), any()) }
 

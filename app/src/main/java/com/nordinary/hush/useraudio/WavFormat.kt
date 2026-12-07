@@ -40,7 +40,7 @@ data class WavFormat(
       if (input.tag() != "RIFF") return null
       input.intLe()
       if (input.tag() != "WAVE") return null
-      var format: IntArray? = null
+      var format: PcmFormat? = null
       while (true) {
         val tag = input.tag()
         val size = input.intLe().toLong() and 0xFFFFFFFFL
@@ -59,13 +59,15 @@ data class WavFormat(
             input.seek(input.filePointer + BYTE_RATE_AND_ALIGN_BYTES)
             val bits = input.shortLe()
             if (encoding != PCM_ENCODING || channels < 1) return null
-            format = intArrayOf(channels, sampleRate, bits)
+            format = PcmFormat(channels, sampleRate, bits)
           }
         }
 
         input.seek(next)
       }
     }
+
+    private data class PcmFormat(val channels: Int, val sampleRate: Int, val bitsPerSample: Int)
 
     private fun RandomAccessFile.tag() = String(ByteArray(4).also { readFully(it) }, Charsets.US_ASCII)
 

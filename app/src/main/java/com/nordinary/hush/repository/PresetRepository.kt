@@ -37,13 +37,34 @@ class PresetRepository @Inject constructor(
 ) {
 
   /**
-   * Saves the given preset. It overwrites the existing preset with the same id if it exists.
+   * Saves the given preset. It overwrites the existing preset with the same id and keeps its place in
+   * the order; a new preset goes last.
    *
    * @throws IllegalArgumentException if [Preset.id] is missing.
    */
   suspend fun save(preset: Preset) {
     require(preset.id.isNotBlank()) { "preset must contain a valid ID" }
-    appDb.presets().save(preset.toRoomDto(gson))
+    appDb.withTransaction {
+      val presets = appDb.presets()
+      val sortOrder = presets.getById(preset.id)?.sortOrder ?: ((presets.maxSortOrder() ?: -1) + 1)
+      presets.save(preset.toRoomDto(gson, sortOrder))
+    }
+  }
+
+  /**
+   * @return a [Flow] of all saved presets in their order.
+   */
+  fun listFlow(): Flow<List<Preset>> = appDb.presets().listFlow().map { presets ->
+    presets.map { it.toDomainEntity(gson) }
+  }
+
+  /**
+   * Orders the saved presets as [presetIds] lists them.
+   */
+  suspend fun move(presetIds: List<String>) {
+    appDb.withTransaction {
+      presetIds.forEachIndexed { sortOrder, id -> appDb.presets().setSortOrder(id, sortOrder) }
+    }
   }
 
   /**
@@ -97,30 +118,23 @@ class PresetRepository @Inject constructor(
   }
 
   /**
-   * @return the preset that falls next to the [currentPreset] when all saved presets are ordered by
-   * their name. If the [currentPreset] is the last one in succession, it returns the first preset.
+   * @return the preset that follows the [currentPreset] in the presets' order, or the first preset
+   * after the last one. Returns `null` if the [currentPreset] is not saved.
    */
   suspend fun getNextPreset(currentPreset: Preset): Preset? {
-    return (
-      appDb.presets()
-        .getNextOrderedByName(currentPreset.name)
-        ?: appDb.presets().getFirstOrderedByName()
-      )
-      ?.toDomainEntity(gson)
+    val presets = appDb.presets()
+    val sortOrder = presets.getById(currentPreset.id)?.sortOrder ?: return null
+    return (presets.getNext(sortOrder) ?: presets.getFirst())?.toDomainEntity(gson)
   }
 
   /**
-   * @return the preset that falls just before the [currentPreset] when all saved presets are
-   * ordered by their name. If the [currentPreset] is the first one in succession, it returns the
-   * last preset.
+   * @return the preset that precedes the [currentPreset] in the presets' order, or the last preset
+   * before the first one. Returns `null` if the [currentPreset] is not saved.
    */
   suspend fun getPreviousPreset(currentPreset: Preset): Preset? {
-    return (
-      appDb.presets()
-        .getPreviousOrderedByName(currentPreset.name)
-        ?: appDb.presets().getLastOrderedByName()
-      )
-      ?.toDomainEntity(gson)
+    val presets = appDb.presets()
+    val sortOrder = presets.getById(currentPreset.id)?.sortOrder ?: return null
+    return (presets.getPrevious(sortOrder) ?: presets.getLast())?.toDomainEntity(gson)
   }
 
   /**
@@ -152,7 +166,7 @@ class PresetRepository @Inject constructor(
 
   /**
    * Reads and saves the presets from an [InputStream] that has the data that was exported using
-   * [exportTo]. It overwrites any existing presets in the storage.
+   * [exportTo]. It replaces the saved presets and keeps the order of the export.
    */
   @Throws(JsonIOException::class, JsonSyntaxException::class, IllegalArgumentException::class)
   suspend fun importFrom(stream: InputStream): Unit = withContext(appDispatchers.io) {

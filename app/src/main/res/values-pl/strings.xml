@@ -20,8 +20,6 @@
     <string name="volume">Głośność dźwięku</string>
     <string name="delete">Usuń</string>
     <string name="open_context_menu">Otwórz menu kontekstowe</string>
-    <string name="preset_delete_confirmation">Czy na pewno chcesz usunąć %1$s? Tej akcji nie można cofnąć.</string>
-    <string name="preset_deleted">Twoje zapisane ustawienie zostało pomyślnie usunięte!</string>
     <string name="preset_info__description">Możesz łatwo tworzyć własne ustawienia, odtwarzając dźwięki, a następnie zapisując je z biblioteki dźwięków. Po prostu naciśnij przycisk Zapisz i nadaj mu unikalną nazwę.</string>
     <string name="rename">Zmień nazwę</string>
     <string name="auto_sleep_schedule_cancelled">Automatyczny wyłącznik czasowy został anulowany! Aplikacja pozostanie aktywna.</string>
@@ -34,7 +32,6 @@
     <string name="app_description">Skup się, medytuj i zrelaksuj się przy naturalnym, uspokajającym hałasie.</string>
     <string name="notification_channel_default__description">Elementy sterujące odtwarzaniem dźwięku</string>
     <string name="notification_channel_default__name">Odtwarzanie multimediów</string>
-    <string name="pinned_shortcuts_not_supported">Wygląda na to, że twoja aplikacja ekranu głównego nie obsługuje skrótów.</string>
     <string name="add_to_home_screen">Dodaj do ekranu głównego</string>
     <string name="okay">Ok</string>
     <string name="pinned_shortcut_creation_failed">Nie udało się dodać skrótu do ekranu głównego!</string>

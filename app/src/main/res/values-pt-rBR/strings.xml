@@ -21,8 +21,6 @@
     <string name="volume">Volume do som</string>
     <string name="delete">Excluir</string>
     <string name="open_context_menu">Abrir menu de contexto</string>
-    <string name="preset_delete_confirmation">Tem certeza de que deseja excluir %1$s? Você não pode desfazer esta ação.</string>
-    <string name="preset_deleted">Sua predefinição foi excluída com sucesso!</string>
     <string name="preset_info__description">Você pode criar facilmente suas próprias predefinições reproduzindo sons e salvando-os na biblioteca de sons. Basta clicar no botão \"Salvar\" e inserir um nome exclusivo.</string>
     <string name="rename">Renomear</string>
     <string name="auto_sleep_schedule_cancelled">Temporizador cancelado! O aplicativo permanecerá ativo.</string>
@@ -36,7 +34,6 @@
     <string name="notification_channel_default__description">Controles de som</string>
     <string name="notification_channel_default__name">Reprodução de som</string>
     <string name="presets_as_home_screen_summary">Torne suas predefinições visíveis ao abrir o aplicativo ativando esta opção. Você precisará reiniciar o aplicativo para que as alterações tenham efeito.</string>
-    <string name="pinned_shortcuts_not_supported">Parece que seu aplicativo da tela inicial não oferece suporte a atalhos.</string>
     <string name="preset_does_not_exist">Parece que esta predefinição não está mais disponível. Pode ter sido excluída.</string>
     <string name="add_to_home_screen">Adicionar à tela inicial</string>
     <string name="random_preset">Predefinição aleatória</string>

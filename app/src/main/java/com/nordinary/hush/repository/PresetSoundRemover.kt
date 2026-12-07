@@ -1,14 +1,10 @@
 package com.nordinary.hush.repository
 
-import android.content.Context
-import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.room.withTransaction
 import com.google.gson.Gson
 import com.nordinary.hush.data.AppDatabase
 import com.nordinary.hush.models.Preset
 import com.nordinary.hush.models.toDomainEntity
-import com.nordinary.hush.models.toRoomDto
-import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -17,9 +13,9 @@ import javax.inject.Singleton
  */
 @Singleton
 class PresetSoundRemover @Inject constructor(
-  @ApplicationContext private val context: Context,
   private val appDb: AppDatabase,
   private val gson: Gson,
+  private val shortcuts: PresetShortcuts,
 ) {
 
   /**
@@ -46,7 +42,7 @@ class PresetSoundRemover @Inject constructor(
           appDb.presets().deleteById(preset.id)
           deleted += preset.id
         } else {
-          appDb.presets().save(preset.copy(soundStates = soundStates.toSortedMap()).toRoomDto(gson))
+          appDb.presets().setSoundStates(preset.id, gson.toJson(soundStates.toSortedMap()))
         }
       }
 
@@ -54,7 +50,7 @@ class PresetSoundRemover @Inject constructor(
       deleted
     }
 
-    ShortcutManagerCompat.removeDynamicShortcuts(context, deletedPresetIds)
+    shortcuts.remove(deletedPresetIds)
     return deletedPresetIds
   }
 }

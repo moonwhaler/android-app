@@ -46,6 +46,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.util.SortedMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.max
@@ -84,6 +85,7 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
     soundPlayerStatesFlow = soundPlayerStatesFlow,
     soundPlayerVolumesFlow = soundPlayerVolumesFlow,
     mutedSoundsFlow = mutedSoundsFlow,
+    currentSoundStatesFlow = currentSoundStatesFlow,
     currentPresetFlow = currentPresetFlow,
   )
 
@@ -477,6 +479,7 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
     val soundPlayerStatesFlow: Flow<Map<String, SoundPlayer.State>>,
     val soundPlayerVolumesFlow: Flow<Map<String, Float>>,
     val mutedSoundsFlow: Flow<Set<String>>,
+    val currentSoundStatesFlow: Flow<SortedMap<String, Float>>,
     val currentPresetFlow: Flow<Preset?>,
   ) : android.os.Binder()
 
@@ -691,6 +694,15 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
      */
     fun getMutedSounds(): Flow<Set<String>> =
       context.bindServiceCallbackFlow<SoundPlaybackService, Binder, Set<String>> { binder -> binder.mutedSoundsFlow }
+
+    /**
+     * @return a [Flow] that emits the ids and volumes of the active sounds in the [SoundPlayerManager]
+     * instance being used by the [SoundPlaybackService].
+     */
+    fun getCurrentMix(): Flow<SortedMap<String, Float>> =
+      context.bindServiceCallbackFlow<SoundPlaybackService, Binder, SortedMap<String, Float>> { binder ->
+        binder.currentSoundStatesFlow
+      }
 
     /**
      * @return a [Flow] that emits the currently playing saved preset in the [SoundPlayerManager]

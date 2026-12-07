@@ -19,13 +19,11 @@
     <string name="save_preset">Enrollañ ar c\'hefluniad</string>
     <string name="stop">Paouez</string>
     <string name="add_to_home_screen">Ouzhpennañ d\'ar skramm degemer</string>
-    <string name="preset_delete_confirmation">Kadarnaat dilamidigezh %s \?</string>
     <string name="play">Lenn</string>
     <string name="dismiss">Nac\'hañ</string>
     <string name="play_pause">lenn pe ehanañ</string>
     <string name="volume">Ampled son</string>
     <string name="open_context_menu">Lañser kendestenn</string>
-    <string name="preset_deleted">Reizhadur dilamet !</string>
     <string name="rename">Adenvel</string>
     <string name="app_theme_light">Sklaer</string>
     <string name="preset_does_not_exist">N\'eus ket eus ar reoliadenn-mañ. Marteze ez eo bet dilamet !</string>

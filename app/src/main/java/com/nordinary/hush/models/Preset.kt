@@ -31,10 +31,11 @@ fun PresetDto.toDomainEntity(gson: Gson): Preset {
   )
 }
 
-fun Preset.toRoomDto(gson: Gson): PresetDto {
+fun Preset.toRoomDto(gson: Gson, sortOrder: Int): PresetDto {
   return PresetDto(
     id = id,
     name = name,
     soundStatesJson = gson.toJson(soundStates),
+    sortOrder = sortOrder,
   )
 }

@@ -18,12 +18,9 @@
     <string name="reset">Reiniciar</string>
     <string name="auto_sleep_schedule_cancelled">Temporizador de sono cancelado! A aplicação mantém-se ativa.</string>
     <string name="presets_as_home_screen_summary">Torne as suas predefinições visíveis quando abrir a aplicação, activando esta opção. Terá de reiniciar a aplicação para que as alterações tenham efeito.</string>
-    <string name="pinned_shortcuts_not_supported">Lamento, mas parece que a sua aplicação de ecrã inicial não suporta atalhos.</string>
     <string name="rename">Alterar nome</string>
     <string name="preset_info__description">Pode criar facilmente as suas próprias predefinições reproduzindo sons e depois guardando-os na biblioteca de sons. Basta premir o botão Guardar e atribuir-lhe um nome único.</string>
     <string name="preset_does_not_exist">Parece que esta predefinição já não está disponível. Pode ter sido eliminada.</string>
-    <string name="preset_deleted">A sua predefinição foi eliminada com êxito!</string>
-    <string name="preset_delete_confirmation">Tem a certeza de que pretende apagar %1$s? Não é possível anular esta ação.</string>
     <string name="open_context_menu">Abrir menu contextual</string>
     <string name="delete">Eliminar</string>
     <string name="add_to_home_screen">Adicionar ao ecrã inicial</string>

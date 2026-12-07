@@ -30,12 +30,6 @@
   </dialog>
 
   <fragment
-    android:id="@+id/presets"
-    android:name="com.nordinary.hush.fragment.PresetsFragment"
-    android:label="@string/presets"
-    tools:layout="@layout/presets_fragment" />
-
-  <fragment
     android:id="@+id/sleep_timer"
     android:name="com.nordinary.hush.fragment.SleepTimerFragment"
     android:label="@string/sleep_timer"

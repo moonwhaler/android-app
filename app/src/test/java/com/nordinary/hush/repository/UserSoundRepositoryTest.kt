@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.google.gson.Gson
+import com.nordinary.hush.AppDispatchers
 import com.nordinary.hush.data.AppDatabase
 import com.nordinary.hush.data.models.UserSoundDto
 import com.nordinary.hush.engine.SoundCatalog
@@ -14,6 +15,7 @@ import com.nordinary.hush.models.Preset
 import com.nordinary.hush.models.SoundGroup
 import com.nordinary.hush.models.Text
 import com.nordinary.hush.models.toRoomDto
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -33,7 +35,12 @@ class UserSoundRepositoryTest {
   private val context = ApplicationProvider.getApplicationContext<Context>()
   private val gson = Gson()
   private val db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).allowMainThreadQueries().build()
-  private val repository = UserSoundRepository(context, db, PresetSoundRemover(context, db, gson))
+  private val repository =
+    UserSoundRepository(
+      context,
+      db,
+      PresetSoundRemover(db, gson, PresetShortcuts(context, AppDispatchers(io = Dispatchers.IO))),
+    )
 
   @After
   fun tearDown() {
@@ -116,10 +123,14 @@ class UserSoundRepositoryTest {
     val mixed = Preset("mixed", "Mixed", sortedMapOf(id to 1F, "noise.pink" to 0.5F))
     val alone = Preset("alone", "Alone", sortedMapOf(id to 1F))
     val other = Preset("other", "Other", sortedMapOf("noise.white" to 1F))
-    listOf(mixed, alone, other).forEach { db.presets().save(it.toRoomDto(gson)) }
+    listOf(mixed, alone, other).forEachIndexed { i, preset -> db.presets().save(preset.toRoomDto(gson, i)) }
     assertEquals(
       setOf("mixed", "alone"),
-      PresetSoundRemover(context, db, gson).presetsUsing(setOf(id)).map {
+      PresetSoundRemover(
+        db,
+        gson,
+        PresetShortcuts(context, AppDispatchers(io = Dispatchers.IO)),
+      ).presetsUsing(setOf(id)).map {
         it.id
       }.toSet(),
     )
@@ -129,7 +140,7 @@ class UserSoundRepositoryTest {
     assertFalse(file.exists())
     assertNull(db.presets().getById("alone"))
     assertEquals(gson.toJson(sortedMapOf("noise.pink" to 0.5F)), db.presets().getById("mixed")?.soundStatesJson)
-    assertEquals(other.toRoomDto(gson), db.presets().getById("other"))
+    assertEquals(other.toRoomDto(gson, sortOrder = 2), db.presets().getById("other"))
   }
 
   private suspend fun soundFile(): File {

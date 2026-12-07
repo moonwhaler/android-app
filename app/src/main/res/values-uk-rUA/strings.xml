@@ -21,8 +21,6 @@
     <string name="volume">Гучність</string>
     <string name="delete">Видалити</string>
     <string name="open_context_menu">Відкрити контекстне меню</string>
-    <string name="preset_delete_confirmation">Ви дійсно хочете видалити %1$s\? Ви не зможете скасувати цю дію.</string>
-    <string name="preset_deleted">Ваше поєднання успішно видалено!</string>
     <string name="preset_info__description">Ви можете легко створювати власні поєднання, відтворюючи звуки, а потім зберігаючи їх зі звукової бібліотеки. Просто натисніть кнопку «Зберегти» і дайте йому унікальну назву.</string>
     <string name="rename">Перейменувати</string>
     <string name="auto_sleep_schedule_cancelled">Таймер сну скасовано! Застосунок залишиться активним.</string>
@@ -35,7 +33,6 @@
     <string name="app_description">Зосереджуйтеся, медитуйте та розслабляйтеся за допомогою природного заспокійливого шуму.</string>
     <string name="notification_channel_default__description">Керування відтворенням звуків</string>
     <string name="notification_channel_default__name">Відтворення звуків</string>
-    <string name="pinned_shortcuts_not_supported">Вибачте, схоже, ваш застосунок головного екрана не підтримує ярлики.</string>
     <string name="add_to_home_screen">Додати на головний екран</string>
     <string name="invalid_import_file_format">Недійсний формат файлу! Перевірте файл імпорту.</string>
     <string name="failed_to_read_file">Вибачте, ми не змогли прочитати вибраний файл!</string>

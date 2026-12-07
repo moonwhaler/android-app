@@ -18,6 +18,7 @@ import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
@@ -54,16 +55,19 @@ class PresetRepositoryTest {
       id = "test-preset-1",
       name = "test-name-1",
       soundStatesJson = """{"crickets":1.0,"water_stream":0.32}""",
+      sortOrder = 0,
     ),
     PresetDto(
       id = "test-preset-2",
       name = "test-name-2",
       soundStatesJson = """{"rain":0.8,"thunder":0.8}""",
+      sortOrder = 1,
     ),
     PresetDto(
       id = "test-preset-3",
       name = "test-name-3",
       soundStatesJson = """{"seashore":0.48,"wind_through_palm_trees":0.52}""",
+      sortOrder = 2,
     ),
   )
 
@@ -124,15 +128,13 @@ class PresetRepositoryTest {
       assertTrue(e is IllegalArgumentException)
     }
 
+    coEvery { presetDaoMock.getById(preset.id) } returns null andThen presetDtos[2]
+    coEvery { presetDaoMock.maxSortOrder() } returns 4
     repository.save(preset)
-    coVerify(exactly = 1) {
-      presetDaoMock.save(
-        withArg { dto ->
-          assertEquals(preset.id, dto.id)
-          assertEquals(preset.name, dto.name)
-          assertEquals(gson.toJson(preset.soundStates), dto.soundStatesJson)
-        },
-      )
+    repository.save(preset)
+    coVerifyOrder {
+      presetDaoMock.save(PresetDto(preset.id, preset.name, gson.toJson(preset.soundStates), sortOrder = 5))
+      presetDaoMock.save(PresetDto(preset.id, preset.name, gson.toJson(preset.soundStates), sortOrder = 2))
     }
   }
 
@@ -249,36 +251,36 @@ class PresetRepositoryTest {
 
   @Test
   fun getNextPreset() = runTest {
-    val currentIndex = 1
-    coEvery {
-      presetDaoMock.getNextOrderedByName(any())
-    } returns null andThen null andThen presetDtos[currentIndex + 1]
-
-    coEvery {
-      presetDaoMock.getFirstOrderedByName()
-    } returns presetDtos.first() andThen null
+    coEvery { presetDaoMock.getById(any()) } answers { presetDtos.find { it.id == firstArg() } }
+    coEvery { presetDaoMock.getNext(any()) } answers { presetDtos.find { it.sortOrder > firstArg<Int>() } }
+    coEvery { presetDaoMock.getFirst() } returns presetDtos.first()
 
     val repository = presetRepository(this)
-    assertEquals(presets.first(), repository.getNextPreset(presets.last()))
-    assertNull(repository.getNextPreset(presets.last()))
-    assertEquals(presets[currentIndex + 1], repository.getNextPreset(presets[currentIndex]))
+    assertEquals(presets[2], repository.getNextPreset(presets[1]))
+    assertEquals(presets[0], repository.getNextPreset(presets[2]))
+    assertNull(repository.getNextPreset(presets[0].copy(id = "unsaved")))
   }
 
   @Test
   fun getPreviousPreset() = runTest {
-    val currentIndex = 1
-    coEvery {
-      presetDaoMock.getPreviousOrderedByName(any())
-    } returns null andThen null andThen presetDtos[currentIndex - 1]
-
-    coEvery {
-      presetDaoMock.getLastOrderedByName()
-    } returns presetDtos.last() andThen null
+    coEvery { presetDaoMock.getById(any()) } answers { presetDtos.find { it.id == firstArg() } }
+    coEvery { presetDaoMock.getPrevious(any()) } answers { presetDtos.findLast { it.sortOrder < firstArg<Int>() } }
+    coEvery { presetDaoMock.getLast() } returns presetDtos.last()
 
     val repository = presetRepository(this)
-    assertEquals(presets.last(), repository.getPreviousPreset(presets.first()))
-    assertNull(repository.getPreviousPreset(presets.first()))
-    assertEquals(presets[currentIndex - 1], repository.getPreviousPreset(presets[currentIndex]))
+    assertEquals(presets[0], repository.getPreviousPreset(presets[1]))
+    assertEquals(presets[2], repository.getPreviousPreset(presets[0]))
+    assertNull(repository.getPreviousPreset(presets[0].copy(id = "unsaved")))
+  }
+
+  @Test
+  fun move() = runTest {
+    val repository = presetRepository(this)
+    repository.move(listOf("b", "a"))
+    coVerifyOrder {
+      presetDaoMock.setSortOrder("b", 0)
+      presetDaoMock.setSortOrder("a", 1)
+    }
   }
 
   @Test
@@ -294,6 +296,8 @@ class PresetRepositoryTest {
   @Test
   fun exportTo_importFrom() = runTest {
     coEvery { presetDaoMock.list() } returns presetDtos
+    coEvery { presetDaoMock.getById(any()) } returns null
+    coEvery { presetDaoMock.maxSortOrder() } returns null andThen 0 andThen 1
     val repository = presetRepository(this)
     val outputStream = ByteArrayOutputStream()
     repository.exportTo(outputStream)

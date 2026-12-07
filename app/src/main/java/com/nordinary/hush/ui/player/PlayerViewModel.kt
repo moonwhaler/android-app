@@ -1,6 +1,7 @@
 package com.nordinary.hush.ui.player
 
 import android.content.Context
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nordinary.hush.R
@@ -36,7 +37,15 @@ class PlayerViewModel @Inject constructor(
   settings: SettingsRepository,
   private val presetRepository: PresetRepository,
   private val controller: SoundPlaybackService.Controller,
+  private val savedState: SavedStateHandle,
 ) : ViewModel() {
+
+  val isSheetOpen: StateFlow<Boolean> = savedState.getStateFlow(KEY_SHEET_OPEN, false)
+
+  /**
+   * The saved preset whose mix the sheet edits, or null.
+   */
+  val editedPreset: StateFlow<Preset?> = savedState.getStateFlow(KEY_EDITED_PRESET, null)
 
   val state: StateFlow<SoundPlayerManager.State> = controller.getState()
     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), SoundPlayerManager.State.STOPPED)
@@ -69,6 +78,34 @@ class PlayerViewModel @Inject constructor(
 
   private val _messages = Channel<String>(Channel.BUFFERED)
   val messages = _messages.receiveAsFlow()
+
+  fun openSheet() {
+    savedState[KEY_SHEET_OPEN] = true
+  }
+
+  fun closeSheet() {
+    savedState[KEY_SHEET_OPEN] = false
+    savedState[KEY_EDITED_PRESET] = null
+  }
+
+  /**
+   * Plays [preset] and opens the sheet to change its mix and save it back.
+   */
+  fun edit(preset: Preset) {
+    controller.playPreset(preset)
+    savedState[KEY_EDITED_PRESET] = preset
+    openSheet()
+  }
+
+  fun saveEditedPreset() = viewModelScope.launch {
+    val preset = editedPreset.value ?: return@launch
+    val mix = currentMix()
+    if (mix.isEmpty()) return@launch
+
+    presetRepository.save(preset.copy(soundStates = mix))
+    savedState[KEY_EDITED_PRESET] = null
+    _messages.send(context.getString(R.string.preset_changes_saved, preset.name))
+  }
 
   fun togglePlayback() {
     if (state.value == SoundPlayerManager.State.PLAYING) controller.pause() else controller.resume()
@@ -114,12 +151,14 @@ class PlayerViewModel @Inject constructor(
   suspend fun presetNames(): Set<String> = presetRepository.names()
 
   fun saveAsPreset(name: String) = viewModelScope.launch {
-    val mix = sounds.value.associate { it.info.id to it.volume }.toSortedMap()
+    val mix = currentMix()
     if (mix.isEmpty()) return@launch
 
     presetRepository.save(Preset(name, mix))
     _messages.send(context.getString(R.string.preset_saved_as, name))
   }
+
+  private fun currentMix() = sounds.value.associate { it.info.id to it.volume }.toSortedMap()
 
   data class PlayingSound(val info: SoundInfo, val state: SoundPlayer.State, val volume: Float, val muted: Boolean)
 
@@ -127,5 +166,7 @@ class PlayerViewModel @Inject constructor(
     val TIMER_PRESETS = listOf(15, 30, 45, 60, 90).map { it.minutes }
     val TIMER_EXTENSION = 5.minutes
     private const val STOP_TIMEOUT_MILLIS = 5000L
+    private const val KEY_SHEET_OPEN = "sheetOpen"
+    private const val KEY_EDITED_PRESET = "editedPreset"
   }
 }

@@ -70,6 +70,7 @@ internal fun PlayerSheet(viewModel: PlayerViewModel, remainingMillis: Long?, onD
   val volume by viewModel.volume.collectAsStateWithLifecycle()
   val sounds by viewModel.sounds.collectAsStateWithLifecycle()
   val presetName by viewModel.presetName.collectAsStateWithLifecycle()
+  val editedPreset by viewModel.editedPreset.collectAsStateWithLifecycle()
   val context = LocalContext.current
   val haptics = LocalHapticFeedback.current
   val scope = rememberCoroutineScope()
@@ -91,7 +92,7 @@ internal fun PlayerSheet(viewModel: PlayerViewModel, remainingMillis: Long?, onD
       Row(Modifier.padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1F)) {
           Text(
-            text = presetName ?: stringResource(R.string.unsaved_preset),
+            text = editedPreset?.name ?: presetName ?: stringResource(R.string.unsaved_preset),
             style = MaterialTheme.typography.headlineSmall,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -206,19 +207,29 @@ internal fun PlayerSheet(viewModel: PlayerViewModel, remainingMillis: Long?, onD
         Modifier.padding(horizontal = 24.dp).padding(top = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        FilledTonalButton(onClick = viewModel::playRandomMix) {
-          Icon(painterResource(R.drawable.sym_shuffle), contentDescription = null, modifier = Modifier.size(18.dp))
-          Spacer(Modifier.width(8.dp))
-          Text(stringResource(R.string.random_mix))
-        }
-
-        Button(
-          onClick = { scope.launch { presetNames = viewModel.presetNames() } },
-          enabled = presetName == null && sounds.isNotEmpty(),
-        ) {
+        val saveAsPreset = @Composable {
           Icon(painterResource(R.drawable.sym_playlist_add), contentDescription = null, modifier = Modifier.size(18.dp))
           Spacer(Modifier.width(8.dp))
           Text(stringResource(R.string.save_as_preset))
+        }
+
+        val saveEnabled = presetName == null && sounds.isNotEmpty()
+        val askName: () -> Unit = { scope.launch { presetNames = viewModel.presetNames() } }
+        if (editedPreset == null) {
+          FilledTonalButton(onClick = viewModel::playRandomMix) {
+            Icon(painterResource(R.drawable.sym_shuffle), contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.random_mix))
+          }
+
+          Button(onClick = askName, enabled = saveEnabled) { saveAsPreset() }
+        } else {
+          FilledTonalButton(onClick = askName, enabled = saveEnabled) { saveAsPreset() }
+          Button(onClick = { viewModel.saveEditedPreset() }, enabled = saveEnabled) {
+            Icon(painterResource(R.drawable.sym_check), contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.save_changes))
+          }
         }
       }
     }

@@ -23,6 +23,7 @@ import com.nordinary.hush.R
 import com.nordinary.hush.repository.SettingsRepository.HomeTab
 import com.nordinary.hush.ui.components.LocalSnackbarHostState
 import com.nordinary.hush.ui.player.MiniPlayer
+import com.nordinary.hush.ui.presets.PresetsTab
 import com.nordinary.hush.ui.sounds.AddSoundActions
 import com.nordinary.hush.ui.sounds.SoundsTab
 
@@ -76,7 +77,8 @@ fun HomeScreen(
     ) { padding ->
       when (tab) {
         HomeTab.SOUNDS -> SoundsTab(addSoundActions, contentPadding = padding)
-        HomeTab.PRESETS, HomeTab.ALARMS -> Box(Modifier.fillMaxSize())
+        HomeTab.PRESETS -> PresetsTab(contentPadding = padding)
+        HomeTab.ALARMS -> Box(Modifier.fillMaxSize())
       }
     }
   }

@@ -5,6 +5,7 @@ import androidx.room.Database
 import androidx.room.DeleteTable
 import androidx.room.RoomDatabase
 import androidx.room.migration.AutoMigrationSpec
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.nordinary.hush.data.models.AlarmDto
 import com.nordinary.hush.data.models.PresetDto
 import com.nordinary.hush.data.models.UserSoundDto
@@ -15,11 +16,12 @@ import com.nordinary.hush.data.models.UserSoundDto
     PresetDto::class,
     UserSoundDto::class,
   ],
-  version = 4,
+  version = 5,
   autoMigrations = [
     AutoMigration(from = 1, to = 2, spec = AppDatabase.DropSoundLibrary::class),
     AutoMigration(from = 2, to = 3),
     AutoMigration(from = 3, to = 4),
+    AutoMigration(from = 4, to = 5, spec = AppDatabase.RankPresets::class),
   ],
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -37,4 +39,16 @@ abstract class AppDatabase : RoomDatabase() {
   @DeleteTable(tableName = "sounds_tags")
   @DeleteTable(tableName = "sound_tag")
   class DropSoundLibrary : AutoMigrationSpec
+
+  /**
+   * Orders the presets by name in the new sort order column.
+   */
+  class RankPresets : AutoMigrationSpec {
+    override fun onPostMigrate(db: SupportSQLiteDatabase) {
+      db.execSQL(
+        "UPDATE preset SET sort_order = (SELECT COUNT(*) FROM preset AS other " +
+          "WHERE other.name < preset.name OR (other.name = preset.name AND other.id < preset.id))",
+      )
+    }
+  }
 }

@@ -23,12 +23,9 @@
     <string name="add_to_home_screen">Add to home screen</string>
     <string name="delete">Delete</string>
     <string name="open_context_menu">Open context menu</string>
-    <string name="preset_delete_confirmation">Are you sure you want to delete "%1$s"? You cannot undo this action.</string>
-    <string name="preset_deleted">Your preset has been successfully deleted!</string>
     <string name="preset_does_not_exist">It looks like this preset is no longer available. It may have been deleted.</string>
-    <string name="preset_info__description">You can easily create your own presets by playing sounds and then saving them from the sound library. Just hit the Save button and give it a unique name.</string>
+    <string name="preset_info__description">Play some sounds, open the player and tap Save as preset.</string>
     <string name="rename">Rename</string>
-    <string name="pinned_shortcuts_not_supported">Sorry, it looks like your home screen app doesn\'t support shortcuts.</string>
     <string name="presets_as_home_screen_summary">Make your presets visible when you open the app by enabling this option. You\'ll need to restart the app for the changes to take effect.</string>
     <string name="auto_sleep_schedule_cancelled">Sleep timer cancelled! The app will stay active.</string>
     <string name="reset">Reset</string>
@@ -42,8 +39,8 @@
     <string name="notification_channel_default__name">Sound Playback</string>
     <string name="add_to_app_shortcuts">Add to app shortcuts</string>
     <string name="remove_from_app_shortcuts">Remove from app shortcuts</string>
-    <string name="app_shortcut_removed">Preset has been removed from app shortcuts!</string>
-    <string name="app_shortcut_created">Preset has been added to app shortcuts!</string>
+    <string name="app_shortcut_removed">Removed from app shortcuts</string>
+    <string name="app_shortcut_created">Added to app shortcuts</string>
     <string name="app_shortcut_creation_failed">Failed to add the preset to app shortcuts!</string>
     <string name="settings">Settings</string>
     <string name="presets_as_home_screen">Presets as home screen</string>
@@ -52,7 +49,7 @@
     <string name="sound_fade_in_duration_summary">Time duration in seconds for fading-in sounds</string>
     <string name="sound_fade_out_duration">Sound fade-out duration</string>
     <string name="sound_fade_out_duration_summary">Time duration in seconds for fading-out sounds</string>
-    <string name="pinned_shortcut_creation_failed">Failed to add the shortcut to the home screen!</string>
+    <string name="pinned_shortcut_creation_failed">The home screen didn\'t accept the shortcut</string>
     <string name="skip_to_prev">Previous preset</string>
     <string name="skip_to_next">Next preset</string>
     <string name="unsaved_preset">Your mix</string>
@@ -368,4 +365,19 @@
     <string name="save_as_preset">Save as preset</string>
     <string name="preset_saved_as">Saved as %1$s</string>
     <string name="preset_name_taken">A preset with this name exists</string>
+    <string name="preset_deleted_named">Deleted %1$s</string>
+    <string name="delete_preset">Delete %1$s?</string>
+    <string name="delete_preset_detail">Its app and home screen shortcuts stop working.</string>
+    <string name="preset_changes_saved">Saved %1$s</string>
+    <string name="preset_options">Options for %1$s</string>
+    <string name="more_count">+%1$d</string>
+    <string name="edit_mix">Edit mix</string>
+    <string name="duplicate">Duplicate</string>
+    <string name="preset_copy_name">%1$s copy</string>
+    <string name="playing_preset">Playing %1$s</string>
+    <string name="undo">Undo</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="reorder">Reorder</string>
+    <string name="save_changes">Save changes</string>
 </resources>

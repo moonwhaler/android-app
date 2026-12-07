@@ -20,8 +20,6 @@
     <string name="volume">ध्वनि की मात्रा</string>
     <string name="delete">हटाएं</string>
     <string name="open_context_menu">संदर्भ मेनू खोलें</string>
-    <string name="preset_delete_confirmation">क्या आप वाकई %1$s हटाना चाहते हैं\? आप इस क्रिया को पूर्ववत नहीं कर सकते।</string>
-    <string name="preset_deleted">आपका प्रीसेट सफलतापूर्वक हटा दिया गया है!</string>
     <string name="preset_info__description">आप ध्वनियों को बजाकर और फिर उन्हें ध्वनि लाइब्रेरी से सहेज कर आसानी से अपना प्रीसेट बना सकते हैं। बस सेव बटन दबाएं और इसे एक अनूठा नाम दें।</string>
     <string name="rename">नाम बदलें</string>
     <string name="auto_sleep_schedule_cancelled">स्लीप टाइमर रद्द! ऐप सक्रिय रहेगा।</string>
@@ -34,7 +32,6 @@
     <string name="app_description">प्राकृतिक शांत शोर के साथ फोकस में सुधार करें, ध्यान करें और आराम करें।</string>
     <string name="notification_channel_default__description">ध्वनि प्लेबैक नियंत्रण</string>
     <string name="notification_channel_default__name">ध्वनि प्लेबैक</string>
-    <string name="pinned_shortcuts_not_supported">क्षमा करें, ऐसा लगता है कि आपका होम स्क्रीन ऐप शॉर्टकट का समर्थन नहीं करता।</string>
     <string name="presets_as_home_screen_summary">इस विकल्प को सक्षम करके ऐप खोलने पर अपने प्रीसेट को दृश्यमान बनाएं। परिवर्तनों को प्रभावी करने के लिए आपको ऐप को पुनरारंभ करना होगा।</string>
     <string name="preset_does_not_exist">ऐसा लगता है कि यह प्रीसेट अब उपलब्ध नहीं है। हो सकता है कि इसे हटा दिया गया हो।</string>
     <string name="add_to_home_screen">होम स्क्रीन में शामिल करें</string>

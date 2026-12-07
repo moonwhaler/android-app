@@ -101,8 +101,6 @@
     <string name="auto_sleep_schedule_cancelled">Temporizador cancelado! A aplicación permanecerá activa.</string>
     <string name="preset_info__description">Podes crear facilmente os teus propios axustes preestablecidos reproducindo sons e gardalos desde a biblioteca de sons. Só ten que premelo botón gardar e darlle un nome único.</string>
     <string name="notification_channel_default__name">Reprodución de son</string>
-    <string name="preset_delete_confirmation">Estás seguro de que queres eliminar %1$s\? Non podes desfacer esta acción.</string>
-    <string name="preset_deleted">Eliminouse con éxito a túa lista!</string>
     <string name="sleep_timer_description">Hush apagarase automaticamente cando remate o temporizador. Uselos botóns seguintes para configuralo temporizador e engadir máis tempo.</string>
     <string name="app_theme_system_default">Predeterminado do sistema</string>
     <string name="notification_channel_default__description">Controis da reproducions dos sons</string>
@@ -117,7 +115,6 @@
     <string name="ignore_audio_focus_changes_summary_off">Pausa Hush cando outras aplicacións reproduzan un audio</string>
     <string name="remove_all_app_shortcuts_confirmation">Estás seguro de que queres eliminar todolos atallos predefinidos do menú de acceso directo da aplicación\? Esta acción non se pode desfacer.</string>
     <string name="preset_name_cannot_be_empty">Falta o nome predefinido. Introduce un nome!</string>
-    <string name="pinned_shortcuts_not_supported">Parece que a túa aplicación da pantalla de inicio non admite atallos.</string>
     <string name="presets_as_home_screen_summary">Activa esta opción para que os teus axustes preestablecidos sexan visibles cando abras a aplicación. Terás que reiniciala aplicación para que os cambios teñan efecto.</string>
     <string name="sound_fade_in_duration_summary">Duración do tempo en segundos para os sons de esvaecemento</string>
     <string name="app_shortcut_created">Engadiuse o predefinido aos atallos das aplicacións!</string>

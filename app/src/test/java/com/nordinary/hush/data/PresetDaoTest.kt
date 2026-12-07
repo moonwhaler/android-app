@@ -4,6 +4,7 @@ import androidx.paging.PagingSource
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.nordinary.hush.data.models.PresetDto
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -23,29 +24,36 @@ class PresetDaoTest {
     PresetDto(
       id = "test-preset-1",
       name = "test-name-1",
+      sortOrder = 4,
       soundStatesJson = """{"crickets": 1.0, "water_stream": 0.32}""",
     ),
     PresetDto(
       id = "test-preset-2",
       name = "test-name-2",
+      sortOrder = 3,
       soundStatesJson = """{"rain": 0.8, "thunder": 0.8}""",
     ),
     PresetDto(
       id = "test-preset-3",
       name = "test-name-3",
+      sortOrder = 2,
       soundStatesJson = """{"seashore": 0.48, "wind_through_palm_trees": 0.52}""",
     ),
     PresetDto(
       id = "test-preset-4",
       name = "test-name-4",
+      sortOrder = 1,
       soundStatesJson = """{"seagulls": 0.24, "soft_wind": 0.24}""",
     ),
     PresetDto(
       id = "test-preset-5",
       name = "test-name-5",
+      sortOrder = 0,
       soundStatesJson = """{"campfire": 0.88, "night": 0.24, "wolves": 0.12}""",
     ),
   )
+
+  private val ordered = presets.sortedBy { it.sortOrder }
 
   @Before
   fun setUp() {
@@ -64,12 +72,12 @@ class PresetDaoTest {
   @Test
   fun saveThenDelete() = runTest {
     presets.forEach { presetDao.save(it) }
-    assertEquals(presets, presetDao.list())
+    assertEquals(ordered, presetDao.list())
 
     val deleted = presets.random()
     presetDao.deleteById(deleted.id)
     assertNull(presetDao.getById(deleted.id))
-    assertEquals(presets - deleted, presetDao.list())
+    assertEquals(ordered - deleted, presetDao.list())
 
     presetDao.deleteAll()
     assertTrue(presetDao.list().isEmpty())
@@ -84,29 +92,41 @@ class PresetDaoTest {
       assertEquals(it, presetDao.getBySoundStatesJsonFlow(it.soundStatesJson).firstOrNull())
     }
 
-    assertEquals(presets[1], presetDao.getNextOrderedByName(presets[0].name))
-    assertNull(presetDao.getNextOrderedByName(presets[4].name))
-    assertEquals(presets[3], presetDao.getNextOrderedByName(presets[2].name))
+    assertEquals(ordered[1], presetDao.getNext(ordered[0].sortOrder))
+    assertNull(presetDao.getNext(ordered[4].sortOrder))
+    assertEquals(ordered[3], presetDao.getNext(ordered[2].sortOrder))
 
-    assertNull(presetDao.getPreviousOrderedByName(presets[0].name))
-    assertEquals(presets[3], presetDao.getPreviousOrderedByName(presets[4].name))
-    assertEquals(presets[1], presetDao.getPreviousOrderedByName(presets[2].name))
+    assertNull(presetDao.getPrevious(ordered[0].sortOrder))
+    assertEquals(ordered[3], presetDao.getPrevious(ordered[4].sortOrder))
+    assertEquals(ordered[1], presetDao.getPrevious(ordered[2].sortOrder))
 
-    assertEquals(presets[0], presetDao.getFirstOrderedByName())
-    assertEquals(presets[4], presetDao.getLastOrderedByName())
+    assertEquals(ordered[0], presetDao.getFirst())
+    assertEquals(ordered[4], presetDao.getLast())
+    assertEquals(4, presetDao.maxSortOrder())
   }
 
   @Test
   fun saveThenList() = runTest {
     presets.forEach { presetDao.save(it) }
-    assertEquals(presets, presetDao.list())
+    assertEquals(ordered, presetDao.list())
+    assertEquals(ordered, presetDao.listFlow().first())
+  }
+
+  @Test
+  fun setSortOrderAndSoundStates() = runTest {
+    presets.forEach { presetDao.save(it) }
+    presetDao.setSortOrder(ordered[0].id, 10)
+    presetDao.setSoundStates(ordered[1].id, """{"rain":0.5}""")
+
+    assertEquals(ordered.drop(1).map { it.id } + ordered[0].id, presetDao.list().map { it.id })
+    assertEquals(ordered[1].copy(soundStatesJson = """{"rain":0.5}"""), presetDao.getById(ordered[1].id))
   }
 
   @Test
   fun saveThenPagingSource() = runTest {
     presets.forEach { presetDao.save(it) }
     assertEquals(
-      presets,
+      ordered,
       presetDao.pagingSource("%")
         .load(PagingSource.LoadParams.Refresh(null, presets.size, false))
         .let { it as? PagingSource.LoadResult.Page }

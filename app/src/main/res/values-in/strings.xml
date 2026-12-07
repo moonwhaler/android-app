@@ -21,8 +21,6 @@
     <string name="volume">Volume suara</string>
     <string name="delete">Hapus</string>
     <string name="open_context_menu">Buka menu konteks</string>
-    <string name="preset_delete_confirmation">Apakah Anda yakin ingin menghapus %1$s\? Anda tidak dapat membatalkan tindakan ini.</string>
-    <string name="preset_deleted">Presetel Anda telah berhasil dihapus!</string>
     <string name="preset_info__description">Anda dapat dengan mudah membuat presetel Anda sendiri dengan memainkan suara dan kemudian menyimpannya dari perpustakaan suara. Cukup tekan tombol Simpan dan beri nama yang unik.</string>
     <string name="rename">Ganti nama</string>
     <string name="auto_sleep_schedule_cancelled">Pengatur waktu tidur dibatalkan! Aplikasi akan tetap aktif.</string>
@@ -35,7 +33,6 @@
     <string name="app_description">Fokus, bermeditasi, dan rileks dengan kebisingan alami yang menenangkan.</string>
     <string name="notification_channel_default__description">Kontrol pemutaran suara</string>
     <string name="notification_channel_default__name">Playback suara</string>
-    <string name="pinned_shortcuts_not_supported">Maaf, sepertinya aplikasi layar beranda Anda tidak mendukung pintasan.</string>
     <string name="preset_does_not_exist">Sepertinya presetel ini sudah tidak tersedia lagi. Mungkin sudah dihapus.</string>
     <string name="add_to_home_screen">Tambahkan di layar utama</string>
     <string name="random_preset">Preset Acak</string>

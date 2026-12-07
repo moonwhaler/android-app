@@ -8,12 +8,9 @@
     <string name="reset">重置</string>
     <string name="auto_sleep_schedule_cancelled">睡眠定时器被取消！本应用将保持活动。</string>
     <string name="presets_as_home_screen_summary">启用此选项让你在打开本应用时可以看到你的预设。要让更改生效，你需要重启本应用。</string>
-    <string name="pinned_shortcuts_not_supported">抱歉，似乎你的启动器不支持快捷方式。</string>
     <string name="rename">重命名</string>
     <string name="preset_info__description">通过播放声音并从声音库保存它们，你可以轻易地创建自己的预设。只需按下“保存”按钮并给它一个唯一的名称。</string>
     <string name="preset_does_not_exist">此预设似已不再可用。它可能被删掉了。</string>
-    <string name="preset_deleted">已成功删除了你的预设！</string>
-    <string name="preset_delete_confirmation">你确定要删除 %1$s 吗？你无法撤销此操作。</string>
     <string name="open_context_menu">打开上下文菜单</string>
     <string name="delete">删除</string>
     <string name="add_to_home_screen">添加到主屏幕</string>

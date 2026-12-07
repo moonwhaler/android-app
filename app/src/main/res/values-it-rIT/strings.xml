@@ -18,8 +18,6 @@
     <string name="stop">Ferma</string>
     <string name="volume">Volume del suono</string>
     <string name="delete">Rimuovi</string>
-    <string name="preset_delete_confirmation">Sei sicuro di voler eliminare %1$s\? Non puoi annullare questa azione.</string>
-    <string name="preset_deleted">La tua preimpostazione è stata rimossa con successo!</string>
     <string name="auto_sleep_schedule_cancelled">Timer di spegnimento rimosso! L\'applicazione rimarrà attiva.</string>
     <string name="reset">Ripristina</string>
     <string name="app_theme_light">Chiaro</string>
@@ -39,7 +37,6 @@
     <string name="preset_does_not_exist">Sembra che questa preimpostazione non sia più disponibile. Potrebbe essere stata cancellata.</string>
     <string name="sleep_timer_description">Hush si spegnerà automaticamente allo scadere del tempo. Usa i pulsanti sotto per impostare il timer e aggiungere del tempo.</string>
     <string name="presets_as_home_screen_summary">Rendi visibili le tue preimpostazioni quando apri l\'app abilitando questa opzione. Dovrai riavviare l\'app affinché le modifiche abbiano effetto.</string>
-    <string name="pinned_shortcuts_not_supported">Ci dispiace, sembra che il tuo launcher predefinito non supporti l\'aggiunta di scorciatoie.</string>
     <string name="app_shortcut_creation_failed">Impossibile aggiungere il preimpostato alle scorciatoie delle app!</string>
     <string name="remove_from_app_shortcuts">Rimuovi dalle scorciatoie delle app</string>
     <string name="add_to_app_shortcuts">Aggiungi alle scorciatoie delle app</string>

@@ -18,8 +18,6 @@
     <string name="stop">Detener</string>
     <string name="volume">Volumen de sonido</string>
     <string name="delete">Borrar</string>
-    <string name="preset_delete_confirmation">¿Confirma borrar %s?</string>
-    <string name="preset_deleted">¡Preajuste borrado!</string>
     <string name="auto_sleep_schedule_cancelled">¡Temporizador cancelado!</string>
     <string name="reset">Reiniciar</string>
     <string name="app_theme_light">Claro</string>

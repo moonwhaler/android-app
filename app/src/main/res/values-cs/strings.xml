@@ -23,12 +23,9 @@
     <string name="add_to_home_screen">Přidat na domovskou obrazovku</string>
     <string name="delete">Odstranit</string>
     <string name="open_context_menu">Otevřít kontextovou nabídku</string>
-    <string name="preset_delete_confirmation">Opravdu chcete odstranit %1$s\? Tato akce nelze vrátit.</string>
-    <string name="preset_deleted">Váš mix byl úspěšně odstraněn!</string>
     <string name="preset_does_not_exist">Vypadá to, že mix již není dostupny. Je možné, že byl odstraněn.</string>
     <string name="preset_info__description">Můžete si jednoduše vytvořit vlastní mix přehráváním zvuků a následným uložením do zvukové knihovny. Stačí klepnout na tlačítko Uložit a dát mixu nějaký unikátní název.</string>
     <string name="rename">Přejmenovat</string>
-    <string name="pinned_shortcuts_not_supported">Omlouváme se, ale vypadá to, že vaše aplikace spravující domovskou obrazovku nepodporuje zkratky.</string>
     <string name="auto_sleep_schedule_cancelled">Časovač vypnutí byl úspěšně zrušen! Aplikace zůstane aktivní.</string>
     <string name="reset">Resetovat</string>
     <string name="sleep_timer_description">Hush se sám vypne po uplynutí časovače. Pro nastavení a následné spuštění časovače použijte tlačítka níže.</string>

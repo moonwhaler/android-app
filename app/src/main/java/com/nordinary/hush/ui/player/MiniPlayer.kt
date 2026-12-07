@@ -26,9 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,7 +57,7 @@ fun MiniPlayer(modifier: Modifier = Modifier, viewModel: PlayerViewModel = hiltV
   val remaining = rememberRemainingMillis(stopAt)
   val snackbar = LocalSnackbarHostState.current
   val haptics = LocalHapticFeedback.current
-  var expanded by rememberSaveable { mutableStateOf(false) }
+  val sheetOpen by viewModel.isSheetOpen.collectAsStateWithLifecycle()
   val visible = state != SoundPlayerManager.State.STOPPED
   val playing = state == SoundPlayerManager.State.PLAYING
 
@@ -74,7 +72,7 @@ fun MiniPlayer(modifier: Modifier = Modifier, viewModel: PlayerViewModel = hiltV
     modifier = modifier,
   ) {
     Surface(
-      onClick = { expanded = true },
+      onClick = viewModel::openSheet,
       shape = RoundedCornerShape(28.dp),
       color = MaterialTheme.colorScheme.secondaryContainer,
       modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
@@ -118,8 +116,8 @@ fun MiniPlayer(modifier: Modifier = Modifier, viewModel: PlayerViewModel = hiltV
     }
   }
 
-  if (expanded && visible) {
-    PlayerSheet(viewModel, remaining, onDismiss = { expanded = false })
+  if (sheetOpen && visible) {
+    PlayerSheet(viewModel, remaining, onDismiss = viewModel::closeSheet)
   }
 }
 

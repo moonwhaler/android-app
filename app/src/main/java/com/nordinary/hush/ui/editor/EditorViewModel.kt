@@ -1,9 +1,9 @@
 package com.nordinary.hush.ui.editor
 
 import android.content.Context
-import android.net.Uri
 import android.util.Log
 import androidx.annotation.StringRes
+import androidx.core.net.toUri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -171,7 +171,7 @@ class EditorViewModel @Inject constructor(
   }
 
   private suspend fun copySource() = withContext(Dispatchers.IO) {
-    val uri = Uri.parse(args.sourceUri ?: throw IOException("no source for session ${args.sessionId}"))
+    val uri = (args.sourceUri ?: throw IOException("no source for session ${args.sessionId}")).toUri()
     val partial = File("${source.path}.part")
     val input = context.contentResolver.openInputStream(uri) ?: throw IOException("cannot open $uri")
     input.use { partial.outputStream().use { output -> it.copyTo(output) } }

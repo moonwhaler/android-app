@@ -1,6 +1,7 @@
 package com.nordinary.hush.repository
 
 import android.net.Uri
+import androidx.core.net.toUri
 import androidx.room.withTransaction
 import com.google.gson.Gson
 import com.google.gson.JsonIOException
@@ -174,7 +175,7 @@ class PresetRepository @Inject constructor(
    * @return the contained [Preset] if the URL is valid, or `null` [Preset] if the URL is invalid.
    */
   fun readFromUrl(url: String): Preset? {
-    val uri = Uri.parse(url)
+    val uri = url.toUri()
     if (uri.getQueryParameter(URI_PARAM_VERSION) != URI_VERSION_1) {
       return null
     }

@@ -70,8 +70,7 @@ private fun currentOutput(audio: AudioManager): OutputDevice {
   }
 
   val name = info?.productName?.toString()?.takeIf { it.isNotBlank() }
-  return when (info?.type) {
-    null,
+  return when (info?.type ?: AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) {
     AudioDeviceInfo.TYPE_BUILTIN_SPEAKER,
     AudioDeviceInfo.TYPE_BUILTIN_SPEAKER_SAFE,
     AudioDeviceInfo.TYPE_BUILTIN_EARPIECE,

@@ -179,13 +179,23 @@ fun PresetsTab(
             }
           },
           onMove = { offset -> moveBy(item, offset) },
-          handle = Modifier.draggableHandle(
-            onDragStarted = { haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) },
-            onDragStopped = {
-              haptics.performHapticFeedback(HapticFeedbackType.GestureEnd)
-              viewModel.move(items.map { it.preset.id })
-            },
-          ),
+          dragHandle = {
+            IconButton(
+              onClick = {},
+              modifier = Modifier.draggableHandle(
+                onDragStarted = { haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) },
+                onDragStopped = {
+                  haptics.performHapticFeedback(HapticFeedbackType.GestureEnd)
+                  viewModel.move(items.map { it.preset.id })
+                },
+              ),
+            ) {
+              Icon(
+                painterResource(R.drawable.sym_drag_indicator),
+                contentDescription = stringResource(R.string.reorder),
+              )
+            }
+          },
         )
       }
     }
@@ -236,7 +246,7 @@ private fun PresetCard(
   onClick: () -> Unit,
   onAction: (PresetAction) -> Unit,
   onMove: (offset: Int) -> Unit,
-  handle: Modifier,
+  dragHandle: @Composable () -> Unit,
 ) {
   val moveUp = stringResource(R.string.move_up)
   val moveDown = stringResource(R.string.move_down)
@@ -292,9 +302,7 @@ private fun PresetCard(
       }
 
       PresetMenu(item.preset.name, hasAppShortcut, onAction)
-      IconButton(onClick = {}, modifier = handle) {
-        Icon(painterResource(R.drawable.sym_drag_indicator), contentDescription = stringResource(R.string.reorder))
-      }
+      dragHandle()
     }
   }
 }

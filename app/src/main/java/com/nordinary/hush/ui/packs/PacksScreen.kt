@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
@@ -216,13 +217,11 @@ fun PacksScreen(onBack: () -> Unit, viewModel: PacksViewModel = hiltViewModel())
 private fun PackCard(item: PackItem, onPrimary: () -> Unit, onSecondary: () -> Unit, modifier: Modifier = Modifier) {
   val context = LocalContext.current
   val state = item.installState
+  val colors = MaterialTheme.colorScheme
+  val mutedColor = if (item.installed != null) colors.onSecondaryContainer else colors.onSurfaceVariant
   Surface(
     shape = RoundedCornerShape(24.dp),
-    color = if (item.installed != null) {
-      MaterialTheme.colorScheme.secondaryContainer
-    } else {
-      MaterialTheme.colorScheme.surfaceContainer
-    },
+    color = if (item.installed != null) colors.secondaryContainer else colors.surfaceContainer,
     modifier = modifier.fillMaxWidth(),
   ) {
     Column(Modifier.padding(20.dp)) {
@@ -231,7 +230,7 @@ private fun PackCard(item: PackItem, onPrimary: () -> Unit, onSecondary: () -> U
         Text(
           item.author,
           style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          color = mutedColor,
         )
       }
 
@@ -248,7 +247,7 @@ private fun PackCard(item: PackItem, onPrimary: () -> Unit, onSecondary: () -> U
 
       if (meta.isNotEmpty()) {
         Spacer(Modifier.height(8.dp))
-        Text(meta, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(meta, style = MaterialTheme.typography.labelMedium, color = mutedColor)
       }
 
       when {
@@ -292,7 +291,7 @@ private fun PackCard(item: PackItem, onPrimary: () -> Unit, onSecondary: () -> U
           color = if (state is PackInstaller.State.Failed) {
             MaterialTheme.colorScheme.error
           } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
+            mutedColor
           },
         )
       }
@@ -308,7 +307,7 @@ private fun PackCard(item: PackItem, onPrimary: () -> Unit, onSecondary: () -> U
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.align(Alignment.End)) {
           if (showSecondary) {
-            TextButton(onClick = onSecondary) {
+            TextButton(onClick = onSecondary, colors = ButtonDefaults.textButtonColors(contentColor = mutedColor)) {
               Text(stringResource(if (state == null) R.string.packs_remove else R.string.cancel))
             }
           }

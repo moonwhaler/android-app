@@ -371,6 +371,7 @@ private fun ColorPicker(title: String, color: Int, onChange: (Int) -> Unit) {
         onValueChange = { hue = it },
         onValueChangeFinished = { onChange(colorOf(hue, intensity)) },
         valueRange = 0F..360F,
+        modifier = Modifier.semantics { contentDescription = title },
         colors = SliderDefaults.colors(
           thumbColor = Color(colorOf(hue, intensity)),
           activeTrackColor = Color.Transparent,

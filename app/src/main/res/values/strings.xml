@@ -25,7 +25,7 @@
     <string name="app_theme_system_default">System default</string>
     <string name="app_description">Focus, meditate and relax with natural calming noise.</string>
     <string name="notification_channel_default__description">Sound playback controls</string>
-    <string name="notification_channel_default__name">Sound Playback</string>
+    <string name="notification_channel_default__name">Sound playback</string>
     <string name="add_to_app_shortcuts">Add to app shortcuts</string>
     <string name="remove_from_app_shortcuts">Remove from app shortcuts</string>
     <string name="app_shortcut_removed">Removed from app shortcuts</string>
@@ -64,8 +64,9 @@
     <string name="third_party_attributions">Third-party attributions</string>
     <string name="oss_licenses">Open-source software licenses</string>
     <string name="alarms">Alarms</string>
-    <string name="add_alarm">Add an Alarm</string>
-    <string name="no_alarms">No Alarms</string>
+    <string name="alarm_switch">Alarm at %1$s</string>
+    <string name="add_alarm">Add alarm</string>
+    <string name="no_alarms">No alarms</string>
     <string name="alarm_permission_rationale_title">Allow Hush to schedule alarms</string>
     <string name="alarm_permission_rationale_description">Alarms ring at their set time only with the Alarms &amp; reminders permission. Turn it on for Hush in the system settings.</string>
     <string name="alarm_post_notifications_permission_denied">Alarms ring only when Hush may show notifications</string>
@@ -75,7 +76,7 @@
     <string name="edit_label">Label</string>
     <string name="notification_channel_alarm_primary__name">Alarms</string>
     <string name="notification_channel_alarm_primary__description">Notifications shown when a scheduled alarm fires.</string>
-    <string name="notification_channel_alarm_priming__name">Alarm Priming</string>
+    <string name="notification_channel_alarm_priming__name">Alarm priming</string>
     <string name="notification_channel_alarm_priming__description">Notifications shown when preparing to fire a scheduled alarm.</string>
     <string name="alarm">Alarm</string>
     <string name="snooze">Snooze</string>
@@ -83,14 +84,14 @@
     <string name="alarm_snooze_length">Snooze length</string>
     <string name="alarm_ringer_max_duration">Reminder duration</string>
     <string name="alarm_ringer_max_duration_summary">Time duration in minutes, after which to automatically silence the alarm reminder</string>
-    <string name="notification_channel_missed_alarms__name">Missed Alarms</string>
+    <string name="notification_channel_missed_alarms__name">Missed alarms</string>
     <string name="notification_channel_missed_alarms__description">Notifications shown on silencing scheduled alarms after the reminder duration has elapsed.</string>
     <string name="alarm_missed">Alarm missed</string>
-    <string name="no_presets">No Presets</string>
+    <string name="no_presets">No presets</string>
     <string name="main_volume">Main volume</string>
     <string name="alarm_gradually_increase_volume">Gradually increase alarm volume</string>
     <string name="search_preset">Search presets</string>
-    <string name="now_playing">Now Playing</string>
+    <string name="now_playing">Now playing</string>
     <string name="browser_app_not_found">Uh-oh! It looks like you don\'t have a browser app on your device.</string>
     <string name="based_on">Based on</string>
     <string name="sound_group_user">My sounds</string>

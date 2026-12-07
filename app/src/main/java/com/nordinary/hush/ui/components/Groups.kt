@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Icon
@@ -32,6 +33,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
@@ -146,9 +150,8 @@ fun SwitchRow(
     title = title,
     summary = summary,
     icon = icon,
-    modifier = modifier,
-    onClick = { toggle(!checked) },
-    trailing = { Switch(checked = checked, onCheckedChange = toggle) },
+    modifier = modifier.toggleable(value = checked, role = Role.Switch, onValueChange = toggle),
+    trailing = { Switch(checked = checked, onCheckedChange = null) },
   )
 }
 
@@ -193,6 +196,7 @@ fun SliderRow(
       onValueChangeFinished = { onValueChangeFinished(current.roundToInt()) },
       valueRange = range.first.toFloat()..range.last.toFloat(),
       steps = range.last - range.first - 1,
+      modifier = Modifier.semantics { contentDescription = title },
     )
   }
 }

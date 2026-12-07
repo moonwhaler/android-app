@@ -321,7 +321,12 @@ private fun AlarmCard(
         }
 
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-          Switch(checked = alarm.isEnabled, onCheckedChange = onEnabledChange)
+          val switchLabel = stringResource(R.string.alarm_switch, time)
+          Switch(
+            checked = alarm.isEnabled,
+            onCheckedChange = onEnabledChange,
+            modifier = Modifier.semantics { contentDescription = switchLabel },
+          )
           Icon(
             painterResource(R.drawable.sym_expand_more),
             contentDescription = stringResource(if (expanded) R.string.hide_details else R.string.show_details),

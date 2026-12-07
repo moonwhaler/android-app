@@ -40,6 +40,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.integerResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.nordinary.hush.R
 import com.nordinary.hush.engine.SoundLibrary
@@ -240,12 +242,14 @@ private fun VolumeSlider(volume: Float, onChange: (Float) -> Unit) {
       )
     }
 
+    val label = stringResource(R.string.volume)
     Slider(
       value = value,
       onValueChange = {
         value = it
         onChange(it)
       },
+      modifier = Modifier.semantics { contentDescription = label },
     )
   }
 }

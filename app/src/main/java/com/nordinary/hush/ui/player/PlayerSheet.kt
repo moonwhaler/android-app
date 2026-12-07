@@ -334,12 +334,13 @@ private fun DurationDialog(onConfirm: (Duration) -> Unit, onDismiss: () -> Unit)
       Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(formatDuration(duration), style = MaterialTheme.typography.displaySmall)
         Spacer(Modifier.size(16.dp))
+        val label = stringResource(R.string.sleep_timer_stop_after)
         Slider(
           value = steps,
           onValueChange = { steps = it },
           valueRange = 1F..MAX_CUSTOM_STEPS,
           steps = MAX_CUSTOM_STEPS.toInt() - 2,
-          modifier = Modifier.fillMaxWidth(),
+          modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
         )
       }
     },

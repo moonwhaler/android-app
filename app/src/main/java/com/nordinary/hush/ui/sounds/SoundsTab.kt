@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -259,7 +260,11 @@ private fun HintCard(onDismiss: () -> Unit) {
       Text(stringResource(R.string.library_hint_title), style = MaterialTheme.typography.titleMedium)
       Spacer(Modifier.height(4.dp))
       Text(stringResource(R.string.library_hint), style = MaterialTheme.typography.bodyMedium)
-      TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) {
+      TextButton(
+        onClick = onDismiss,
+        modifier = Modifier.align(Alignment.End),
+        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSecondaryContainer),
+      ) {
         Text(stringResource(R.string.got_it))
       }
     }

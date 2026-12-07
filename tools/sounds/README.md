@@ -107,8 +107,10 @@ key = "crickets"               # unique in the pack; stored in presets, never ch
 name = "Crickets"
 description = "Crickets on a warm night."
 group = "NATURE"               # NOISE, WATER, NATURE, PLACES or HOME
-icon = "wind"                  # optional: clock, noise, rain, rumble, surf or wind; default: the group's icon
+icon = "wind"                  # optional, see the list below; default: the group's icon
                                # bed and layers as for bundled sounds
 ```
+
+Pack sounds can use these icons: `airplane`, `cafe`, `campfire`, `cat`, `clock`, `crickets`, `fan`, `forest`, `frogs`, `laundry`, `noise`, `ocean`, `rain`, `rain_heavy`, `rain_light`, `rain_window`, `rumble`, `stream`, `surf`, `thunder`, `traffic`, `train`, `trees`, `waterfall`, `wind`.
 
 A sound dropped in a new version is removed from presets when the update is installed.

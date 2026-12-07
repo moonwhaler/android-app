@@ -22,7 +22,33 @@ from common import render_sound, validate_sound
 
 FORMAT = 1
 GROUPS = {"NOISE", "WATER", "NATURE", "PLACES", "HOME"}
-ICONS = {"clock", "noise", "rain", "rumble", "surf", "wind"}
+ICONS = {
+    "airplane",
+    "cafe",
+    "campfire",
+    "cat",
+    "clock",
+    "crickets",
+    "fan",
+    "forest",
+    "frogs",
+    "laundry",
+    "noise",
+    "ocean",
+    "rain",
+    "rain_heavy",
+    "rain_light",
+    "rain_window",
+    "rumble",
+    "stream",
+    "surf",
+    "thunder",
+    "traffic",
+    "train",
+    "trees",
+    "waterfall",
+    "wind",
+}
 ID_PATTERN = re.compile(r"^[a-z][a-z0-9_]{0,39}$")
 MAX_BYTES = 300 * 1024 * 1024
 MAX_SOUNDS = 200

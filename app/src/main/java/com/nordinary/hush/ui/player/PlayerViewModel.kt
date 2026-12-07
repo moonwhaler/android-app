@@ -97,12 +97,18 @@ class PlayerViewModel @Inject constructor(
     openSheet()
   }
 
+  /**
+   * Saves the playing mix to the edited preset. The preset keeps its sounds that are not in the library, such as
+   * sounds of a pack that is not installed, since they cannot play and so cannot be part of the mix.
+   */
   fun saveEditedPreset() = viewModelScope.launch {
     val preset = editedPreset.value ?: return@launch
     val mix = currentMix()
     if (mix.isEmpty()) return@launch
 
-    presetRepository.save(preset.copy(soundStates = mix))
+    val libraryIds = library.value.mapTo(HashSet()) { it.id }
+    val unavailable = preset.soundStates.filterKeys { it !in libraryIds }
+    presetRepository.save(preset.copy(soundStates = (unavailable + mix).toSortedMap()))
     savedState[KEY_EDITED_PRESET] = null
     _messages.send(context.getString(R.string.preset_changes_saved, preset.name))
   }

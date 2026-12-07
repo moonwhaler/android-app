@@ -29,6 +29,7 @@ class FakePlayback {
     every { getStopScheduleMillis() } returns MutableStateFlow<Long?>(null)
     every { playSound(any()) } answers { play(firstArg()) }
     every { stopSound(any()) } answers { stop(firstArg()) }
+    every { playPreset(any()) } answers { firstArg<Preset>().soundStates.keys.forEach(::play) }
   }
 
   fun play(soundId: String) {

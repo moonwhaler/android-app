@@ -4,6 +4,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
 import com.nordinary.hush.R
@@ -75,7 +77,26 @@ class PresetsTabTest {
     }
   }
 
+  @Test
+  fun savingAnEditedMixKeepsUnavailableSounds() {
+    val gamma = Preset("Gamma", sortedMapOf("noise.white" to 0.5F, UNAVAILABLE to 0.7F))
+    runBlocking { presetRepository.save(gamma) }
+    launchHome(HomeTab.PRESETS).use {
+      composeRule.onNodeWithContentDescription(string(R.string.preset_options, "Gamma")).performClick()
+      composeRule.onNodeWithText(string(R.string.edit_mix)).performClick()
+      composeRule.onNodeWithText(string(R.string.save_changes)).performClick()
+      composeRule.waitUntil(5000) { soundsOf("Gamma") == setOf("noise.white", UNAVAILABLE) }
+    }
+  }
+
   private fun card(name: String) = hasText(name) and hasClickAction()
 
   private fun names() = runBlocking { presetRepository.listFlow().first().map { it.name } }
+
+  private fun soundsOf(name: String) =
+    runBlocking { presetRepository.listFlow().first().first { it.name == name }.soundStates.keys }
+
+  private companion object {
+    const val UNAVAILABLE = "pack.missing.sound"
+  }
 }

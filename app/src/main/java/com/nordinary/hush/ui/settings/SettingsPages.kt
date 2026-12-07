@@ -167,7 +167,15 @@ internal fun PresetsPage(viewModel: SettingsViewModel) {
 }
 
 @Composable
-internal fun OnlineSourcesPage(viewModel: SettingsViewModel) {
+internal fun OnlineSourcesPage(viewModel: SettingsViewModel, onOpen: (SettingsPage) -> Unit) {
+  val summaries = pageSummaries(viewModel)
+  RowGroup {
+    SettingsPage.ONLINE.children.forEach { page -> row { HubRow(page, summaries[page], onOpen) } }
+  }
+}
+
+@Composable
+internal fun FreesoundPage(viewModel: SettingsViewModel) {
   val savedKey by viewModel.freesoundApiKey.collectAsStateWithLifecycle()
   val keyTest by viewModel.keyTest.collectAsStateWithLifecycle()
   val keyState = rememberTextFieldState(savedKey.orEmpty())
@@ -181,7 +189,7 @@ internal fun OnlineSourcesPage(viewModel: SettingsViewModel) {
     snapshotFlow { keyState.text.toString() }.drop(1).collect(viewModel::setFreesoundApiKey)
   }
 
-  RowGroup(title = stringResource(R.string.freesound)) {
+  RowGroup {
     row {
       Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(

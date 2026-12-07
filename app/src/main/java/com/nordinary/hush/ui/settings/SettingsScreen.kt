@@ -34,25 +34,58 @@ import com.nordinary.hush.ui.theme.ColorSource
 import com.nordinary.hush.ui.theme.ThemeMode
 import kotlinx.serialization.Serializable
 
+/**
+ * A settings page, listed on the [parent] page or, without one, on the settings hub.
+ */
 @Keep
 @Serializable
-enum class SettingsPage(@StringRes val title: Int, @DrawableRes val icon: Int) {
+enum class SettingsPage(@StringRes val title: Int, @DrawableRes val icon: Int, val parent: SettingsPage? = null) {
   APPEARANCE(R.string.appearance, R.drawable.sym_palette),
   PLAYBACK(R.string.playback, R.drawable.sym_tune),
   PRESETS(R.string.presets, R.drawable.sym_library_music),
   ONLINE(R.string.online_sources, R.drawable.sym_cloud),
   ALARMS(R.string.alarms, R.drawable.sym_alarm),
   ABOUT(R.string.about, R.drawable.sym_info),
+  FREESOUND(R.string.freesound, R.drawable.sym_travel_explore, parent = ONLINE),
+  ;
+
+  val children: List<SettingsPage> get() = entries.filter { it.parent == this }
 }
 
 @Composable
 fun SettingsScreen(onBack: () -> Unit, onOpen: (SettingsPage) -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
+  val summaries = pageSummaries(viewModel)
+
+  DetailScaffold(title = stringResource(R.string.settings), onBack = onBack) { padding ->
+    LazyColumn(contentPadding = padding) {
+      item {
+        RowGroup {
+          SettingsPage.entries.filter { it.parent == null && it != SettingsPage.ABOUT }.forEach { page ->
+            row { HubRow(page, summaries[page], onOpen) }
+          }
+        }
+      }
+
+      item {
+        Spacer(Modifier.height(16.dp))
+        RowGroup { row { HubRow(SettingsPage.ABOUT, summaries[SettingsPage.ABOUT], onOpen) } }
+        Spacer(Modifier.height(24.dp))
+      }
+    }
+  }
+}
+
+/**
+ * The summary of each page's current values, shown under its title where the page is listed.
+ */
+@Composable
+internal fun pageSummaries(viewModel: SettingsViewModel): Map<SettingsPage, String?> {
   val appearance by viewModel.appearance.collectAsStateWithLifecycle()
   val playback by viewModel.playback.collectAsStateWithLifecycle()
   val alarms by viewModel.alarms.collectAsStateWithLifecycle()
   val freesoundKey by viewModel.freesoundApiKey.collectAsStateWithLifecycle()
 
-  val summaries = mapOf(
+  return mapOf(
     SettingsPage.APPEARANCE to stringResource(
       R.string.summary_pair,
       stringResource(appearance.mode.label),
@@ -70,7 +103,8 @@ fun SettingsScreen(onBack: () -> Unit, onOpen: (SettingsPage) -> Unit, viewModel
       )
     },
     SettingsPage.PRESETS to stringResource(R.string.presets_settings_summary),
-    SettingsPage.ONLINE to stringResource(
+    SettingsPage.ONLINE to SettingsPage.ONLINE.children.map { stringResource(it.title) }.joinToString(),
+    SettingsPage.FREESOUND to stringResource(
       if (freesoundKey == null) R.string.freesound_api_key_not_set else R.string.freesound_api_key_set,
     ),
     SettingsPage.ALARMS to alarms?.let {
@@ -82,28 +116,10 @@ fun SettingsScreen(onBack: () -> Unit, onOpen: (SettingsPage) -> Unit, viewModel
     },
     SettingsPage.ABOUT to stringResource(R.string.version_summary, BuildConfig.VERSION_NAME),
   )
-
-  DetailScaffold(title = stringResource(R.string.settings), onBack = onBack) { padding ->
-    LazyColumn(contentPadding = padding) {
-      item {
-        RowGroup {
-          SettingsPage.entries.filter { it != SettingsPage.ABOUT }.forEach { page ->
-            row { HubRow(page, summaries[page], onOpen) }
-          }
-        }
-      }
-
-      item {
-        Spacer(Modifier.height(16.dp))
-        RowGroup { row { HubRow(SettingsPage.ABOUT, summaries[SettingsPage.ABOUT], onOpen) } }
-        Spacer(Modifier.height(24.dp))
-      }
-    }
-  }
 }
 
 @Composable
-private fun HubRow(page: SettingsPage, summary: String?, onOpen: (SettingsPage) -> Unit) {
+internal fun HubRow(page: SettingsPage, summary: String?, onOpen: (SettingsPage) -> Unit) {
   ActionRow(
     title = stringResource(page.title),
     summary = summary,
@@ -136,6 +152,7 @@ private fun HubRow(page: SettingsPage, summary: String?, onOpen: (SettingsPage) 
 fun SettingsPageScreen(
   page: SettingsPage,
   onBack: () -> Unit,
+  onOpen: (SettingsPage) -> Unit,
   onOpenLicenses: () -> Unit,
   viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -152,7 +169,8 @@ fun SettingsPageScreen(
           SettingsPage.APPEARANCE -> AppearancePage(viewModel)
           SettingsPage.PLAYBACK -> PlaybackPage(viewModel)
           SettingsPage.PRESETS -> PresetsPage(viewModel)
-          SettingsPage.ONLINE -> OnlineSourcesPage(viewModel)
+          SettingsPage.ONLINE -> OnlineSourcesPage(viewModel, onOpen)
+          SettingsPage.FREESOUND -> FreesoundPage(viewModel)
           SettingsPage.ALARMS -> AlarmsPage(viewModel)
           SettingsPage.ABOUT -> AboutPage(viewModel, onOpenLicenses)
         }

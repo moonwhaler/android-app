@@ -4,10 +4,8 @@ import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -19,9 +17,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -89,15 +85,16 @@ fun HushApp(initialTab: HomeTab, launchRequests: Flow<LaunchRequest>) {
     }
   }
 
-  val axis = SharedAxisX(with(LocalDensity.current) { SharedAxisX.SLIDE.roundToPx() })
   CompositionLocalProvider(LocalSnackbarHostState provides snackbarHostState) {
     NavHost(
       navController = navController,
       startDestination = HomeRoute,
-      enterTransition = { axis.enter(this, SlideDirection.Start) },
-      exitTransition = { axis.exit(this, SlideDirection.Start) },
-      popEnterTransition = { axis.enter(this, SlideDirection.End) },
-      popExitTransition = { axis.exit(this, SlideDirection.End) },
+      enterTransition = { SlideOver.top(this, SlideDirection.Start) },
+      exitTransition = { SlideOver.under(this, SlideDirection.Start) },
+      popEnterTransition = { SlideOver.uncover(this) },
+      popExitTransition = { SlideOver.away(this) },
+      predictivePopEnterTransition = { _ -> SlideOver.uncover(this) },
+      predictivePopExitTransition = { _ -> SlideOver.away(this) },
     ) {
       composable<HomeRoute> {
         HomeScreen(
@@ -166,23 +163,25 @@ fun HushApp(initialTab: HomeTab, launchRequests: Flow<LaunchRequest>) {
 }
 
 /**
- * The Material shared axis X transition between screens: both screens move [slidePx] towards the navigation
- * direction while the outgoing screen fades out and the incoming one fades in after it.
+ * Screens slide over each other: an opened screen slides in across the whole width while the one below drifts a
+ * quarter of the way, and going back reverses that.
  */
-private class SharedAxisX(private val slidePx: Int) {
+private object SlideOver {
 
-  fun enter(scope: AnimatedContentTransitionScope<NavBackStackEntry>, towards: SlideDirection): EnterTransition =
-    scope.slideIntoContainer(towards, tween(DURATION_MILLIS, easing = EMPHASIZED)) { slidePx } +
-      fadeIn(tween(DURATION_MILLIS - FADE_OUT_MILLIS, delayMillis = FADE_OUT_MILLIS, easing = EMPHASIZED))
+  fun top(scope: AnimatedContentTransitionScope<NavBackStackEntry>, towards: SlideDirection): EnterTransition =
+    scope.slideIntoContainer(towards, spec())
 
-  fun exit(scope: AnimatedContentTransitionScope<NavBackStackEntry>, towards: SlideDirection): ExitTransition =
-    scope.slideOutOfContainer(towards, tween(DURATION_MILLIS, easing = EMPHASIZED)) { slidePx } +
-      fadeOut(tween(FADE_OUT_MILLIS))
+  fun under(scope: AnimatedContentTransitionScope<NavBackStackEntry>, towards: SlideDirection): ExitTransition =
+    scope.slideOutOfContainer(towards, spec()) { it / PARALLAX }
 
-  companion object {
-    val SLIDE = 30.dp
-    const val DURATION_MILLIS = 300
-    const val FADE_OUT_MILLIS = 90
-    val EMPHASIZED = CubicBezierEasing(0.2F, 0F, 0F, 1F)
-  }
+  fun uncover(scope: AnimatedContentTransitionScope<NavBackStackEntry>): EnterTransition =
+    scope.slideIntoContainer(SlideDirection.End, spec()) { it / PARALLAX }
+
+  fun away(scope: AnimatedContentTransitionScope<NavBackStackEntry>): ExitTransition =
+    scope.slideOutOfContainer(SlideDirection.End, spec())
+
+  private fun <T> spec() = tween<T>(DURATION_MILLIS, easing = FastOutSlowInEasing)
+
+  private const val DURATION_MILLIS = 350
+  private const val PARALLAX = 4
 }

@@ -120,8 +120,6 @@
     <string name="sound_texture_surf_description">Waves rolling in and washing out on a shore.</string>
     <string name="sound_texture_rain">Rain</string>
     <string name="sound_texture_rain_description">Steady rain with drops pattering close by.</string>
-    <string name="sound_texture_clock">Grandfather clock</string>
-    <string name="sound_texture_clock_description">A pendulum clock ticking slowly in a quiet, cosy room.</string>
     <string name="sound_generated">Generated on your device. It plays endlessly and never repeats.</string>
     <string name="sound_recordings">Sound recordings</string>
     <string name="user_sound_recorded_on">Recorded on %1$s.</string>

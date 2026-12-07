@@ -107,7 +107,7 @@ key = "crickets"               # unique in the pack; stored in presets, never ch
 name = "Crickets"
 description = "Crickets on a warm night."
 group = "NATURE"               # NOISE, WATER, NATURE, PLACES or HOME
-icon = "wind"                  # optional: noise, rain, rumble, surf or wind; default: the group's icon
+icon = "wind"                  # optional: clock, noise, rain, rumble, surf or wind; default: the group's icon
                                # bed and layers as for bundled sounds
 ```
 

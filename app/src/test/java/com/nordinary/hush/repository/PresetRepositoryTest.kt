@@ -1,12 +1,6 @@
 package com.nordinary.hush.repository
 
 import android.net.Uri
-import androidx.paging.AsyncPagingDataDiffer
-import androidx.paging.PagingSource
-import androidx.paging.PagingState
-import androidx.paging.cachedIn
-import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.ListUpdateCallback
 import androidx.room.withTransaction
 import com.google.gson.Gson
 import com.nordinary.hush.AppDispatchers
@@ -14,6 +8,7 @@ import com.nordinary.hush.data.PresetDao
 import com.nordinary.hush.data.models.PresetDto
 import com.nordinary.hush.engine.SoundLibrary
 import com.nordinary.hush.models.Preset
+import com.nordinary.hush.models.toRoomDto
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import io.mockk.coEvery
@@ -24,13 +19,11 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.slot
 import io.mockk.unmockkAll
-import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.*
@@ -147,60 +140,12 @@ class PresetRepositoryTest {
   }
 
   @Test
-  fun pagingDataFlow() = runTest {
-    every { presetDaoMock.pagingSource(any()) } answers {
-      val nameFilter = firstArg<String>().removePrefix("%").removeSuffix("%")
-      object : PagingSource<Int, PresetDto>() {
-        override fun getRefreshKey(state: PagingState<Int, PresetDto>): Int = 0
-        override suspend fun load(params: LoadParams<Int>): LoadResult<Int, PresetDto> {
-          return LoadResult.Page(
-            data = presetDtos.filter { it.name.contains(nameFilter, ignoreCase = true) },
-            nextKey = null,
-            prevKey = null,
-          )
-        }
-      }
-    }
+  fun listFlow() = runTest {
+    val presets = listOf(Preset("preset-1", sortedMapOf()))
+    every { presetDaoMock.listFlow() } returns flowOf(presets.map { it.toRoomDto(gson, sortOrder = 0) })
 
-    val testDispatcher = StandardTestDispatcher(testScheduler)
-    listOf("", "does not exists", "test-name-2").forEach { nameFilter ->
-      val differ = AsyncPagingDataDiffer(
-        diffCallback = object : DiffUtil.ItemCallback<Preset>() {
-          override fun areItemsTheSame(oldItem: Preset, newItem: Preset): Boolean {
-            return oldItem.id == newItem.id
-          }
-
-          override fun areContentsTheSame(oldItem: Preset, newItem: Preset): Boolean {
-            return oldItem == newItem
-          }
-        },
-        updateCallback = object : ListUpdateCallback {
-          override fun onChanged(position: Int, count: Int, payload: Any?) {}
-          override fun onMoved(fromPosition: Int, toPosition: Int) {}
-          override fun onInserted(position: Int, count: Int) {}
-          override fun onRemoved(position: Int, count: Int) {}
-        },
-        mainDispatcher = testDispatcher,
-        workerDispatcher = testDispatcher,
-      )
-
-      val repository = presetRepository(this)
-      val job = launch {
-        repository.pagingDataFlow(nameFilter)
-          .cachedIn(this)
-          .collect { differ.submitData(it) }
-      }
-
-      try {
-        advanceUntilIdle()
-        assertEquals(
-          presets.filter { it.name.contains(nameFilter, ignoreCase = true) },
-          differ.snapshot().items,
-        )
-      } finally {
-        job.cancelAndJoin()
-      }
-    }
+    val repository = presetRepository(this)
+    assertEquals(presets, repository.listFlow().first())
   }
 
   @Test

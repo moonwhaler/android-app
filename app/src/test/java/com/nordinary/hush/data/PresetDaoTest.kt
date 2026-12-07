@@ -1,6 +1,5 @@
 package com.nordinary.hush.data
 
-import androidx.paging.PagingSource
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.nordinary.hush.data.models.PresetDto
@@ -120,27 +119,6 @@ class PresetDaoTest {
 
     assertEquals(ordered.drop(1).map { it.id } + ordered[0].id, presetDao.list().map { it.id })
     assertEquals(ordered[1].copy(soundStatesJson = """{"rain":0.5}"""), presetDao.getById(ordered[1].id))
-  }
-
-  @Test
-  fun saveThenPagingSource() = runTest {
-    presets.forEach { presetDao.save(it) }
-    assertEquals(
-      ordered,
-      presetDao.pagingSource("%")
-        .load(PagingSource.LoadParams.Refresh(null, presets.size, false))
-        .let { it as? PagingSource.LoadResult.Page }
-        ?.data,
-    )
-
-    val random = presets.random()
-    assertEquals(
-      presetDao.pagingSource("%${random.name}%")
-        .load(PagingSource.LoadParams.Refresh(null, presets.size, false))
-        .let { it as? PagingSource.LoadResult.Page }
-        ?.data,
-      listOf(random),
-    )
   }
 
   @Test

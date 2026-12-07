@@ -35,40 +35,4 @@
     android:label="@string/sleep_timer"
     tools:layout="@layout/sleep_timer_fragment" />
 
-  <fragment
-    android:id="@+id/alarms"
-    android:name="com.nordinary.hush.fragment.AlarmsFragment"
-    android:label="@string/alarms"
-    tools:layout="@layout/alarms_fragment">
-
-    <argument
-      android:name="focused_alarm_id"
-      android:defaultValue="-1"
-      app:argType="integer" />
-
-    <action
-      android:id="@id/preset_picker"
-      app:destination="@id/preset_picker" />
-
-  </fragment>
-
-  <dialog
-    android:id="@+id/preset_picker"
-    android:name="com.nordinary.hush.fragment.PresetPickerFragment"
-    android:label="@string/select_preset"
-    tools:layout="@layout/preset_picker_fragment">
-
-    <argument
-      android:name="fragment_result_key"
-      app:argType="string"
-      app:nullable="false" />
-
-    <argument
-      android:name="selected_preset"
-      android:defaultValue="@null"
-      app:argType="com.nordinary.hush.models.Preset"
-      app:nullable="true" />
-
-  </dialog>
-
 </navigation>

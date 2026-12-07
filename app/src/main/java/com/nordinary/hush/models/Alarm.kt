@@ -1,6 +1,5 @@
 package com.nordinary.hush.models
 
-import androidx.annotation.VisibleForTesting
 import com.nordinary.hush.data.models.AlarmDto
 import java.util.*
 
@@ -18,7 +17,6 @@ data class Alarm(
     return getTriggerTimeMillis(System.currentTimeMillis())
   }
 
-  @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
   fun getTriggerTimeMillis(currentTimeInMillis: Long): Long {
     val calendar = Calendar.getInstance()
     calendar.timeInMillis = currentTimeInMillis

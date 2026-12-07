@@ -52,7 +52,8 @@ fun ConfirmDialog(
 }
 
 /**
- * Asks for a line of text. [validate] returns an error message for invalid input, or null.
+ * Asks for a line of text, which may be blank when [allowBlank] is set. [validate] returns an error message for
+ * invalid input, or null.
  */
 @Composable
 fun TextInputDialog(
@@ -62,6 +63,7 @@ fun TextInputDialog(
   confirmLabel: String,
   onConfirm: (String) -> Unit,
   onDismiss: () -> Unit,
+  allowBlank: Boolean = false,
   validate: (String) -> String? = { null },
 ) {
   var value by rememberSaveable(stateSaver = TextFieldValue.Saver) {
@@ -90,7 +92,7 @@ fun TextInputDialog(
     },
     confirmButton = {
       TextButton(
-        enabled = error == null && value.text.isNotBlank(),
+        enabled = error == null && (allowBlank || value.text.isNotBlank()),
         onClick = {
           onConfirm(value.text.trim())
           onDismiss()

@@ -4,17 +4,13 @@ import android.app.AlarmManager
 import android.app.AlarmManager.AlarmClockInfo
 import android.app.PendingIntent
 import android.os.Build
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
-import androidx.paging.PagingData
-import androidx.paging.map
 import androidx.room.withTransaction
 import com.nordinary.hush.data.AppDatabase
 import com.nordinary.hush.models.Alarm
 import com.nordinary.hush.models.toDomainEntity
 import com.nordinary.hush.models.toRoomDto
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 
 class AlarmRepository(
   private val alarmManager: AlarmManager,
@@ -46,15 +42,14 @@ class AlarmRepository(
     return alarmDto?.toDomainEntity(preset)
   }
 
-  fun pagingDataFlow(): Flow<PagingData<Alarm>> {
-    return Pager(PagingConfig(pageSize = 20)) { appDb.alarms().pagingSource() }
-      .flow
-      .map { pagingData ->
-        pagingData.map { alarmDto ->
-          val preset = alarmDto.presetId?.let { presetRepository.get(it) }
-          alarmDto.toDomainEntity(preset)
-        }
-      }
+  /**
+   * @return a [Flow] of all alarms ordered by their time of day, with their presets.
+   */
+  fun listFlow(): Flow<List<Alarm>> {
+    return combine(appDb.alarms().listFlow(), presetRepository.listFlow()) { alarms, presets ->
+      val presetsById = presets.associateBy { it.id }
+      alarms.map { it.toDomainEntity(it.presetId?.let(presetsById::get)) }
+    }
   }
 
   fun canScheduleAlarms(): Boolean = alarmManager.canScheduleExactAlarms()

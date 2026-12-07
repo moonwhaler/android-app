@@ -80,8 +80,7 @@
     <string name="pausing">Duraklatılıyor</string>
     <string name="paused">Duraklatıldı</string>
     <string name="stopping">Durduruluyor</string>
-    <string name="alarm_permission_rationale_description">Cihazınızda alarm planlamak için ek erişime ihtiyacımız var. Lütfen cihazınızın sistem ayarlarındaki uygulama bilgileri sayfasında Hush için **Alarmlar ve hatırlatıcılar** iznini etkinleştirin.</string>
-    <string name="proceed">İlerleme</string>
+    <string name="alarm_permission_rationale_description">Cihazınızda alarm planlamak için ek erişime ihtiyacımız var. Lütfen cihazınızın sistem ayarlarındaki uygulama bilgileri sayfasında Hush için Alarmlar ve hatırlatıcılar iznini etkinleştirin.</string>
     <string name="notification_channel_alarm_primary__description">Planlanmış bir alarm tetiklendiğinde gösterilen bildirimler.</string>
     <string name="alarm_ringer_max_duration">Hatırlatma süresi</string>
     <string name="alarm_missed">Alarm kaçırıldı</string>
@@ -94,12 +93,8 @@
     <string name="alarms">Alarmlar</string>
     <string name="add_alarm">Alarm Ekle</string>
     <string name="alarm_permission_rationale_title">Hush\'in alarmları planlamasına izin ver</string>
-    <string name="post_notifications_permission_rationale_description">Alarmların planlanan zamanda çalabilmesi için lütfen Hush\'ın bildirim göstermesine izin verin.</string>
     <string name="alarm_post_notifications_permission_denied">Hush, bildirimleri gösterme izni olmadan alarm çalamaz!</string>
     <string name="add_label">Etiket ekle</string>
-    <string name="monday_initial">M</string>
-    <string name="tuesday_initial">T</string>
-    <string name="saturday_initial">S</string>
     <string name="not_scheduled">Planlanmadı</string>
     <string name="edit_label">Etiketi Düzenle</string>
     <string name="notification_channel_alarm_primary__name">Alarmlar</string>
@@ -115,14 +110,8 @@
     <string name="now_playing">Şimdi oynuyor</string>
     <string name="snooze">Ertele</string>
     <string name="app_license">GNU GPL-3.0 kapsamında lisanslanmıştır</string>
-    <string name="no_alarms_description">\"+\" düğmesine dokunarak yeni bir alarm ekleyin!</string>
     <string name="browser_app_not_found">Amanın! Görünüşe göre cihazınızda bir tarayıcı uygulaması yok.</string>
-    <string name="post_notifications_permission_rationale_title">Hush\'in bildirim göstermesine izin ver</string>
-    <string name="wednesday_initial">W</string>
     <string name="use_material_you_colors">Material You renklerini kullanın</string>
-    <string name="sunday_initial">S</string>
-    <string name="thursday_initial">T</string>
-    <string name="friday_initial">F</string>
     <string name="vibrate">Titreşim</string>
     <string name="notification_channel_alarm_priming__description">Planlanmış bir alarmı başlatmaya hazırlanırken gösterilen bildirimler.</string>
     <string name="notification_channel_missed_alarms__name">Kaçırılan Alarmlar</string>

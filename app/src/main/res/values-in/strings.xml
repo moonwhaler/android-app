@@ -82,16 +82,12 @@
     <string name="app_license">Dilisensikan dengan GNU GPL-3.0</string>
     <string name="preset_url_invalid">URL tidak valid!</string>
     <string name="use_material_you_colors_summary">Gunakan skema warna yang sama dengan pengaturan perangkat Anda</string>
-    <string name="post_notifications_permission_rationale_description">Izinkan Hush untuk menampilkan notifikasi agar alarm dapat berdering pada waktu yang dijadwalkan.</string>
     <string name="alarm_ringer_preset_load_error">Kami tidak dapat memuat prasetel yang Anda pilih untuk alarm ini.</string>
-    <string name="alarm_permission_rationale_description">Kami memerlukan akses tambahan untuk menjadwalkan alarm pada perangkat Anda. Aktifkan izin **Alarm &amp; pengingat** untuk Hush di halaman info aplikasi Hush dalam pengaturan sistem perangkat Anda.</string>
+    <string name="alarm_permission_rationale_description">Kami memerlukan akses tambahan untuk menjadwalkan alarm pada perangkat Anda. Aktifkan izin Alarm &amp; pengingat untuk Hush di halaman info aplikasi Hush dalam pengaturan sistem perangkat Anda.</string>
     <string name="third_party_attributions">Atribusi pihak ketiga</string>
     <string name="vibrate">Getar</string>
     <string name="not_scheduled">Tak terjadwal</string>
-    <string name="proceed">Melanjutkan</string>
     <string name="add_label">Tambahkan label</string>
-    <string name="sunday_initial">M</string>
-    <string name="monday_initial">S</string>
     <string name="notification_channel_alarm_primary__name">Alarm</string>
     <string name="notification_channel_alarm_priming__name">Alarm Priming</string>
     <string name="alarm">Alarm</string>
@@ -107,10 +103,7 @@
     <string name="notification_channel_missed_alarms__name">Alarm tidak terjawab</string>
     <string name="oss_licenses">Lisensi perangkat lunak sumber terbuka</string>
     <string name="alarms">Alarm</string>
-    <string name="wednesday_initial">R</string>
     <string name="alarm_post_notifications_permission_denied">Hush tidak dapat membunyikan alarm tanpa izin untuk menampilkan notifikasi!</string>
-    <string name="saturday_initial">S</string>
-    <string name="friday_initial">J</string>
     <string name="notification_channel_alarm_primary__description">Pemberitahuan yang ditampilkan ketika alarm terjadwal berbunyi.</string>
     <string name="notification_channel_alarm_priming__description">Pemberitahuan akan ditampilkan ketika bersiap untuk menyalakan alarm terjadwal.</string>
     <string name="notification_channel_missed_alarms__description">Notifikasi ditampilkan saat membisukan alarm terjadwal setelah durasi pengingat berlalu.</string>
@@ -120,11 +113,7 @@
     <string name="now_playing">Sekarang Bermain</string>
     <string name="add_alarm">Tambahkan Alarm</string>
     <string name="no_alarms">Tidak ada alarm</string>
-    <string name="no_alarms_description">Tambahkan alarm baru dengan mengetuk tombol \"+\"!</string>
     <string name="alarm_permission_rationale_title">Izinkan Hush untuk menjadwalkan alarm</string>
-    <string name="post_notifications_permission_rationale_title">Izinkan Hush untuk menampilkan notifikasi</string>
-    <string name="tuesday_initial">S</string>
-    <string name="thursday_initial">K</string>
     <string name="edit_label">Edit Label</string>
     <string name="browser_app_not_found">Wah! Kelihatannya Anda tidak memiliki aplikasi browser pada perangkat Anda.</string>
 </resources>

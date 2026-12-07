@@ -1,11 +1,11 @@
 package com.nordinary.hush.data
 
-import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.nordinary.hush.data.models.AlarmDto
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 abstract class AlarmDao {
@@ -23,5 +23,5 @@ abstract class AlarmDao {
   abstract suspend fun listEnabled(): List<AlarmDto>
 
   @Query("SELECT * FROM alarm ORDER BY minuteOfDay ASC")
-  abstract fun pagingSource(): PagingSource<Int, AlarmDto>
+  abstract fun listFlow(): Flow<List<AlarmDto>>
 }

@@ -5,37 +5,36 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
-import android.view.Window
 import android.view.WindowManager
+import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
-import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import androidx.core.view.isVisible
-import com.nordinary.hush.databinding.AlarmRingerActivityBinding
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nordinary.hush.repository.SettingsRepository
-import dagger.hilt.EntryPoint
-import dagger.hilt.InstallIn
+import com.nordinary.hush.ui.alarms.AlarmRinger
+import com.nordinary.hush.ui.theme.HushTheme
 import dagger.hilt.android.AndroidEntryPoint
-import dagger.hilt.android.EntryPointAccessors
-import dagger.hilt.components.SingletonComponent
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class AlarmRingerActivity : AppCompatActivity() {
-
-  private lateinit var binding: AlarmRingerActivityBinding
+class AlarmRingerActivity : ComponentActivity() {
 
   @set:Inject
   internal lateinit var serviceController: ServiceController
 
-  private val settingsRepository by lazy {
-    EntryPointAccessors.fromApplication(application, AlarmRingerActivityEntryPoint::class.java)
-      .settingsRepository()
-  }
+  @set:Inject
+  internal lateinit var settingsRepository: SettingsRepository
+
+  private var alarmIntent by mutableStateOf(Intent())
 
   private val dismissBroadcastReceiver = object : BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
@@ -44,23 +43,24 @@ class AlarmRingerActivity : AppCompatActivity() {
   }
 
   override fun onCreate(savedInstanceState: Bundle?) {
-    AppCompatDelegate.setDefaultNightMode(settingsRepository.getAppThemeAsNightMode())
+    enableEdgeToEdge()
     super.onCreate(savedInstanceState)
-
-    supportRequestWindowFeature(Window.FEATURE_NO_TITLE)
-    binding = AlarmRingerActivityBinding.inflate(layoutInflater)
-
-    binding.dismiss.setOnClickListener {
-      serviceController.dismiss(intent.getIntExtra(EXTRA_ALARM_ID, -1))
-    }
-
-    binding.snooze.setOnClickListener {
-      serviceController.snooze(intent.getIntExtra(EXTRA_ALARM_ID, -1))
-    }
-
-    setContentView(binding.root)
+    alarmIntent = intent
     showWhenLocked()
-    onBackPressedDispatcher.addCallback(this) { } // no-op
+    onBackPressedDispatcher.addCallback(this) { } // the ringer closes only through snooze or dismiss
+    setContent {
+      val appearanceFlow = remember { settingsRepository.appearanceFlow() }
+      val appearance by appearanceFlow.collectAsStateWithLifecycle(settingsRepository.appearance())
+      HushTheme(appearance) {
+        val alarmId = alarmIntent.getIntExtra(EXTRA_ALARM_ID, -1)
+        AlarmRinger(
+          time = alarmIntent.getStringExtra(EXTRA_ALARM_TRIGGER_TIME) ?: "",
+          label = alarmIntent.getStringExtra(EXTRA_ALARM_LABEL),
+          onSnooze = { serviceController.snooze(alarmId) },
+          onDismiss = { serviceController.dismiss(alarmId) },
+        )
+      }
+    }
   }
 
   override fun onStart() {
@@ -81,20 +81,13 @@ class AlarmRingerActivity : AppCompatActivity() {
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
     setIntent(intent)
+    alarmIntent = intent
   }
 
   override fun onResume() {
     super.onResume()
-    enableImmersiveMode()
-    binding.triggerTime.text = intent?.getStringExtra(EXTRA_ALARM_TRIGGER_TIME)
-    binding.label.text = intent?.getStringExtra(EXTRA_ALARM_LABEL)
-    binding.label.isVisible = !binding.label.text.isNullOrBlank()
-  }
-
-  private fun enableImmersiveMode() {
-    window.attributes.layoutInDisplayCutoutMode =
-      WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-    WindowCompat.getInsetsController(window, binding.root).apply {
+    window.attributes.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+    WindowCompat.getInsetsController(window, window.decorView).apply {
       systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
       hide(WindowInsetsCompat.Type.systemBars())
     }
@@ -134,11 +127,5 @@ class AlarmRingerActivity : AppCompatActivity() {
   interface ServiceController {
     fun dismiss(alarmId: Int)
     fun snooze(alarmId: Int)
-  }
-
-  @EntryPoint
-  @InstallIn(SingletonComponent::class)
-  interface AlarmRingerActivityEntryPoint {
-    fun settingsRepository(): SettingsRepository
   }
 }

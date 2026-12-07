@@ -1,10 +1,6 @@
 package com.nordinary.hush.repository
 
 import android.net.Uri
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
-import androidx.paging.PagingData
-import androidx.paging.map
 import androidx.room.withTransaction
 import com.google.gson.Gson
 import com.google.gson.JsonIOException
@@ -77,15 +73,6 @@ class PresetRepository @Inject constructor(
    */
   suspend fun delete(id: String) {
     appDb.presets().deleteById(id)
-  }
-
-  /**
-   * @returns a paging data flow to page all saved presets.
-   */
-  fun pagingDataFlow(nameFilter: String = ""): Flow<PagingData<Preset>> {
-    return Pager(PagingConfig(pageSize = 20)) { appDb.presets().pagingSource("%$nameFilter%") }
-      .flow
-      .map { pagingData -> pagingData.map { it.toDomainEntity(gson) } }
   }
 
   /**

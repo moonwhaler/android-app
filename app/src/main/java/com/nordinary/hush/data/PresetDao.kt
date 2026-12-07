@@ -1,6 +1,5 @@
 package com.nordinary.hush.data
 
-import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -37,9 +36,6 @@ abstract class PresetDao {
 
   @Query("SELECT * FROM preset ORDER BY sort_order DESC LIMIT 1")
   abstract suspend fun getLast(): PresetDto?
-
-  @Query("SELECT * FROM preset WHERE name LIKE :nameLike ORDER BY sort_order")
-  abstract fun pagingSource(nameLike: String): PagingSource<Int, PresetDto>
 
   @Query("SELECT * FROM preset ORDER BY sort_order")
   abstract suspend fun list(): List<PresetDto>

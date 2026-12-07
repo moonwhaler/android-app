@@ -19,7 +19,7 @@ class ClipSourcesTest {
   @Test
   fun streamedLoop_playsRecordedFirstPassThenCrossfadedLoop() {
     val clip = PcmClip(ShortArray(2 * 1000) { (it * 37 % 4000 - 2000).toShort() })
-    val loop = StreamedLoop(clip.samples.copyOf(), 200)
+    val loop = StreamedLoop(clip.samples.copyOf(), 200, 0)
     loop.onDecoded(300)
 
     val first = FloatArray(2 * 500)
@@ -32,6 +32,23 @@ class ClipSourcesTest {
     loop.addTo(rest, 1300)
     val expected = clip.samples.copyOfRange(2 * 300, 2 * 800) + clip.loopWithCrossfade(200).samples
     assertArrayEquals(floats(expected), rest, 0F)
+  }
+
+  @Test
+  fun streamedLoop_startsAtItsStartFrameAndWaitsForTheHead() {
+    val clip = PcmClip(ShortArray(2 * 1000) { (it * 37 % 4000 - 2000).toShort() })
+    val loop = StreamedLoop(clip.samples.copyOf(), 200, 500)
+    loop.onDecoded(500)
+
+    val first = FloatArray(2 * 400)
+    loop.addTo(first, 400)
+    assertArrayEquals(floats(clip.samples.copyOfRange(2 * 500, 2 * 800)), first.copyOf(2 * 300), 0F)
+    assertTrue(first.drop(2 * 300).all { it == 0F })
+
+    loop.onComplete()
+    val rest = FloatArray(2 * 800)
+    loop.addTo(rest, 800)
+    assertArrayEquals(floats(clip.loopWithCrossfade(200).samples), rest, 0F)
   }
 
   @Test

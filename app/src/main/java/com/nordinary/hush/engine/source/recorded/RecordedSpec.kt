@@ -53,10 +53,11 @@ fun interface ClipLoader {
   suspend fun load(clip: ClipRef): PcmClip
 
   /**
-   * Decodes [clip] into [out], which holds `clip.frames * 2` samples, and passes the number of frames written so
-   * far to [onProgress] after each decoded chunk.
+   * Decodes [clip] into [out], which holds `clip.frames * 2` samples: the frames from [startFrame] to the end, then
+   * those before it. After each decoded chunk, [onProgress] receives the number of frames written so far in that
+   * order, counted from [startFrame].
    */
-  suspend fun decode(clip: ClipRef, out: ShortArray, onProgress: (frames: Int) -> Unit) {
+  suspend fun decode(clip: ClipRef, out: ShortArray, startFrame: Int, onProgress: (frames: Int) -> Unit) {
     load(clip).samples.copyInto(out)
     onProgress(clip.frames)
   }

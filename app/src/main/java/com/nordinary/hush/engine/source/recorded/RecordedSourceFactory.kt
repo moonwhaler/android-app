@@ -18,9 +18,9 @@ import kotlin.coroutines.coroutineContext
 
 /**
  * Builds [RecordedSource]s for [spec], with clips from [loader] converted to the mixer's rate on a
- * background thread. At [CLIP_SAMPLE_RATE] the bed starts from its first frame once [STREAM_START_FRAMES] are
- * decoded and the rest decodes while it plays; at other rates the whole bed is decoded and resampled first and
- * starts at a random frame.
+ * background thread. The bed starts at a random frame. At [CLIP_SAMPLE_RATE] it starts once [STREAM_START_FRAMES]
+ * from there are decoded and the rest decodes while it plays; at other rates the whole bed is decoded and resampled
+ * first.
  */
 class RecordedSourceFactory(private val spec: RecordedSpec, private val loader: ClipLoader) : SoundSourceFactory {
 
@@ -29,7 +29,7 @@ class RecordedSourceFactory(private val spec: RecordedSpec, private val loader: 
     val decoding = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     try {
       val bedSpec = spec.bed
-      val streamed = if (bedSpec != null && sampleRate == CLIP_SAMPLE_RATE) stream(bedSpec, decoding) else null
+      val streamed = bedSpec?.takeIf { sampleRate == CLIP_SAMPLE_RATE }?.let { stream(it, rng.nextFloat(), decoding) }
       val bed = streamed?.first ?: bedSpec?.let { bed ->
         val loop = loader.load(bed.clip).loopWithCrossfade(bed.crossfadeFrames)
         coroutineContext.ensureActive()
@@ -56,16 +56,22 @@ class RecordedSourceFactory(private val spec: RecordedSpec, private val loader: 
   }
 
   /**
-   * Starts decoding [bed] in [scope] and returns its loop with a signal that completes once the loop can start, or
-   * fails if decoding fails before that.
+   * Starts decoding [bed] in [scope] and returns its loop, which starts at [startFraction] of the loop length, with a
+   * signal that completes once the loop can start, or fails if decoding fails before that.
    */
-  private fun stream(bed: BedSpec, scope: CoroutineScope): Pair<StreamedLoop, CompletableDeferred<Unit>> {
+  private fun stream(
+    bed: BedSpec,
+    startFraction: Float,
+    scope: CoroutineScope,
+  ): Pair<StreamedLoop, CompletableDeferred<Unit>> {
     val samples = ShortArray(bed.clip.frames * 2)
-    val loop = StreamedLoop(samples, bed.crossfadeFrames)
+    val loopFrames = bed.clip.frames - bed.crossfadeFrames
+    val startFrame = (startFraction * loopFrames).toInt().coerceAtMost(loopFrames - 1)
+    val loop = StreamedLoop(samples, bed.crossfadeFrames, startFrame)
     val ready = CompletableDeferred<Unit>()
     scope.launch {
       try {
-        loader.decode(bed.clip, samples) { frames ->
+        loader.decode(bed.clip, samples, startFrame) { frames ->
           loop.onDecoded(frames)
           if (frames >= STREAM_START_FRAMES) ready.complete(Unit)
         }

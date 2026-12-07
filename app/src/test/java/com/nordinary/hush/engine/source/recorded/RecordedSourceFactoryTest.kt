@@ -40,8 +40,8 @@ class RecordedSourceFactoryTest {
     val streamingLoader = object : ClipLoader {
       override suspend fun load(clip: ClipRef): PcmClip = error("streams the bed")
 
-      override suspend fun decode(clip: ClipRef, out: ShortArray, onProgress: (frames: Int) -> Unit) {
-        out.fill(8192, 0, CLIP_SAMPLE_RATE * 2)
+      override suspend fun decode(clip: ClipRef, out: ShortArray, startFrame: Int, onProgress: (frames: Int) -> Unit) {
+        repeat(CLIP_SAMPLE_RATE * 2) { out[(startFrame * 2 + it) % out.size] = 8192 }
         onProgress(CLIP_SAMPLE_RATE)
         try {
           rest.await()

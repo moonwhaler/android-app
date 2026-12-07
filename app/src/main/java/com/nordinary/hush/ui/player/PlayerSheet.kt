@@ -50,10 +50,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nordinary.hush.R
 import com.nordinary.hush.engine.SoundPlayerManager
+import com.nordinary.hush.models.SoundInfo
 import com.nordinary.hush.models.getString
 import com.nordinary.hush.ui.components.ActionRow
 import com.nordinary.hush.ui.components.RowGroup
+import com.nordinary.hush.ui.components.RowGroupDefaults
 import com.nordinary.hush.ui.components.TextInputDialog
+import com.nordinary.hush.ui.sounds.SoundInfoSheet
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import kotlin.time.Duration
@@ -78,6 +81,7 @@ internal fun PlayerSheet(viewModel: PlayerViewModel, remainingMillis: Long?, onD
   val playing = state == SoundPlayerManager.State.PLAYING
   var customTimer by rememberSaveable { mutableStateOf(false) }
   var presetNames by remember { mutableStateOf<Set<String>?>(null) }
+  var infoSound by remember { mutableStateOf<SoundInfo?>(null) }
 
   ModalBottomSheet(
     onDismissRequest = onDismiss,
@@ -134,7 +138,7 @@ internal fun PlayerSheet(viewModel: PlayerViewModel, remainingMillis: Long?, onD
         modifier = Modifier.padding(start = 12.dp, end = 24.dp, top = 16.dp),
       )
 
-      RowGroup(title = stringResource(R.string.sounds)) {
+      RowGroup(title = stringResource(R.string.sounds), rowColor = RowGroupDefaults.sheetRowColor) {
         sounds.forEach { sound ->
           row {
             val name = context.getString(sound.info.name)
@@ -148,6 +152,10 @@ internal fun PlayerSheet(viewModel: PlayerViewModel, remainingMillis: Long?, onD
               enabled = !sound.muted,
               showLabel = true,
               trailing = {
+                IconButton(onClick = { infoSound = sound.info }) {
+                  Icon(painterResource(R.drawable.sym_info), stringResource(R.string.sound_info, name))
+                }
+
                 IconButton(onClick = { viewModel.remove(sound.info.id) }) {
                   Icon(painterResource(R.drawable.sym_close), stringResource(R.string.remove_sound, name))
                 }
@@ -158,7 +166,7 @@ internal fun PlayerSheet(viewModel: PlayerViewModel, remainingMillis: Long?, onD
         }
       }
 
-      RowGroup(title = stringResource(R.string.sleep_timer)) {
+      RowGroup(title = stringResource(R.string.sleep_timer), rowColor = RowGroupDefaults.sheetRowColor) {
         row {
           Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) {
             if (remainingMillis != null) {
@@ -192,7 +200,7 @@ internal fun PlayerSheet(viewModel: PlayerViewModel, remainingMillis: Long?, onD
         }
       }
 
-      RowGroup(title = stringResource(R.string.output)) {
+      RowGroup(title = stringResource(R.string.output), rowColor = RowGroupDefaults.sheetRowColor) {
         row {
           ActionRow(
             title = output.name ?: stringResource(R.string.output_this_phone),
@@ -234,6 +242,8 @@ internal fun PlayerSheet(viewModel: PlayerViewModel, remainingMillis: Long?, onD
       }
     }
   }
+
+  infoSound?.let { SoundInfoSheet(it, onDismiss = { infoSound = null }) }
 
   if (customTimer) {
     DurationDialog(

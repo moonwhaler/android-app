@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -45,11 +46,25 @@ class GroupScope internal constructor() {
 private val OUTER_CORNER = 24.dp
 private val INNER_CORNER = 6.dp
 
+object RowGroupDefaults {
+  /**
+   * The row colour of groups on a bottom sheet, which stands out from the sheet in every theme.
+   */
+  val sheetRowColor: Color
+    @Composable get() = MaterialTheme.colorScheme.surfaceContainerHighest
+}
+
 /**
- * Draws [build]'s rows as one rounded container with thin gaps between the rows, under an optional [title].
+ * Draws [build]'s rows as one rounded container with thin gaps between the rows, under an optional [title]. Groups on
+ * a bottom sheet take [RowGroupDefaults.sheetRowColor] as their [rowColor].
  */
 @Composable
-fun RowGroup(modifier: Modifier = Modifier, title: String? = null, build: GroupScope.() -> Unit) {
+fun RowGroup(
+  modifier: Modifier = Modifier,
+  title: String? = null,
+  rowColor: Color = MaterialTheme.colorScheme.surfaceContainer,
+  build: GroupScope.() -> Unit,
+) {
   val rows = GroupScope().apply(build).rows
   Column(modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
     if (title != null) {
@@ -66,7 +81,7 @@ fun RowGroup(modifier: Modifier = Modifier, title: String? = null, build: GroupS
       val bottom = if (index == rows.lastIndex) OUTER_CORNER else INNER_CORNER
       Surface(
         shape = RoundedCornerShape(top, top, bottom, bottom),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = rowColor,
         content = row,
       )
     }

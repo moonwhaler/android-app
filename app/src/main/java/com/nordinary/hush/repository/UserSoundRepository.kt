@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
 import java.text.DateFormat
 import java.util.*
 import javax.inject.Inject
@@ -60,22 +61,13 @@ class UserSoundRepository @Inject constructor(
     credit: Credit? = null,
     write: suspend (File) -> Int,
   ): String {
-    deleteOrphanFiles()
-    val uuid = UUID.randomUUID().toString()
-    val file = File(dir, "$uuid.ogg")
-    val frames = try {
-      write(file)
-    } catch (e: Throwable) {
-      file.delete()
-      throw e
-    }
-
+    val (fileName, frames) = writeFile(write)
     val dto = UserSoundDto(
-      id = "${SoundLibrary.USER_ID_PREFIX}$uuid",
+      id = "${SoundLibrary.USER_ID_PREFIX}${fileName.removeSuffix(FILE_SUFFIX)}",
       name = name,
       kind = kind,
       sourceName = sourceName,
-      fileName = file.name,
+      fileName = fileName,
       frames = frames,
       crossfadeFrames = crossfadeFrames,
       createdAt = System.currentTimeMillis(),
@@ -84,6 +76,25 @@ class UserSoundRepository @Inject constructor(
 
     withContext(NonCancellable) { appDb.userSounds().insert(dto) }
     return dto.id
+  }
+
+  suspend fun get(id: String): UserSoundDto? = appDb.userSounds().getById(id)
+
+  fun file(sound: UserSoundDto): File = File(dir, sound.fileName)
+
+  /**
+   * Replaces the name and audio of the sound with [id], which keeps its place in presets. [write] works as in [add].
+   */
+  suspend fun replace(id: String, name: String, crossfadeFrames: Int, write: suspend (File) -> Int) {
+    val sound = appDb.userSounds().getById(id) ?: throw IOException("no user sound $id")
+    val (fileName, frames) = writeFile(write)
+    withContext(NonCancellable) {
+      appDb.userSounds().update(
+        sound.copy(name = name, fileName = fileName, frames = frames, crossfadeFrames = crossfadeFrames),
+      )
+
+      file(sound).delete()
+    }
   }
 
   suspend fun rename(id: String, name: String) {
@@ -100,8 +111,24 @@ class UserSoundRepository @Inject constructor(
   suspend fun delete(id: String): List<String> = withContext(NonCancellable) {
     val sound = appDb.userSounds().getById(id) ?: return@withContext emptyList()
     val deletedPresetIds = presetSoundRemover.removeSounds(setOf(id)) { appDb.userSounds().deleteById(id) }
-    File(dir, sound.fileName).delete()
+    file(sound).delete()
     deletedPresetIds
+  }
+
+  /**
+   * Writes a new Opus file with [write] and returns its name and frame count.
+   */
+  private suspend fun writeFile(write: suspend (File) -> Int): Pair<String, Int> {
+    deleteOrphanFiles()
+    val file = File(dir, "${UUID.randomUUID()}$FILE_SUFFIX")
+    val frames = try {
+      write(file)
+    } catch (e: Throwable) {
+      file.delete()
+      throw e
+    }
+
+    return file.name to frames
   }
 
   private suspend fun deleteOrphanFiles() {
@@ -130,7 +157,7 @@ class UserSoundRepository @Inject constructor(
     }
 
     val icon = if (sound.kind == UserSoundDto.Kind.RECORDING) R.drawable.ic_sound_mic else R.drawable.ic_sound_file
-    val clip = ClipRef(ClipSource.File(File(dir, sound.fileName).path), sound.frames)
+    val clip = ClipRef(ClipSource.File(file(sound).path), sound.frames)
     return SoundCatalog.Entry(
       SoundInfo(sound.id, SoundGroup.USER, Text.Plain(sound.name), description, icon, listOfNotNull(sound.credit)),
       SoundCatalog.Source.Recorded(RecordedSpec(BedSpec(clip, sound.crossfadeFrames), emptyList())),
@@ -139,5 +166,6 @@ class UserSoundRepository @Inject constructor(
 
   private companion object {
     const val DIRECTORY = "user_sounds"
+    const val FILE_SUFFIX = ".ogg"
   }
 }

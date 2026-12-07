@@ -43,7 +43,7 @@ import com.nordinary.hush.ui.settings.LicensesScreen
 import com.nordinary.hush.ui.settings.SettingsPage
 import com.nordinary.hush.ui.settings.SettingsPageScreen
 import com.nordinary.hush.ui.settings.SettingsScreen
-import com.nordinary.hush.ui.sounds.AddSoundActions
+import com.nordinary.hush.ui.sounds.SoundActions
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
@@ -58,12 +58,13 @@ fun HushApp(initialTab: HomeTab, launchRequests: Flow<LaunchRequest>) {
   var tab by rememberSaveable { mutableStateOf(initialTab) }
   var focusedAlarmId by rememberSaveable { mutableStateOf<Int?>(null) }
   val scope = rememberCoroutineScope()
-  val addSoundActions = remember(navController) {
-    AddSoundActions(
+  val soundActions = remember(navController) {
+    SoundActions(
       browsePacks = { navController.navigate(PacksRoute) },
       searchFreesound = { navController.navigate(FreesoundRoute) },
       record = { navController.navigate(RecorderRoute) },
       import = { navController.navigate(importRoute(context, it)) },
+      edit = { navController.navigate(it) },
     )
   }
 
@@ -97,7 +98,7 @@ fun HushApp(initialTab: HomeTab, launchRequests: Flow<LaunchRequest>) {
           tab = tab,
           onTabChange = { tab = it },
           focusedAlarmId = focusedAlarmId,
-          addSoundActions = addSoundActions,
+          soundActions = soundActions,
           onOpenSettings = { navController.navigate(SettingsRoute) },
         )
       }

@@ -1,6 +1,7 @@
 package com.nordinary.hush.ui.nav
 
 import com.nordinary.hush.data.models.UserSoundDto
+import com.nordinary.hush.engine.source.recorded.CLIP_SAMPLE_RATE
 import com.nordinary.hush.models.Credit
 import com.nordinary.hush.ui.settings.SettingsPage
 import kotlinx.serialization.Serializable
@@ -27,8 +28,9 @@ data object FreesoundRoute
 data object RecorderRoute
 
 /**
- * The loop editor for the audio of session [sessionId]: an imported file at [sourceUri], a recording or a Freesound
- * download credited to its author.
+ * The loop editor for the audio of session [sessionId]: an imported file at [sourceUri], a recording, a Freesound
+ * download credited to its author, or the user sound [soundId] named [soundName], which saving replaces. The loop of an
+ * existing sound starts with a crossfade of [crossfadeSeconds].
  */
 @Serializable
 data class EditorRoute(
@@ -41,6 +43,9 @@ data class EditorRoute(
   val creditLicense: String? = null,
   val creditLicenseUrl: String? = null,
   val creditUrl: String? = null,
+  val soundId: String? = null,
+  val soundName: String? = null,
+  val crossfadeSeconds: Double? = null,
 ) {
   val credit: Credit?
     get() {
@@ -54,6 +59,16 @@ data class EditorRoute(
     }
 
   companion object {
+    fun forSound(sessionId: String, sound: UserSoundDto, sourceUri: String) = EditorRoute(
+      sessionId = sessionId,
+      kind = sound.kind,
+      sourceUri = sourceUri,
+      sourceName = sound.sourceName,
+      soundId = sound.id,
+      soundName = sound.name,
+      crossfadeSeconds = sound.crossfadeFrames.toDouble() / CLIP_SAMPLE_RATE,
+    )
+
     fun forDownload(sessionId: String, credit: Credit) = EditorRoute(
       sessionId = sessionId,
       kind = UserSoundDto.Kind.IMPORT,

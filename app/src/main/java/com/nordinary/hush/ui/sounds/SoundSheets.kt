@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -48,6 +49,7 @@ import com.nordinary.hush.models.getString
 import com.nordinary.hush.ui.components.ActionRow
 import com.nordinary.hush.ui.components.ConfirmDialog
 import com.nordinary.hush.ui.components.RowGroup
+import com.nordinary.hush.ui.components.RowGroupDefaults
 import com.nordinary.hush.ui.components.TextInputDialog
 import com.nordinary.hush.ui.components.rememberOpenUrl
 import kotlinx.coroutines.launch
@@ -60,10 +62,10 @@ internal fun SoundSheet(
   volume: Float,
   favourite: Boolean,
   viewModel: SoundsViewModel,
+  onEdit: () -> Unit,
   onDismiss: () -> Unit,
 ) {
   val context = LocalContext.current
-  val openUrl = rememberOpenUrl()
   val scope = rememberCoroutineScope()
   val isUserSound = sound.id.startsWith(SoundLibrary.USER_ID_PREFIX)
   val name = context.getString(sound.name)
@@ -114,17 +116,16 @@ internal fun SoundSheet(
         }
       }
 
-      Text(
-        text = context.getString(sound.description),
-        style = MaterialTheme.typography.bodyLarge,
-        modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
-      )
+      SoundDescription(sound)
 
       if (state.isActive()) {
         VolumeSlider(volume, onChange = { viewModel.setVolume(sound.id, it) })
       }
 
-      Row(Modifier.padding(horizontal = 24.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      FlowRow(
+        Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
         Button(onClick = { viewModel.toggle(sound) }) {
           Icon(
             painterResource(if (state.isActive()) R.drawable.sym_stop_fill else R.drawable.sym_play_arrow_fill),
@@ -137,6 +138,7 @@ internal fun SoundSheet(
         }
 
         if (isUserSound) {
+          FilledTonalButton(onClick = onEdit) { Text(stringResource(R.string.edit)) }
           FilledTonalButton(onClick = { renaming = true }) { Text(stringResource(R.string.rename)) }
           OutlinedButton(
             onClick = { scope.launch { deletePresets = viewModel.presetsUsing(sound.id) } },
@@ -144,31 +146,7 @@ internal fun SoundSheet(
         }
       }
 
-      if (sound.credits.isNotEmpty()) {
-        RowGroup(title = stringResource(R.string.credits)) {
-          sound.credits.forEach { credit ->
-            row {
-              ActionRow(
-                title = credit.title,
-                summary = stringResource(R.string.credit_author_license, credit.author, credit.license),
-                onClick = { openUrl(credit.url) },
-                trailing = {
-                  IconButton(onClick = { openUrl(credit.licenseUrl) }) {
-                    Icon(painterResource(R.drawable.sym_description), stringResource(R.string.open_license))
-                  }
-                },
-              )
-            }
-          }
-        }
-      } else if (!isUserSound) {
-        Text(
-          text = stringResource(R.string.sound_generated),
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-        )
-      }
+      SoundCredits(sound)
     }
   }
 
@@ -204,6 +182,51 @@ internal fun SoundSheet(
   }
 }
 
+/**
+ * The description of [sound], padded to line up with the sheet content.
+ */
+@Composable
+internal fun SoundDescription(sound: SoundInfo) {
+  Text(
+    text = LocalContext.current.getString(sound.description),
+    style = MaterialTheme.typography.bodyLarge,
+    modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
+  )
+}
+
+/**
+ * The recordings [sound] is made of, each linking to its source and licence, or a note that it is generated.
+ */
+@Composable
+internal fun SoundCredits(sound: SoundInfo) {
+  val openUrl = rememberOpenUrl()
+  if (sound.credits.isNotEmpty()) {
+    RowGroup(title = stringResource(R.string.credits), rowColor = RowGroupDefaults.sheetRowColor) {
+      sound.credits.forEach { credit ->
+        row {
+          ActionRow(
+            title = credit.title,
+            summary = stringResource(R.string.credit_author_license, credit.author, credit.license),
+            onClick = { openUrl(credit.url) },
+            trailing = {
+              IconButton(onClick = { openUrl(credit.licenseUrl) }) {
+                Icon(painterResource(R.drawable.sym_description), stringResource(R.string.open_license))
+              }
+            },
+          )
+        }
+      }
+    }
+  } else if (!sound.id.startsWith(SoundLibrary.USER_ID_PREFIX)) {
+    Text(
+      text = stringResource(R.string.sound_generated),
+      style = MaterialTheme.typography.bodyMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+    )
+  }
+}
+
 @Composable
 private fun VolumeSlider(volume: Float, onChange: (Float) -> Unit) {
   var value by remember(volume) { mutableFloatStateOf(volume) }
@@ -227,8 +250,32 @@ private fun VolumeSlider(volume: Float, onChange: (Float) -> Unit) {
   }
 }
 
+/**
+ * The name, description and credits of [sound].
+ */
 @Composable
-internal fun AddSoundsSheet(actions: AddSoundActions, onImport: () -> Unit, onDismiss: () -> Unit) {
+internal fun SoundInfoSheet(sound: SoundInfo, onDismiss: () -> Unit) {
+  ModalBottomSheet(onDismissRequest = onDismiss) {
+    Column(
+      Modifier
+        .verticalScroll(rememberScrollState())
+        .navigationBarsPadding()
+        .padding(bottom = 16.dp),
+    ) {
+      Text(
+        text = LocalContext.current.getString(sound.name),
+        style = MaterialTheme.typography.headlineSmall,
+        modifier = Modifier.padding(horizontal = 24.dp),
+      )
+
+      SoundDescription(sound)
+      SoundCredits(sound)
+    }
+  }
+}
+
+@Composable
+internal fun AddSoundsSheet(actions: SoundActions, onImport: () -> Unit, onDismiss: () -> Unit) {
   val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
   val scope = rememberCoroutineScope()
   fun close(then: () -> Unit) {
@@ -247,7 +294,7 @@ internal fun AddSoundsSheet(actions: AddSoundActions, onImport: () -> Unit, onDi
       )
 
       Spacer(Modifier.height(8.dp))
-      RowGroup {
+      RowGroup(rowColor = RowGroupDefaults.sheetRowColor) {
         row {
           ActionRow(
             title = stringResource(R.string.user_sound_browse_packs),

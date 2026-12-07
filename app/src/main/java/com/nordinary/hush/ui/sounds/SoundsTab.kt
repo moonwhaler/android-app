@@ -41,6 +41,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -59,20 +60,23 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nordinary.hush.R
 import com.nordinary.hush.ui.components.LocalSnackbarHostState
+import com.nordinary.hush.ui.nav.EditorRoute
+import kotlinx.coroutines.launch
 
 /**
- * Where the add-sounds sheet leads.
+ * Where the add-sounds sheet and the sound sheet of a user sound lead.
  */
-class AddSoundActions(
+class SoundActions(
   val browsePacks: () -> Unit,
   val searchFreesound: () -> Unit,
   val record: () -> Unit,
   val import: (Uri) -> Unit,
+  val edit: (EditorRoute) -> Unit,
 )
 
 @Composable
 fun SoundsTab(
-  addSoundActions: AddSoundActions,
+  soundActions: SoundActions,
   contentPadding: PaddingValues,
   modifier: Modifier = Modifier,
   viewModel: SoundsViewModel = hiltViewModel(),
@@ -90,8 +94,9 @@ fun SoundsTab(
   val fabExpanded by remember { derivedStateOf { gridState.firstVisibleItemIndex == 0 } }
   val snackbar = LocalSnackbarHostState.current
   val resources = LocalResources.current
+  val scope = rememberCoroutineScope()
   val importAudio = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-    uri?.also(addSoundActions.import)
+    uri?.also(soundActions.import)
   }
 
   LaunchedEffect(viewModel) {
@@ -182,13 +187,19 @@ fun SoundsTab(
       volume = volumes[sheetSound.id] ?: 1F,
       favourite = sheetSound.id in favourites,
       viewModel = viewModel,
+      onEdit = {
+        scope.launch {
+          sheetSoundId = null
+          viewModel.editRoute(sheetSound.id)?.also(soundActions.edit)
+        }
+      },
       onDismiss = { sheetSoundId = null },
     )
   }
 
   if (showAddSheet) {
     AddSoundsSheet(
-      actions = addSoundActions,
+      actions = soundActions,
       onImport = { importAudio.launch(arrayOf("audio/*")) },
       onDismiss = { showAddSheet = false },
     )

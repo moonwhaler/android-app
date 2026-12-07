@@ -64,7 +64,9 @@ class EditorViewModel @Inject constructor(
   private val messagesFlow = MutableSharedFlow<Int>(extraBufferCapacity = 1)
   val messages: SharedFlow<Int> = messagesFlow
 
-  val defaultName: String = when (args.kind) {
+  val isEditing: Boolean = args.soundId != null
+
+  val defaultName: String = args.soundName ?: when (args.kind) {
     UserSoundDto.Kind.IMPORT -> args.sourceName?.substringBeforeLast('.') ?: ""
 
     UserSoundDto.Kind.RECORDING -> context.getString(
@@ -114,10 +116,16 @@ class EditorViewModel @Inject constructor(
     stateFlow.value = State.Loading(R.string.user_sound_saving)
     viewModelScope.launch {
       try {
-        userSoundRepository.add(name, args.kind, args.sourceName, frames(range.crossfade), args.credit) { file ->
+        val write: suspend (File) -> Int = { file ->
           val clip = decode(range)
           OpusFileWriter.write(clip, scan.channels.coerceAtMost(2), file)
           clip.frames
+        }
+
+        if (args.soundId == null) {
+          userSoundRepository.add(name, args.kind, args.sourceName, frames(range.crossfade), args.credit, write)
+        } else {
+          userSoundRepository.replace(args.soundId, name, frames(range.crossfade), write)
         }
 
         isSaved = true
@@ -156,7 +164,9 @@ class EditorViewModel @Inject constructor(
     }
 
     this.scan = scan
-    rangeFlow.value = LoopRange.default(scan.durationSeconds)
+    rangeFlow.value = args.crossfadeSeconds
+      ?.let { LoopRange(0.0, scan.durationSeconds - it, it).constrainedTo(scan.durationSeconds) }
+      ?: LoopRange.default(scan.durationSeconds)
     stateFlow.value = State.Ready(scan)
   }
 

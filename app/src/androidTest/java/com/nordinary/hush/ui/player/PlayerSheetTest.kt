@@ -63,6 +63,17 @@ class PlayerSheetTest {
     }
   }
 
+  @Test
+  fun infoButtonShowsTheDescription() {
+    launchHome(HomeTab.SOUNDS).use {
+      openSheet()
+      composeRule
+        .onNodeWithContentDescription(string(R.string.sound_info, string(R.string.sound_noise_white)))
+        .performClick()
+      composeRule.onNodeWithText(string(R.string.sound_noise_white_description)).assertExists()
+    }
+  }
+
   private fun openSheet() {
     composeRule.onNodeWithText(string(R.string.unsaved_preset)).performClick()
     composeRule.onNodeWithText(string(R.string.sleep_timer)).assertExists()

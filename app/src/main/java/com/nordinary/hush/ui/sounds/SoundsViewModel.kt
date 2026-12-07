@@ -1,6 +1,7 @@
 package com.nordinary.hush.ui.sounds
 
 import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nordinary.hush.R
@@ -14,6 +15,7 @@ import com.nordinary.hush.repository.SettingsRepository
 import com.nordinary.hush.repository.SoundRepository
 import com.nordinary.hush.repository.UserSoundRepository
 import com.nordinary.hush.service.SoundPlaybackService
+import com.nordinary.hush.ui.nav.EditorRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.channels.Channel
@@ -25,6 +27,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.Locale
+import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
@@ -89,6 +92,16 @@ class SoundsViewModel @Inject constructor(
   fun rename(soundId: String, name: String) = viewModelScope.launch {
     val maxLength = context.resources.getInteger(R.integer.user_sound_name_max_length)
     userSoundRepository.rename(soundId, name.take(maxLength))
+  }
+
+  /**
+   * Stops the user sound with [soundId] and returns the editor route for its loop, or null if the sound is gone.
+   */
+  suspend fun editRoute(soundId: String): EditorRoute? {
+    val sound = userSoundRepository.get(soundId) ?: return null
+    playbackController.stopSound(soundId)
+    val sourceUri = Uri.fromFile(userSoundRepository.file(sound)).toString()
+    return EditorRoute.forSound(UUID.randomUUID().toString(), sound, sourceUri)
   }
 
   fun delete(soundId: String) = viewModelScope.launch {

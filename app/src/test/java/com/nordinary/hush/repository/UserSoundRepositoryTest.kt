@@ -117,6 +117,38 @@ class UserSoundRepositoryTest {
   }
 
   @Test
+  fun replace_swapsTheAudioAndKeepsTheId() = runTest {
+    val id = save("Rain", UserSoundDto.Kind.IMPORT, "rain.mp3")
+    val old = soundFile()
+    repository.replace(id, "Storm", 2_400) { file ->
+      file.writeBytes(ByteArray(8))
+      48_000
+    }
+
+    val entry = repository.entries().first().single()
+    assertEquals(id, entry.info.id)
+    assertEquals(Text.Plain("Storm"), entry.info.name)
+    assertEquals(listOf("rain.mp3"), (entry.info.description as Text.Res).args)
+    val bed = requireNotNull((entry.source as SoundCatalog.Source.Recorded).spec.bed)
+    assertEquals(48_000, bed.clip.frames)
+    assertEquals(2_400, bed.crossfadeFrames)
+    assertFalse(old.exists())
+    assertTrue(soundFile().isFile)
+  }
+
+  @Test
+  fun replace_keepsTheSoundWhenWritingFails() = runTest {
+    val id = save("Rain", UserSoundDto.Kind.IMPORT, null)
+    val old = soundFile()
+    val result = runCatching { repository.replace(id, "Storm", 2_400) { throw IOException("encoder failed") } }
+
+    assertTrue(result.exceptionOrNull() is IOException)
+    assertEquals(Text.Plain("Rain"), repository.entries().first().single().info.name)
+    assertEquals(old, soundFile())
+    assertTrue(old.isFile)
+  }
+
+  @Test
   fun delete_removesTheSoundFromPresets() = runTest {
     val id = save("Rain", UserSoundDto.Kind.RECORDING, null)
     val file = soundFile()

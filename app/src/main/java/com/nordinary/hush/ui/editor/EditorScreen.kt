@@ -79,7 +79,8 @@ fun EditorScreen(onBack: () -> Unit, onSaved: () -> Unit, viewModel: EditorViewM
     if (state == EditorViewModel.State.Saved) onSaved()
   }
 
-  DetailScaffold(title = stringResource(R.string.user_sound_editor), onBack = onBack) { padding ->
+  val title = stringResource(if (viewModel.isEditing) R.string.user_sound_edit else R.string.user_sound_editor)
+  DetailScaffold(title = title, onBack = onBack) { padding ->
     Box(Modifier.fillMaxSize().padding(padding)) {
       when (val current = state) {
         is EditorViewModel.State.Loading -> Column(

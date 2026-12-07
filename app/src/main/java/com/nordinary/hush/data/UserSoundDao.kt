@@ -3,6 +3,7 @@ package com.nordinary.hush.data
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Update
 import com.nordinary.hush.data.models.UserSoundDto
 import kotlinx.coroutines.flow.Flow
 
@@ -11,6 +12,9 @@ abstract class UserSoundDao {
 
   @Insert
   abstract suspend fun insert(sound: UserSoundDto)
+
+  @Update
+  abstract suspend fun update(sound: UserSoundDto)
 
   @Query("UPDATE user_sound SET name = :name WHERE id = :id")
   abstract suspend fun rename(id: String, name: String)

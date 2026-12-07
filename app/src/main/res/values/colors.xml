@@ -3,8 +3,8 @@
   <color name="md_theme_primary">#236A4B</color>
   <color name="md_theme_background">#F5FBF4</color>
 
-  <color name="ic_launcher_background">#fefefe</color>
-  <color name="ic_launcher_foreground">#17171d</color>
+  <color name="ic_launcher_background">#1d2747</color>
+  <color name="ic_launcher_foreground">#f4e7c8</color>
   <color name="ic_preset_shortcut_background">#fefefe</color>
   <color name="ic_preset_shortcut_foreground">#17171d</color>
 </resources>

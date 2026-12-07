@@ -182,11 +182,30 @@ data class InstalledPack(val pack: SoundPack, val source: PackSource, val dir: F
 
   private companion object {
     val ICONS = mapOf(
+      "airplane" to R.drawable.ic_sound_airplane,
+      "cafe" to R.drawable.ic_sound_cafe,
+      "campfire" to R.drawable.ic_sound_campfire,
+      "cat" to R.drawable.ic_sound_cat,
       "clock" to R.drawable.ic_sound_clock,
+      "crickets" to R.drawable.ic_sound_crickets,
+      "fan" to R.drawable.ic_sound_fan,
+      "forest" to R.drawable.ic_sound_forest,
+      "frogs" to R.drawable.ic_sound_frogs,
+      "laundry" to R.drawable.ic_sound_laundry,
       "noise" to R.drawable.ic_sound_noise,
+      "ocean" to R.drawable.ic_sound_ocean,
       "rain" to R.drawable.ic_sound_rain,
+      "rain_heavy" to R.drawable.ic_sound_rain_heavy,
+      "rain_light" to R.drawable.ic_sound_rain_light,
+      "rain_window" to R.drawable.ic_sound_rain_window,
       "rumble" to R.drawable.ic_sound_rumble,
+      "stream" to R.drawable.ic_sound_stream,
       "surf" to R.drawable.ic_sound_surf,
+      "thunder" to R.drawable.ic_sound_thunder,
+      "traffic" to R.drawable.ic_sound_traffic,
+      "train" to R.drawable.ic_sound_train,
+      "trees" to R.drawable.ic_sound_trees,
+      "waterfall" to R.drawable.ic_sound_waterfall,
       "wind" to R.drawable.ic_sound_wind,
     )
 

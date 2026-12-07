@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import com.nordinary.hush.R
 import com.nordinary.hush.engine.source.BlueNoise
 import com.nordinary.hush.engine.source.BrownNoise
+import com.nordinary.hush.engine.source.ClockSource
 import com.nordinary.hush.engine.source.GreyNoise
 import com.nordinary.hush.engine.source.PinkNoise
 import com.nordinary.hush.engine.source.RainSource
@@ -66,6 +67,14 @@ object SoundCatalog {
       R.string.sound_texture_rain_description,
       R.drawable.ic_sound_rain,
       ::RainSource,
+    ),
+    generated(
+      "texture.clock",
+      SoundGroup.HOME,
+      R.string.sound_texture_clock,
+      R.string.sound_texture_clock_description,
+      R.drawable.ic_sound_clock,
+      ::ClockSource,
     ),
   ) + recordedSounds
 

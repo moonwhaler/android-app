@@ -40,5 +40,3 @@ are set:
 
 [GNU GPL v3](LICENSE). Hush builds on Noice for Android, © 2019–2024 the Noice
 Authors, licensed under the GNU GPL v3.
-
-White noise icon by [Juraj Sedlák](https://thenounproject.com/icon/white-noise-1287855/).

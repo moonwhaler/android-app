@@ -4,12 +4,15 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.google.gson.Gson
+import com.nordinary.hush.AppDispatchers
 import com.nordinary.hush.data.AppDatabase
 import com.nordinary.hush.engine.source.recorded.PcmClip
 import com.nordinary.hush.models.Preset
 import com.nordinary.hush.models.toRoomDto
 import com.nordinary.hush.net.HttpClient
+import com.nordinary.hush.repository.PresetShortcuts
 import com.nordinary.hush.repository.PresetSoundRemover
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -33,7 +36,7 @@ class PackInstallerTest {
   private val context = ApplicationProvider.getApplicationContext<Context>()
   private val gson = Gson()
   private val db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).allowMainThreadQueries().build()
-  private val remover = PresetSoundRemover(context, db, gson)
+  private val remover = PresetSoundRemover(db, gson, PresetShortcuts(context, AppDispatchers(io = Dispatchers.IO)))
   private val repository = PackRepository(context, gson)
   private val server = MockWebServer()
   private val stopped = mutableListOf<String>()
@@ -91,7 +94,7 @@ class PackInstallerTest {
     installer.install(download(serve(PackFixtures.manifest())))
     installer.settle()
     val preset = Preset("p", "Evening", sortedMapOf("pack.test.drops" to 1F, "noise.pink" to 0.5F))
-    db.presets().save(preset.toRoomDto(gson))
+    db.presets().save(preset.toRoomDto(gson, sortOrder = 0))
 
     installer.install(download(serve(PackFixtures.manifest(version = 2, keys = listOf("tone")), listOf("tone"))))
     installer.settle()
@@ -130,7 +133,7 @@ class PackInstallerTest {
     val installer = installer()
     installer.install(download(serve(PackFixtures.manifest())))
     installer.settle()
-    db.presets().save(Preset("p", "Only pack", sortedMapOf("pack.test.tone" to 1F)).toRoomDto(gson))
+    db.presets().save(Preset("p", "Only pack", sortedMapOf("pack.test.tone" to 1F)).toRoomDto(gson, sortOrder = 0))
 
     installer.remove(requireNotNull(repository.get("test")))
     assertEquals(listOf("pack.test.drops", "pack.test.tone"), stopped.sorted())

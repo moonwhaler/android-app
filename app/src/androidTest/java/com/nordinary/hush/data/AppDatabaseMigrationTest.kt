@@ -17,7 +17,7 @@ class AppDatabaseMigrationTest {
   val helper = MigrationTestHelper(
     InstrumentationRegistry.getInstrumentation(),
     AppDatabase::class.java,
-    listOf(AppDatabase.DropSoundLibrary()),
+    listOf(AppDatabase.DropSoundLibrary(), AppDatabase.RankPresets()),
     FrameworkSQLiteOpenHelperFactory(),
   )
 
@@ -84,6 +84,41 @@ class AppDatabaseMigrationTest {
         it.moveToFirst()
         assertEquals("Rain", it.getString(0))
         assertTrue(it.isNull(1))
+      }
+    }
+  }
+
+  @Test
+  fun migrate4To5_ordersPresetsByName() {
+    helper.createDatabase(DB_NAME, 4).use { db ->
+      listOf("p1" to "Rain", "p2" to "Fire", "p3" to "Ocean", "p4" to "Fire").forEach { (id, name) ->
+        db.execSQL("INSERT INTO preset (id, name, soundStatesJson) VALUES ('$id', '$name', '{}')")
+      }
+    }
+
+    helper.runMigrationsAndValidate(DB_NAME, 5, true).use { db ->
+      db.query("SELECT id FROM preset ORDER BY sort_order").use {
+        val ids = buildList { while (it.moveToNext()) add(it.getString(0)) }
+        assertEquals(listOf("p2", "p4", "p3", "p1"), ids)
+      }
+    }
+  }
+
+  @Test
+  fun migrate5To6_keepsUserSoundsWithoutOriginal() {
+    helper.createDatabase(DB_NAME, 5).use { db ->
+      db.execSQL(
+        "INSERT INTO user_sound (id, name, kind, sourceName, fileName, frames, crossfadeFrames, createdAt) " +
+          "VALUES ('user.a', 'Rain', 'IMPORT', 'rain.mp3', 'a.ogg', 96000, 4800, 1)",
+      )
+    }
+
+    helper.runMigrationsAndValidate(DB_NAME, 6, true).use { db ->
+      db.query("SELECT name, sourceFileName, loopStartSeconds FROM user_sound").use {
+        it.moveToFirst()
+        assertEquals("Rain", it.getString(0))
+        assertTrue(it.isNull(1))
+        assertTrue(it.isNull(2))
       }
     }
   }

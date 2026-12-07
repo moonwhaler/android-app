@@ -2,11 +2,17 @@ package com.nordinary.hush.repository
 
 import android.content.Context
 import androidx.annotation.StringRes
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.edit
-import androidx.preference.PreferenceManager
 import com.nordinary.hush.R
+import com.nordinary.hush.ext.defaultPreferences
 import com.nordinary.hush.ext.keyFlow
+import com.nordinary.hush.ext.keysFlow
+import com.nordinary.hush.ui.theme.Appearance
+import com.nordinary.hush.ui.theme.ColorSource
+import com.nordinary.hush.ui.theme.Contrast
+import com.nordinary.hush.ui.theme.HushPalette
+import com.nordinary.hush.ui.theme.NightWindow
+import com.nordinary.hush.ui.theme.ThemeMode
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -24,7 +30,7 @@ class SettingsRepository @Inject constructor(
   @ApplicationContext private val context: Context,
 ) {
 
-  private val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+  private val prefs = context.defaultPreferences()
 
   /**
    * Gets user setting for current app theme.
@@ -32,20 +38,6 @@ class SettingsRepository @Inject constructor(
    */
   fun getAppTheme(): Int {
     return prefs.getInt(context.getString(R.string.app_theme_key), APP_THEME_SYSTEM_DEFAULT)
-  }
-
-  /**
-   * Gets user setting for app theme and converts it into its corresponding value from
-   * array ([AppCompatDelegate.MODE_NIGHT_NO], [AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM],
-   * [AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM]).
-   */
-  fun getAppThemeAsNightMode(): Int {
-    return when (getAppTheme()) {
-      APP_THEME_LIGHT -> AppCompatDelegate.MODE_NIGHT_NO
-      APP_THEME_DARK -> AppCompatDelegate.MODE_NIGHT_YES
-      APP_THEME_SYSTEM_DEFAULT -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-      else -> AppCompatDelegate.MODE_NIGHT_UNSPECIFIED
-    }
   }
 
   /**
@@ -176,13 +168,266 @@ class SettingsRepository @Inject constructor(
     return prefs.getString(context.getString(R.string.freesound_api_key_key), null)?.trim()?.takeIf { it.isNotEmpty() }
   }
 
+  fun setFreesoundApiKey(key: String) {
+    prefs.edit { putString(context.getString(R.string.freesound_api_key_key), key.trim()) }
+  }
+
+  fun freesoundApiKeyFlow(): Flow<String?> {
+    return keyFlow(R.string.freesound_api_key_key).map { getFreesoundApiKey() }
+  }
+
+  fun appearance(): Appearance {
+    val default = Appearance()
+    return Appearance(
+      mode = when (getAppTheme()) {
+        APP_THEME_LIGHT -> ThemeMode.LIGHT
+        APP_THEME_DARK -> ThemeMode.DARK
+        else -> ThemeMode.SYSTEM
+      },
+      colorSource = colorSource(),
+      pureBlack = prefs.getBoolean(KEY_PURE_BLACK, false),
+      contrast = Contrast.entries.getOrNull(prefs.getInt(KEY_CONTRAST, 0)) ?: Contrast.STANDARD,
+      nightWindow = NightWindow(
+        enabled = prefs.getBoolean(KEY_NIGHT_WINDOW, default.nightWindow.enabled),
+        startMinute = prefs.getInt(KEY_NIGHT_START, default.nightWindow.startMinute),
+        endMinute = prefs.getInt(KEY_NIGHT_END, default.nightWindow.endMinute),
+      ),
+    )
+  }
+
+  fun appearanceFlow(): Flow<Appearance> {
+    return prefs.keysFlow(APPEARANCE_KEYS + context.getString(R.string.app_theme_key)).map { appearance() }
+  }
+
+  fun setThemeMode(mode: ThemeMode) {
+    val value = when (mode) {
+      ThemeMode.LIGHT -> APP_THEME_LIGHT
+      ThemeMode.DARK -> APP_THEME_DARK
+      ThemeMode.SYSTEM -> APP_THEME_SYSTEM_DEFAULT
+    }
+
+    setAppTheme(value)
+  }
+
+  fun setColorSource(source: ColorSource) {
+    prefs.edit {
+      when (source) {
+        ColorSource.Wallpaper -> putString(KEY_COLOR_SOURCE, COLOR_SOURCE_WALLPAPER)
+
+        is ColorSource.Palette -> {
+          putString(KEY_COLOR_SOURCE, COLOR_SOURCE_PALETTE)
+          putString(KEY_PALETTE, source.palette.name)
+        }
+
+        is ColorSource.Custom -> {
+          putString(KEY_COLOR_SOURCE, COLOR_SOURCE_CUSTOM)
+          putInt(KEY_CUSTOM_PRIMARY, source.primary)
+          putInt(KEY_CUSTOM_SECONDARY, source.secondary)
+        }
+      }
+    }
+  }
+
+  fun setPureBlack(enabled: Boolean) {
+    prefs.edit { putBoolean(KEY_PURE_BLACK, enabled) }
+  }
+
+  fun setContrast(contrast: Contrast) {
+    prefs.edit { putInt(KEY_CONTRAST, contrast.ordinal) }
+  }
+
+  fun setNightWindow(window: NightWindow) {
+    prefs.edit {
+      putBoolean(KEY_NIGHT_WINDOW, window.enabled)
+      putInt(KEY_NIGHT_START, window.startMinute)
+      putInt(KEY_NIGHT_END, window.endMinute)
+    }
+  }
+
+  private fun colorSource(): ColorSource {
+    val palette = prefs.getString(KEY_PALETTE, null)
+      ?.let { name -> HushPalette.entries.find { it.name == name } }
+      ?: HushPalette.MOSS
+
+    return when (prefs.getString(KEY_COLOR_SOURCE, null)) {
+      COLOR_SOURCE_WALLPAPER -> ColorSource.Wallpaper
+
+      COLOR_SOURCE_PALETTE -> ColorSource.Palette(palette)
+
+      COLOR_SOURCE_CUSTOM -> ColorSource.Custom(
+        primary = prefs.getInt(KEY_CUSTOM_PRIMARY, palette.seed),
+        secondary = prefs.getInt(KEY_CUSTOM_SECONDARY, palette.seed),
+      )
+
+      else -> if (shouldUseMaterialYouColors()) ColorSource.Wallpaper else ColorSource.Palette(HushPalette.MOSS)
+    }
+  }
+
+  fun startTab(): StartTab {
+    val stored = prefs.getString(KEY_START_TAB, null)?.let { name -> StartTab.entries.find { it.name == name } }
+    return stored ?: if (shouldDisplayPresetsAsHomeScreen()) StartTab.PRESETS else StartTab.SOUNDS
+  }
+
+  fun startTabFlow(): Flow<StartTab> {
+    return prefs.keyFlow(KEY_START_TAB).map { startTab() }
+  }
+
+  fun setStartTab(tab: StartTab) {
+    prefs.edit { putString(KEY_START_TAB, tab.name) }
+  }
+
+  /**
+   * The tab to open on launch: the chosen start tab, or the tab last shown for [StartTab.LAST_USED].
+   */
+  fun launchTab(): HomeTab {
+    return when (startTab()) {
+      StartTab.SOUNDS -> HomeTab.SOUNDS
+
+      StartTab.PRESETS -> HomeTab.PRESETS
+
+      StartTab.LAST_USED -> prefs.getString(KEY_LAST_TAB, null)
+        ?.let { name -> HomeTab.entries.find { it.name == name } }
+        ?: HomeTab.SOUNDS
+    }
+  }
+
+  fun setLastTab(tab: HomeTab) {
+    prefs.edit { putString(KEY_LAST_TAB, tab.name) }
+  }
+
+  fun favouriteSoundsFlow(): Flow<Set<String>> {
+    return prefs.keyFlow(KEY_FAVOURITE_SOUNDS).map { prefs.getStringSet(KEY_FAVOURITE_SOUNDS, null).orEmpty().toSet() }
+  }
+
+  fun setFavourite(soundId: String, favourite: Boolean) {
+    val current = prefs.getStringSet(KEY_FAVOURITE_SOUNDS, null).orEmpty()
+    prefs.edit { putStringSet(KEY_FAVOURITE_SOUNDS, if (favourite) current + soundId else current - soundId) }
+  }
+
+  fun collapsedGroupsFlow(): Flow<Set<String>> {
+    return prefs.keyFlow(KEY_COLLAPSED_GROUPS).map { prefs.getStringSet(KEY_COLLAPSED_GROUPS, null).orEmpty().toSet() }
+  }
+
+  fun setGroupCollapsed(group: String, collapsed: Boolean) {
+    val current = prefs.getStringSet(KEY_COLLAPSED_GROUPS, null).orEmpty()
+    prefs.edit { putStringSet(KEY_COLLAPSED_GROUPS, if (collapsed) current + group else current - group) }
+  }
+
+  fun isLibraryHintDismissedFlow(): Flow<Boolean> {
+    return prefs.keyFlow(KEY_LIBRARY_HINT_DISMISSED).map { prefs.getBoolean(KEY_LIBRARY_HINT_DISMISSED, false) }
+  }
+
+  fun dismissLibraryHint() {
+    prefs.edit { putBoolean(KEY_LIBRARY_HINT_DISMISSED, true) }
+  }
+
+  fun getSoundFadeInSeconds(): Int {
+    return prefs.getInt(
+      context.getString(R.string.sound_fade_in_duration_key),
+      context.resources.getInteger(R.integer.default_fade_in_duration_seconds),
+    )
+  }
+
+  fun getSoundFadeOutSeconds(): Int {
+    return prefs.getInt(
+      context.getString(R.string.sound_fade_out_duration_key),
+      context.resources.getInteger(R.integer.default_fade_out_duration_seconds),
+    )
+  }
+
+  fun playbackFlow(): Flow<PlaybackSettings> {
+    val keys = listOf(
+      R.string.sound_fade_in_duration_key,
+      R.string.sound_fade_out_duration_key,
+      R.string.ignore_audio_focus_changes_key,
+      R.string.enable_media_buttons_key,
+    ).map(context::getString)
+
+    return prefs.keysFlow(keys).map {
+      PlaybackSettings(
+        fadeInSeconds = getSoundFadeInSeconds(),
+        fadeOutSeconds = getSoundFadeOutSeconds(),
+        ignoreAudioFocusChanges = shouldIgnoreAudioFocusChanges(),
+        mediaButtons = isMediaButtonsEnabled(),
+      )
+    }
+  }
+
+  fun alarmsFlow(): Flow<AlarmSettings> {
+    val keys = listOf(
+      R.string.alarm_ringer_max_duration_key,
+      R.string.alarm_snooze_length_key,
+      R.string.alarm_gradually_increase_volume_key,
+    ).map(context::getString)
+
+    return prefs.keysFlow(keys).map {
+      AlarmSettings(
+        ringerMaxMinutes = getAlarmRingerMaxDuration().inWholeMinutes.toInt(),
+        snoozeMinutes = getAlarmSnoozeDuration().inWholeMinutes.toInt(),
+        volumeRampMinutes = getAlarmVolumeRampDuration().inWholeMinutes.toInt(),
+      )
+    }
+  }
+
+  fun setInt(@StringRes key: Int, value: Int) {
+    prefs.edit { putInt(context.getString(key), value) }
+  }
+
+  fun setBoolean(@StringRes key: Int, value: Boolean) {
+    prefs.edit { putBoolean(context.getString(key), value) }
+  }
+
   private fun keyFlow(@StringRes keyStrRes: Int): Flow<String> {
     return prefs.keyFlow(context.getString(keyStrRes))
   }
+
+  data class PlaybackSettings(
+    val fadeInSeconds: Int,
+    val fadeOutSeconds: Int,
+    val ignoreAudioFocusChanges: Boolean,
+    val mediaButtons: Boolean,
+  )
+
+  data class AlarmSettings(val ringerMaxMinutes: Int, val snoozeMinutes: Int, val volumeRampMinutes: Int)
+
+  enum class StartTab { SOUNDS, PRESETS, LAST_USED }
+
+  enum class HomeTab { SOUNDS, PRESETS, ALARMS }
 
   companion object {
     internal const val APP_THEME_LIGHT = 0
     internal const val APP_THEME_DARK = 1
     internal const val APP_THEME_SYSTEM_DEFAULT = 2
+
+    private const val KEY_COLOR_SOURCE = "color_source"
+    private const val KEY_PALETTE = "color_palette"
+    private const val KEY_CUSTOM_PRIMARY = "custom_primary_color"
+    private const val KEY_CUSTOM_SECONDARY = "custom_secondary_color"
+    private const val KEY_PURE_BLACK = "pure_black"
+    private const val KEY_CONTRAST = "contrast"
+    private const val KEY_NIGHT_WINDOW = "night_window"
+    private const val KEY_NIGHT_START = "night_window_start"
+    private const val KEY_NIGHT_END = "night_window_end"
+    private const val KEY_START_TAB = "start_tab"
+    private const val KEY_LAST_TAB = "last_tab"
+    private const val KEY_FAVOURITE_SOUNDS = "favourite_sounds"
+    private const val KEY_COLLAPSED_GROUPS = "collapsed_sound_groups"
+    private const val KEY_LIBRARY_HINT_DISMISSED = "library_hint_dismissed"
+
+    private const val COLOR_SOURCE_WALLPAPER = "wallpaper"
+    private const val COLOR_SOURCE_PALETTE = "palette"
+    private const val COLOR_SOURCE_CUSTOM = "custom"
+
+    private val APPEARANCE_KEYS = listOf(
+      KEY_COLOR_SOURCE,
+      KEY_PALETTE,
+      KEY_CUSTOM_PRIMARY,
+      KEY_CUSTOM_SECONDARY,
+      KEY_PURE_BLACK,
+      KEY_CONTRAST,
+      KEY_NIGHT_WINDOW,
+      KEY_NIGHT_START,
+      KEY_NIGHT_END,
+    )
   }
 }

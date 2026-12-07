@@ -1,0 +1,159 @@
+package com.nordinary.hush.ui
+
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import com.nordinary.hush.R
+import com.nordinary.hush.data.models.UserSoundDto
+import com.nordinary.hush.repository.SettingsRepository.HomeTab
+import com.nordinary.hush.ui.components.LocalSnackbarHostState
+import com.nordinary.hush.ui.editor.EditorScreen
+import com.nordinary.hush.ui.editor.importRoute
+import com.nordinary.hush.ui.freesound.FreesoundScreen
+import com.nordinary.hush.ui.home.HomeScreen
+import com.nordinary.hush.ui.nav.EditorRoute
+import com.nordinary.hush.ui.nav.FreesoundRoute
+import com.nordinary.hush.ui.nav.HomeRoute
+import com.nordinary.hush.ui.nav.LaunchRequest
+import com.nordinary.hush.ui.nav.LicensesRoute
+import com.nordinary.hush.ui.nav.PacksRoute
+import com.nordinary.hush.ui.nav.RecorderRoute
+import com.nordinary.hush.ui.nav.SettingsPageRoute
+import com.nordinary.hush.ui.nav.SettingsRoute
+import com.nordinary.hush.ui.packs.PacksScreen
+import com.nordinary.hush.ui.recorder.RecorderScreen
+import com.nordinary.hush.ui.settings.LicensesScreen
+import com.nordinary.hush.ui.settings.SettingsPage
+import com.nordinary.hush.ui.settings.SettingsPageScreen
+import com.nordinary.hush.ui.settings.SettingsScreen
+import com.nordinary.hush.ui.sounds.SoundActions
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
+
+private const val TRANSITION_MILLIS = 350
+
+@Composable
+fun HushApp(initialTab: HomeTab, launchRequests: Flow<LaunchRequest>) {
+  val navController = rememberNavController()
+  val snackbarHostState = remember { SnackbarHostState() }
+  val context = LocalContext.current
+  val resources = LocalResources.current
+  var tab by rememberSaveable { mutableStateOf(initialTab) }
+  var focusedAlarmId by rememberSaveable { mutableStateOf<Int?>(null) }
+  val scope = rememberCoroutineScope()
+  val soundActions = remember(navController) {
+    SoundActions(
+      browsePacks = { navController.navigate(PacksRoute) },
+      searchFreesound = { navController.navigate(FreesoundRoute) },
+      record = { navController.navigate(RecorderRoute) },
+      import = { navController.navigate(importRoute(context, it)) },
+      edit = { navController.navigate(it) },
+    )
+  }
+
+  LaunchedEffect(launchRequests) {
+    launchRequests.collect { request ->
+      when (request) {
+        is LaunchRequest.OpenTab -> {
+          navController.popBackStack(HomeRoute, inclusive = false)
+          tab = request.tab
+          focusedAlarmId = request.alarmId
+        }
+
+        LaunchRequest.OpenSettings -> navController.navigate(SettingsRoute) { launchSingleTop = true }
+
+        is LaunchRequest.Message -> snackbarHostState.showSnackbar(resources.getString(request.text))
+      }
+    }
+  }
+
+  CompositionLocalProvider(LocalSnackbarHostState provides snackbarHostState) {
+    NavHost(
+      navController = navController,
+      startDestination = HomeRoute,
+      enterTransition = { slideIntoContainer(SlideDirection.Start, tween(TRANSITION_MILLIS)) + fadeIn() },
+      exitTransition = { fadeOut(tween(TRANSITION_MILLIS)) },
+      popEnterTransition = { fadeIn(tween(TRANSITION_MILLIS)) },
+      popExitTransition = { slideOutOfContainer(SlideDirection.End, tween(TRANSITION_MILLIS)) + fadeOut() },
+    ) {
+      composable<HomeRoute> {
+        HomeScreen(
+          tab = tab,
+          onTabChange = { tab = it },
+          focusedAlarmId = focusedAlarmId,
+          soundActions = soundActions,
+          onOpenSettings = { navController.navigate(SettingsRoute) },
+        )
+      }
+
+      composable<PacksRoute> {
+        PacksScreen(onBack = navController::navigateUp)
+      }
+
+      composable<FreesoundRoute> {
+        FreesoundScreen(
+          onBack = navController::navigateUp,
+          onOpenSettings = { navController.navigate(SettingsPageRoute(SettingsPage.ONLINE)) },
+          onOpenEditor = { navController.navigate(it) },
+        )
+      }
+
+      composable<RecorderRoute> {
+        RecorderScreen(
+          onBack = navController::navigateUp,
+          onRecorded = { sessionId ->
+            navController.navigate(EditorRoute(sessionId, UserSoundDto.Kind.RECORDING)) {
+              popUpTo<RecorderRoute> { inclusive = true }
+            }
+          },
+        )
+      }
+
+      composable<EditorRoute> {
+        EditorScreen(
+          onBack = navController::navigateUp,
+          onSaved = {
+            navController.popBackStack(HomeRoute, inclusive = false)
+            scope.launch { snackbarHostState.showSnackbar(resources.getString(R.string.user_sound_saved)) }
+          },
+        )
+      }
+
+      composable<SettingsRoute> {
+        SettingsScreen(
+          onBack = navController::navigateUp,
+          onOpen = { navController.navigate(SettingsPageRoute(it)) },
+        )
+      }
+
+      composable<SettingsPageRoute> { entry ->
+        SettingsPageScreen(
+          page = entry.toRoute<SettingsPageRoute>().page,
+          onBack = navController::navigateUp,
+          onOpenLicenses = { navController.navigate(LicensesRoute) },
+        )
+      }
+
+      composable<LicensesRoute> {
+        LicensesScreen(onBack = navController::navigateUp)
+      }
+    }
+  }
+}

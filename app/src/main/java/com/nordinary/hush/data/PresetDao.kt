@@ -1,6 +1,5 @@
 package com.nordinary.hush.data
 
-import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -23,26 +22,35 @@ abstract class PresetDao {
   @Query("SELECT * FROM preset WHERE id = :presetId")
   abstract suspend fun getById(presetId: String): PresetDto?
 
-  @Query("SELECT * FROM preset WHERE soundStatesJson = :soundStatesJson LIMIT 1")
+  @Query("SELECT * FROM preset WHERE soundStatesJson = :soundStatesJson ORDER BY sort_order LIMIT 1")
   abstract fun getBySoundStatesJsonFlow(soundStatesJson: String): Flow<PresetDto?>
 
-  @Query("SELECT * FROM preset WHERE name > :currentPresetName ORDER BY name ASC LIMIT 1")
-  abstract suspend fun getNextOrderedByName(currentPresetName: String): PresetDto?
+  @Query("SELECT * FROM preset WHERE sort_order > :sortOrder ORDER BY sort_order ASC LIMIT 1")
+  abstract suspend fun getNext(sortOrder: Int): PresetDto?
 
-  @Query("SELECT * FROM preset WHERE name < :currentPresetName ORDER BY name DESC LIMIT 1")
-  abstract suspend fun getPreviousOrderedByName(currentPresetName: String): PresetDto?
+  @Query("SELECT * FROM preset WHERE sort_order < :sortOrder ORDER BY sort_order DESC LIMIT 1")
+  abstract suspend fun getPrevious(sortOrder: Int): PresetDto?
 
-  @Query("SELECT * FROM preset ORDER BY name ASC LIMIT 1")
-  abstract suspend fun getFirstOrderedByName(): PresetDto?
+  @Query("SELECT * FROM preset ORDER BY sort_order ASC LIMIT 1")
+  abstract suspend fun getFirst(): PresetDto?
 
-  @Query("SELECT * FROM preset ORDER BY name DESC LIMIT 1")
-  abstract suspend fun getLastOrderedByName(): PresetDto?
+  @Query("SELECT * FROM preset ORDER BY sort_order DESC LIMIT 1")
+  abstract suspend fun getLast(): PresetDto?
 
-  @Query("SELECT * FROM preset WHERE name LIKE :nameLike ORDER BY name ASC")
-  abstract fun pagingSource(nameLike: String): PagingSource<Int, PresetDto>
-
-  @Query("SELECT * FROM preset ORDER BY name ASC")
+  @Query("SELECT * FROM preset ORDER BY sort_order")
   abstract suspend fun list(): List<PresetDto>
+
+  @Query("SELECT * FROM preset ORDER BY sort_order")
+  abstract fun listFlow(): Flow<List<PresetDto>>
+
+  @Query("SELECT MAX(sort_order) FROM preset")
+  abstract suspend fun maxSortOrder(): Int?
+
+  @Query("UPDATE preset SET sort_order = :sortOrder WHERE id = :presetId")
+  abstract suspend fun setSortOrder(presetId: String, sortOrder: Int)
+
+  @Query("UPDATE preset SET soundStatesJson = :soundStatesJson WHERE id = :presetId")
+  abstract suspend fun setSoundStates(presetId: String, soundStatesJson: String)
 
   @Query("SELECT COUNT(*) FROM preset WHERE name = :name")
   abstract suspend fun countByName(name: String): Int

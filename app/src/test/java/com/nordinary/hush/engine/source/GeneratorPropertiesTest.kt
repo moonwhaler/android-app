@@ -15,6 +15,7 @@ class GeneratorPropertiesTest(
   private val factory: (Int, Long) -> SoundSource,
   private val loudnessTolerance: Double,
   private val maxCorrelation: Double,
+  private val loudnessOffsetDb: Double,
 ) {
 
   @Test
@@ -29,7 +30,8 @@ class GeneratorPropertiesTest(
     for (seed in listOf(1L, 7L)) {
       val out = renderFrames(factory(48_000, seed), 48_000 * 60)
       val level = (kWeightedRmsDb(channel(out, 0)) + kWeightedRmsDb(channel(out, 1))) / 2
-      assertEquals("loudness of $name, seed $seed", Generator.TARGET_LOUDNESS_DB, level, loudnessTolerance)
+      val target = Generator.TARGET_LOUDNESS_DB + loudnessOffsetDb
+      assertEquals("loudness of $name, seed $seed", target, level, loudnessTolerance)
     }
   }
 
@@ -60,16 +62,16 @@ class GeneratorPropertiesTest(
     @JvmStatic
     @Parameterized.Parameters(name = "{0}")
     fun generators(): List<Array<Any>> = listOf(
-      arrayOf("white", ::WhiteNoise, 1.0, 0.05),
-      arrayOf("pink", ::PinkNoise, 1.0, 0.05),
-      arrayOf("brown", ::BrownNoise, 1.0, 0.05),
-      arrayOf("grey", ::GreyNoise, 1.0, 0.05),
-      arrayOf("blue", ::BlueNoise, 1.0, 0.05),
-      arrayOf("violet", ::VioletNoise, 1.0, 0.05),
-      arrayOf("wind", ::WindSource, 2.0, 0.2),
-      arrayOf("rumble", ::RumbleSource, 2.0, 0.9),
-      arrayOf("surf", ::SurfSource, 2.0, 0.2),
-      arrayOf("rain", ::RainSource, 2.0, 0.2),
+      arrayOf("white", ::WhiteNoise, 1.0, 0.05, 0.0),
+      arrayOf("pink", ::PinkNoise, 1.0, 0.05, 0.0),
+      arrayOf("brown", ::BrownNoise, 1.0, 0.05, 0.0),
+      arrayOf("grey", ::GreyNoise, 1.0, 0.05, 0.0),
+      arrayOf("blue", ::BlueNoise, 1.0, 0.05, 0.0),
+      arrayOf("violet", ::VioletNoise, 1.0, 0.05, 0.0),
+      arrayOf("wind", ::WindSource, 2.0, 0.2, 0.0),
+      arrayOf("rumble", ::RumbleSource, 2.0, 0.9, 0.0),
+      arrayOf("surf", ::SurfSource, 2.0, 0.2, 0.0),
+      arrayOf("rain", ::RainSource, 2.0, 0.2, RainSource.LOUDNESS_OFFSET_DB),
     )
   }
 }

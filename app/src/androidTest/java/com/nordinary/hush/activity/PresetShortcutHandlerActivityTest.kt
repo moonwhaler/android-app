@@ -9,9 +9,9 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.intent.Intents
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasComponent
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasExtra
-import com.nordinary.hush.R
 import com.nordinary.hush.models.Preset
 import com.nordinary.hush.repository.PresetRepository
+import com.nordinary.hush.repository.SettingsRepository.HomeTab
 import com.nordinary.hush.service.SoundPlaybackService
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -64,7 +64,7 @@ class PresetShortcutHandlerActivityTest {
         Intents.intended(
           allOf(
             hasComponent(MainActivity::class.qualifiedName),
-            hasExtra(MainActivity.EXTRA_HOME_DESTINATION, R.id.presets),
+            hasExtra(MainActivity.EXTRA_TAB, HomeTab.PRESETS.name),
           ),
           Intents.times(1),
         )

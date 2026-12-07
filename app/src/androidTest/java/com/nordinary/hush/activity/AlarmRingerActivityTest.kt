@@ -1,13 +1,14 @@
 package com.nordinary.hush.activity
 
 import android.app.Activity
+import android.content.Context
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ActivityScenario.launchActivityForResult
 import androidx.test.core.app.ApplicationProvider
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.action.ViewActions.click
-import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.matcher.ViewMatchers.*
 import com.nordinary.hush.R
 import com.nordinary.hush.di.AlarmRingerModule
 import com.nordinary.hush.service.AlarmRingerService
@@ -27,8 +28,11 @@ import org.junit.Test
 @UninstallModules(AlarmRingerModule::class)
 class AlarmRingerActivityTest {
 
-  @get:Rule
+  @get:Rule(order = 0)
   val hiltRule = HiltAndroidRule(this)
+
+  @get:Rule(order = 1)
+  val composeRule = createEmptyComposeRule()
 
   @BindValue
   internal lateinit var serviceController: AlarmRingerActivity.ServiceController
@@ -54,21 +58,14 @@ class AlarmRingerActivityTest {
 
   @Test
   fun alarmTriggerTimeAndLabel() {
-    onView(withId(R.id.label))
-      .check(matches(isDisplayed()))
-      .check(matches(withText(ALARM_LABEL)))
-
-    onView(withId(R.id.trigger_time))
-      .check(matches(isDisplayed()))
-      .check(matches(withText(ALARM_TRIGGER_TIME)))
+    composeRule.onNodeWithText(ALARM_LABEL).assertIsDisplayed()
+    composeRule.onNodeWithText(ALARM_TRIGGER_TIME).assertIsDisplayed()
   }
 
   @Test
   fun dismiss() {
     every { serviceController.dismiss(any()) } returns Unit
-    onView(withId(R.id.dismiss))
-      .check(matches(isDisplayed()))
-      .perform(click())
+    composeRule.onNodeWithText(string(R.string.dismiss)).performClick()
 
     verify(exactly = 1, timeout = 5000L) { serviceController.dismiss(ALARM_ID) }
   }
@@ -76,9 +73,7 @@ class AlarmRingerActivityTest {
   @Test
   fun snooze() {
     every { serviceController.snooze(any()) } returns Unit
-    onView(withId(R.id.snooze))
-      .check(matches(isDisplayed()))
-      .perform(click())
+    composeRule.onNodeWithText(string(R.string.snooze)).performClick()
 
     verify(exactly = 1, timeout = 5000L) { serviceController.snooze(ALARM_ID) }
   }
@@ -88,6 +83,8 @@ class AlarmRingerActivityTest {
     AlarmRingerActivity.dismiss(ApplicationProvider.getApplicationContext())
     Assert.assertEquals(Activity.RESULT_CANCELED, activityScenario.result?.resultCode)
   }
+
+  private fun string(resId: Int): String = ApplicationProvider.getApplicationContext<Context>().getString(resId)
 
   companion object {
     private const val ALARM_ID = 1

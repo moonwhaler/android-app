@@ -17,9 +17,18 @@ class PcmClip(val samples: ShortArray) {
    * is crossfaded with equal power into the head, and the result is [frames] - [fadeFrames] long.
    */
   fun loopWithCrossfade(fadeFrames: Int): PcmClip {
+    val out = samples.copyOf((frames - fadeFrames) * 2)
+    crossfadedHead(fadeFrames).copyInto(out)
+    return PcmClip(out)
+  }
+
+  /**
+   * The first [fadeFrames] of the loop that [loopWithCrossfade] makes: the head crossfaded with the tail.
+   */
+  fun crossfadedHead(fadeFrames: Int): ShortArray {
     val length = frames - fadeFrames
     require(fadeFrames in 0..length) { "crossfade of $fadeFrames frames does not fit $frames frames" }
-    val out = samples.copyOf(length * 2)
+    val out = ShortArray(fadeFrames * 2)
     for (i in 0 until fadeFrames) {
       val angle = (i + 0.5) / fadeFrames * PI / 2
       val fadeIn = sin(angle)
@@ -31,7 +40,7 @@ class PcmClip(val samples: ShortArray) {
       }
     }
 
-    return PcmClip(out)
+    return out
   }
 }
 

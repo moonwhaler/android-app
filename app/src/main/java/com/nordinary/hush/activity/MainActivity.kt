@@ -1,49 +1,36 @@
 package com.nordinary.hush.activity
 
+import android.app.UiModeManager
+import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.provider.AlarmClock
-import android.view.View
-import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
-import androidx.navigation.NavController
-import androidx.navigation.fragment.NavHostFragment
-import androidx.navigation.ui.AppBarConfiguration
-import androidx.navigation.ui.setupActionBarWithNavController
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nordinary.hush.R
-import com.nordinary.hush.databinding.MainActivityBinding
-import com.nordinary.hush.ext.padForSystemBars
-import com.nordinary.hush.fragment.HomeFragmentArgs
 import com.nordinary.hush.repository.PresetRepository
 import com.nordinary.hush.repository.SettingsRepository
+import com.nordinary.hush.repository.SettingsRepository.HomeTab
 import com.nordinary.hush.service.SoundPlaybackService
-import com.nordinary.hush.widget.SnackBar
-import dagger.hilt.EntryPoint
-import dagger.hilt.InstallIn
+import com.nordinary.hush.ui.HushApp
+import com.nordinary.hush.ui.nav.LaunchRequest
+import com.nordinary.hush.ui.theme.HushTheme
+import com.nordinary.hush.ui.theme.ThemeMode
+import com.nordinary.hush.ui.theme.isDarkTheme
 import dagger.hilt.android.AndroidEntryPoint
-import dagger.hilt.android.EntryPointAccessors
-import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.receiveAsFlow
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class MainActivity : AppCompatActivity() {
-
-  companion object {
-    /**
-     * If set, the activity navigates to the given destination in the home fragment. The value is a
-     * reference id to a destination inside the home navigation graph.
-     */
-    internal const val EXTRA_HOME_DESTINATION = "homeDestination"
-
-    /**
-     * If set, the activity uses the given value as navigation args to the destination specified by
-     * [EXTRA_HOME_DESTINATION]. The value is a [Bundle].
-     */
-    internal const val EXTRA_HOME_DESTINATION_ARGS = "homeDestinationArgs"
-  }
-
-  private lateinit var binding: MainActivityBinding
-  private lateinit var navController: NavController
+class MainActivity : ComponentActivity() {
 
   @set:Inject
   internal lateinit var playbackServiceController: SoundPlaybackService.Controller
@@ -51,90 +38,87 @@ class MainActivity : AppCompatActivity() {
   @set:Inject
   internal lateinit var presetRepository: PresetRepository
 
-  /**
-   * indicates whether the activity was delivered a new intent since it was last resumed.
-   */
-  private var hasNewIntent = false
-  private val settingsRepository by lazy {
-    EntryPointAccessors.fromApplication(application, HiltEntryPoint::class.java)
-      .settingsRepository()
-  }
+  @set:Inject
+  internal lateinit var settingsRepository: SettingsRepository
+
+  private val launchRequests = Channel<LaunchRequest>(Channel.UNLIMITED)
 
   override fun onCreate(savedInstanceState: Bundle?) {
-    AppCompatDelegate.setDefaultNightMode(settingsRepository.getAppThemeAsNightMode())
     super.onCreate(savedInstanceState)
-    binding = MainActivityBinding.inflate(layoutInflater)
-    setContentView(binding.root)
-    binding.root.padForSystemBars()
+    if (savedInstanceState == null) handleIntent(intent)
+    val initialTab = settingsRepository.launchTab()
+    val requests = launchRequests.receiveAsFlow()
+    setContent {
+      val appearanceFlow = remember { settingsRepository.appearanceFlow() }
+      val appearance by appearanceFlow.collectAsStateWithLifecycle(settingsRepository.appearance())
+      LaunchedEffect(appearance.mode) {
+        getSystemService(UiModeManager::class.java).setApplicationNightMode(
+          when (appearance.mode) {
+            ThemeMode.SYSTEM -> UiModeManager.MODE_NIGHT_AUTO
+            ThemeMode.LIGHT -> UiModeManager.MODE_NIGHT_NO
+            ThemeMode.DARK -> UiModeManager.MODE_NIGHT_YES
+          },
+        )
+      }
 
-    val navHostFragment = requireNotNull(binding.mainNavHostFragment.getFragment<NavHostFragment>())
-    navController = navHostFragment.navController
-    setupActionBarWithNavController(navController, AppBarConfiguration(navController.graph))
-    hasNewIntent = true
+      val dark = isDarkTheme(appearance)
+      LaunchedEffect(dark) {
+        val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
+        enableEdgeToEdge(style, style)
+      }
+
+      HushTheme(appearance) {
+        HushApp(initialTab = initialTab, launchRequests = requests)
+      }
+    }
   }
 
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
     setIntent(intent)
-    if (!navController.handleDeepLink(intent)) {
-      hasNewIntent = true
-    }
+    handleIntent(intent)
   }
 
-  override fun onResume() {
-    super.onResume()
-
-    // handle the new intent here since onResume() is guaranteed to be called after onNewIntent().
-    // https://developer.android.com/reference/android/app/Activity#onNewIntent(android.content.Intent)
-    if (!hasNewIntent) {
-      return
-    }
-
-    hasNewIntent = false
+  private fun handleIntent(intent: Intent) {
     val dataString = intent.dataString ?: ""
-    when {
-      intent.hasExtra(EXTRA_HOME_DESTINATION) -> {
-        val args = HomeFragmentArgs(
-          navDestination = intent.getIntExtra(EXTRA_HOME_DESTINATION, 0),
-          navDestinationArgs = intent.getBundleExtra(EXTRA_HOME_DESTINATION_ARGS),
-        ).toBundle()
+    val request = when {
+      intent.hasExtra(EXTRA_TAB) -> LaunchRequest.OpenTab(
+        tab = HomeTab.valueOf(requireNotNull(intent.getStringExtra(EXTRA_TAB))),
+        alarmId = intent.getIntExtra(EXTRA_ALARM_ID, -1).takeIf { it >= 0 },
+      )
 
-        navController.navigate(R.id.home, args)
-      }
+      Intent.ACTION_APPLICATION_PREFERENCES == intent.action -> LaunchRequest.OpenSettings
 
-      Intent.ACTION_APPLICATION_PREFERENCES == intent.action -> {
-        navController.navigate(R.id.settings)
-      }
-
-      AlarmClock.ACTION_SHOW_ALARMS == intent.action -> {
-        navController.navigate(R.id.home, HomeFragmentArgs(R.id.alarms).toBundle())
-      }
+      AlarmClock.ACTION_SHOW_ALARMS == intent.action -> LaunchRequest.OpenTab(HomeTab.ALARMS)
 
       Intent.ACTION_VIEW == intent.action &&
         dataString.startsWith("${PresetRepository.URI_SCHEME}://${PresetRepository.URI_AUTHORITY_PRESET}") -> {
         val preset = presetRepository.readFromUrl(dataString)
         if (preset != null) {
           playbackServiceController.playPreset(preset)
+          null
         } else {
-          SnackBar.error(binding.mainNavHostFragment, R.string.preset_url_invalid)
-            .setAnchorView(findSnackBarAnchorView())
-            .show()
+          LaunchRequest.Message(R.string.preset_url_invalid)
         }
       }
+
+      else -> null
     }
+
+    request?.also(launchRequests::trySend)
   }
 
-  override fun onSupportNavigateUp(): Boolean {
-    return navController.navigateUp() || super.onSupportNavigateUp()
-  }
+  companion object {
+    internal const val EXTRA_TAB = "tab"
+    internal const val EXTRA_ALARM_ID = "alarmId"
 
-  fun findSnackBarAnchorView(): View? {
-    return findViewById(R.id.bottom_nav)
-  }
-
-  @EntryPoint
-  @InstallIn(SingletonComponent::class)
-  interface HiltEntryPoint {
-    fun settingsRepository(): SettingsRepository
+    /**
+     * An intent that opens [tab] of the main screen; [alarmId] expands that alarm on the alarms tab.
+     */
+    fun intent(context: Context, tab: HomeTab, alarmId: Int? = null): Intent {
+      return Intent(context, MainActivity::class.java)
+        .putExtra(EXTRA_TAB, tab.name)
+        .apply { if (alarmId != null) putExtra(EXTRA_ALARM_ID, alarmId) }
+    }
   }
 }

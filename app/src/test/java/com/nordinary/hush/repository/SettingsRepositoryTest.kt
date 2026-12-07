@@ -2,7 +2,6 @@ package com.nordinary.hush.repository
 
 import android.content.Context
 import android.content.SharedPreferences
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.test.core.app.ApplicationProvider
 import com.nordinary.hush.R
 import io.mockk.MockKAnnotations
@@ -57,26 +56,6 @@ class SettingsRepositoryTest {
     for (input in inputs) {
       every { prefs.getInt(context.getString(R.string.app_theme_key), any()) } returns input
       assertEquals(input, settingsRepository.getAppTheme())
-    }
-  }
-
-  @Test
-  fun getAppThemeAsNightMode() {
-    val inputs = arrayOf(
-      SettingsRepository.APP_THEME_DARK,
-      SettingsRepository.APP_THEME_LIGHT,
-      SettingsRepository.APP_THEME_SYSTEM_DEFAULT,
-    )
-
-    val outputs = arrayOf(
-      AppCompatDelegate.MODE_NIGHT_YES,
-      AppCompatDelegate.MODE_NIGHT_NO,
-      AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM,
-    )
-
-    for (i in inputs.indices) {
-      every { prefs.getInt(context.getString(R.string.app_theme_key), any()) } returns inputs[i]
-      assertEquals(outputs[i], settingsRepository.getAppThemeAsNightMode())
     }
   }
 

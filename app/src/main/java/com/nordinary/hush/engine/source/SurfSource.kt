@@ -78,7 +78,7 @@ class SurfSource(private val sampleRate: Int, seed: Long) : Generator(sampleRate
     private var level = BED
 
     fun control(envelope: Float) {
-      filter.set(sampleRate, 500F + 3500F * envelope.coerceAtMost(1F), 0.707F)
+      filter.set(sampleRate, 400F + 2400F * envelope.coerceAtMost(1F), 0.707F)
       level = BED + envelope
     }
 
@@ -86,10 +86,10 @@ class SurfSource(private val sampleRate: Int, seed: Long) : Generator(sampleRate
   }
 
   private companion object {
-    const val GAIN = 0.121F
+    const val GAIN = 0.1083F
     const val MAX_WAVES = 4
     const val BED = 0.25F
-    const val PINK_MIX = 0.7F
-    const val WHITE_MIX = 0.3F
+    const val PINK_MIX = 0.85F
+    const val WHITE_MIX = 0.15F
   }
 }

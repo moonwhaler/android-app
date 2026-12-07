@@ -4,12 +4,6 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import androidx.core.content.getSystemService
-import androidx.paging.AsyncPagingDataDiffer
-import androidx.paging.PagingSource
-import androidx.paging.PagingState
-import androidx.paging.cachedIn
-import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.ListUpdateCallback
 import androidx.room.withTransaction
 import androidx.test.core.app.ApplicationProvider
 import com.nordinary.hush.data.AlarmDao
@@ -27,10 +21,8 @@ import io.mockk.mockkStatic
 import io.mockk.slot
 import io.mockk.unmockkAll
 import io.mockk.verify
-import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.*
@@ -145,11 +137,11 @@ class AlarmRepositoryTest {
   }
 
   @Test
-  fun pagingDataFlow() = runTest {
+  fun listFlow() = runTest {
     val presets = listOf(Preset("preset-1", sortedMapOf()), Preset("preset-2", sortedMapOf()))
     val input = listOf(
       buildAlarmDto(id = 1, minuteOfDay = 1, presetId = presets[0].id),
-      buildAlarmDto(id = 2, minuteOfDay = 2, presetId = presets[1].id),
+      buildAlarmDto(id = 2, minuteOfDay = 2, presetId = "deleted"),
       buildAlarmDto(id = 3, minuteOfDay = 3),
     )
 
@@ -162,50 +154,9 @@ class AlarmRepositoryTest {
       )
     }
 
-    coEvery { presetRepositoryMock.get(any()) } answers {
-      presets.find { it.id == firstArg() }
-    }
-
-    every { alarmDaoMock.pagingSource() } returns object : PagingSource<Int, AlarmDto>() {
-      override fun getRefreshKey(state: PagingState<Int, AlarmDto>): Int = 0
-      override suspend fun load(params: LoadParams<Int>): LoadResult<Int, AlarmDto> {
-        return LoadResult.Page(data = input, nextKey = null, prevKey = null)
-      }
-    }
-
-    val testDispatcher = StandardTestDispatcher(testScheduler)
-    val differ = AsyncPagingDataDiffer(
-      diffCallback = object : DiffUtil.ItemCallback<Alarm>() {
-        override fun areItemsTheSame(oldItem: Alarm, newItem: Alarm): Boolean {
-          return oldItem.id == newItem.id
-        }
-
-        override fun areContentsTheSame(oldItem: Alarm, newItem: Alarm): Boolean {
-          return oldItem == newItem
-        }
-      },
-      updateCallback = object : ListUpdateCallback {
-        override fun onChanged(position: Int, count: Int, payload: Any?) {}
-        override fun onMoved(fromPosition: Int, toPosition: Int) {}
-        override fun onInserted(position: Int, count: Int) {}
-        override fun onRemoved(position: Int, count: Int) {}
-      },
-      mainDispatcher = testDispatcher,
-      workerDispatcher = testDispatcher,
-    )
-
-    val job = launch {
-      repository.pagingDataFlow()
-        .cachedIn(this)
-        .collect { differ.submitData(it) }
-    }
-
-    try {
-      advanceUntilIdle()
-      assertEquals(output, differ.snapshot().items)
-    } finally {
-      job.cancelAndJoin()
-    }
+    every { presetRepositoryMock.listFlow() } returns flowOf(presets)
+    every { alarmDaoMock.listFlow() } returns flowOf(input)
+    assertEquals(output, repository.listFlow().first())
   }
 
   @Test

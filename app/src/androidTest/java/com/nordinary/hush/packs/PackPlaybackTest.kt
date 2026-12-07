@@ -8,7 +8,6 @@ import com.nordinary.hush.engine.SoundCatalog
 import com.nordinary.hush.engine.source.recorded.OpusClipLoader
 import com.nordinary.hush.engine.source.recorded.PcmClip
 import com.nordinary.hush.useraudio.OpusFileWriter
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -27,7 +26,7 @@ class PackPlaybackTest {
 
   @After
   fun tearDown() {
-    File(context.filesDir, "packs").deleteRecursively()
+    runBlocking { repository.get("test")?.also { repository.delete(it) } }
   }
 
   @Test
@@ -48,7 +47,7 @@ class PackPlaybackTest {
     repository.commit(staging, PackManifest.parse(manifest, gson), PackSource.INDEX)
 
     val loader = OpusClipLoader(context.assets)
-    val spec = (repository.entries().first().single().source as SoundCatalog.Source.Recorded).spec
+    val spec = (requireNotNull(repository.get("test")).entries().single().source as SoundCatalog.Source.Recorded).spec
     val clips = listOfNotNull(spec.bed?.clip) + spec.layers.flatMap { it.clips }
     assertEquals(listOf(96_000, 4_800), clips.map { loader.load(it).frames })
   }

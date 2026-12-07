@@ -74,24 +74,29 @@ class AudioPipelineTest {
       val clip = loader.load(ClipRef(ClipSource.File(file.path), source.frames))
       assertEquals(source.frames, clip.frames)
       assertEquals("channels $channels", 0, bestLag(clip, channel = 0, sign = 1, offsetFrames = 0))
-      assertEquals(
-        "channels $channels",
-        0,
-        bestLag(
-          clip,
-          channel = 1,
-          sign = if (channels ==
-            2
-          ) {
-            -1
-          } else {
-            1
-          },
-          offsetFrames = 0,
-        ),
-      )
+      val rightSign = if (channels == 2) -1 else 1
+      assertEquals("channels $channels", 0, bestLag(clip, channel = 1, sign = rightSign, offsetFrames = 0))
       assertTrue(file.delete())
     }
+  }
+
+  @Test
+  fun originalAudio_encodesClipRateWavAndCopiesOtherFiles() = runBlocking {
+    val wav = asset("stereo-48k.wav")
+    val encoded = File(cacheDir, "original.ogg")
+    OriginalAudio.write(wav, encoded)
+    assertEquals("OggS", String(encoded.readBytes().copyOf(4)))
+    val clip = OpusClipLoader(instrumentation.targetContext.assets)
+      .load(ClipRef(ClipSource.File(encoded.path), requireNotNull(WavFormat.read(wav)).frames))
+    assertEquals(0, bestLag(clip, channel = 0, sign = 1, offsetFrames = 0))
+    assertEquals(0, bestLag(clip, channel = 1, sign = -1, offsetFrames = 0))
+    assertTrue(encoded.delete())
+
+    val mp3 = asset("stereo-44k.mp3")
+    val copied = File(cacheDir, "original.mp3")
+    OriginalAudio.write(mp3, copied)
+    assertTrue(mp3.readBytes().contentEquals(copied.readBytes()))
+    assertTrue(copied.delete())
   }
 
   private fun asset(name: String): File {

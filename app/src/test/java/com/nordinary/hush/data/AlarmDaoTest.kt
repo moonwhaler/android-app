@@ -1,9 +1,9 @@
 package com.nordinary.hush.data
 
-import androidx.paging.PagingSource
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.nordinary.hush.data.models.AlarmDto
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -61,18 +61,13 @@ class AlarmDaoTest {
   }
 
   @Test
-  fun saveAndPagingSource() = runTest {
-    val alarm1 = buildAlarm(id = 1, minuteOfDay = 120, weeklySchedule = 0, isEnabled = false)
-    val alarm2 = buildAlarm(id = 2, minuteOfDay = 240, weeklySchedule = 1, isEnabled = true)
+  fun saveThenListFlow() = runTest {
+    val alarm1 = buildAlarm(id = 1, minuteOfDay = 240, weeklySchedule = 0, isEnabled = false)
+    val alarm2 = buildAlarm(id = 2, minuteOfDay = 120, weeklySchedule = 1, isEnabled = true)
     alarmDao.save(alarm1)
     alarmDao.save(alarm2)
 
-    val pagingData = alarmDao.pagingSource()
-      .load(PagingSource.LoadParams.Refresh(null, 3, false))
-      .let { it as? PagingSource.LoadResult.Page }
-      ?.data
-
-    assertEquals(pagingData, listOf(alarm1, alarm2))
+    assertEquals(listOf(alarm2, alarm1), alarmDao.listFlow().first())
   }
 
   private fun buildAlarm(

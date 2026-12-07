@@ -4,13 +4,16 @@ plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.ksp)
   alias(libs.plugins.hilt)
-  alias(libs.plugins.navigation.safeargs)
   alias(libs.plugins.aboutlibraries)
+  alias(libs.plugins.kotlin.compose)
+  alias(libs.plugins.kotlin.serialization)
 }
 
 android {
   namespace = "com.nordinary.hush"
-  compileSdk = 37
+  compileSdk {
+    version = release(37) { minorApiLevel = 2 }
+  }
 
   defaultConfig {
     applicationId = "com.nordinary.hush"
@@ -40,7 +43,7 @@ android {
 
   buildFeatures {
     buildConfig = true
-    viewBinding = true
+    compose = true
   }
 
   buildTypes {
@@ -87,6 +90,8 @@ kotlin {
   jvmToolchain(21)
   compilerOptions {
     optIn.add("kotlinx.coroutines.ExperimentalCoroutinesApi")
+    optIn.add("androidx.compose.material3.ExperimentalMaterial3Api")
+    optIn.add("androidx.compose.material3.ExperimentalMaterial3ExpressiveApi")
   }
 }
 
@@ -97,33 +102,42 @@ ksp {
 dependencies {
   ksp(libs.hilt.compiler)
   ksp(libs.androidx.room.compiler)
+  ksp(libs.kotlin.metadata.jvm)
+  annotationProcessor(libs.kotlin.metadata.jvm)
 
-  implementation(libs.aboutlibraries)
-  implementation(libs.android.about.page)
+  implementation(platform(libs.androidx.compose.bom))
+  implementation(libs.aboutlibraries.compose.m3)
+  implementation(libs.androidx.activity.compose)
   implementation(libs.androidx.activity.ktx)
-  implementation(libs.androidx.appcompat)
   implementation(libs.androidx.browser)
-  implementation(libs.androidx.constraintlayout)
+  implementation(libs.androidx.compose.material3)
+  implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
+  implementation(libs.androidx.compose.ui.tooling.preview)
   implementation(libs.androidx.core.ktx)
+  implementation(libs.androidx.hilt.navigation.compose)
+  implementation(libs.androidx.lifecycle.runtime.compose)
   implementation(libs.androidx.lifecycle.service)
   implementation(libs.androidx.lifecycle.viewmodel.ktx)
   implementation(libs.androidx.media)
   implementation(libs.androidx.media3.common)
   implementation(libs.androidx.media3.session)
-  implementation(libs.androidx.navigation.fragment.ktx)
-  implementation(libs.androidx.navigation.ui.ktx)
-  implementation(libs.androidx.paging.runtime.ktx)
-  implementation(libs.androidx.preference.ktx)
-  implementation(libs.androidx.recyclerview)
+  implementation(libs.androidx.mediarouter)
+  implementation(libs.androidx.navigation.compose)
   implementation(libs.androidx.room.ktx)
-  implementation(libs.androidx.room.paging)
   implementation(libs.androidx.room.runtime)
-  implementation(libs.flexbox)
   implementation(libs.gson)
   implementation(libs.hilt.android)
   implementation(libs.kotlinx.coroutines.android)
-  implementation(libs.markwon.core)
-  implementation(libs.material)
+  implementation(libs.kotlinx.serialization.json)
+  implementation(libs.materialkolor)
+  implementation(libs.reorderable)
+  constraints {
+    // mediarouter asks for appcompat 1.1.0 and recyclerview 1.1.0, which Google Maven no longer serves.
+    implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.recyclerview)
+  }
+  debugImplementation(libs.androidx.compose.ui.test.manifest)
+  debugImplementation(libs.androidx.compose.ui.tooling)
 
   kspTest(libs.hilt.compiler)
   testImplementation(libs.androidx.test.core)
@@ -135,12 +149,13 @@ dependencies {
   testImplementation(libs.robolectric)
 
   kspAndroidTest(libs.hilt.compiler)
+  androidTestImplementation(platform(libs.androidx.compose.bom))
+  androidTestImplementation(libs.androidx.compose.ui.test.junit4)
   androidTestImplementation(libs.androidx.room.testing)
   androidTestImplementation(libs.androidx.test.core)
   androidTestImplementation(libs.androidx.test.ext.junit)
   androidTestImplementation(libs.androidx.test.rules)
   androidTestImplementation(libs.androidx.test.runner)
-  androidTestImplementation(libs.espresso.contrib)
   androidTestImplementation(libs.espresso.core)
   androidTestImplementation(libs.espresso.intents)
   androidTestImplementation(libs.hilt.android.testing)

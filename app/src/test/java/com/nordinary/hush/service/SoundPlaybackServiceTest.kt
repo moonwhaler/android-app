@@ -24,6 +24,7 @@ import io.mockk.spyk
 import io.mockk.unmockkAll
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -359,6 +360,22 @@ class SoundPlaybackServiceTest {
 
     ShadowLooper.idleMainLooper(15, TimeUnit.SECONDS)
     verify(exactly = 1) { anyConstructed<SoundPlayerManager>().pause(any()) }
+  }
+
+  @Test
+  fun service_onCreate_restoresStopSchedule() = runTest {
+    every { anyConstructed<SoundPlayerManager>().pause(any()) } returns Unit
+    every { anyConstructed<SoundPlayerManager>().stop(any()) } returns Unit
+
+    setUpServiceAndController()
+    controller.scheduleStop(60000L)
+    assertNotNull(controller.getStopScheduleMillis().first())
+
+    robolectricServiceController.destroy()
+    setUpServiceAndController()
+    ShadowLooper.idleMainLooper(65, TimeUnit.SECONDS)
+    verify(exactly = 1) { anyConstructed<SoundPlayerManager>().pause(any()) }
+    assertNull(controller.getStopScheduleMillis().first())
   }
 
   @Test

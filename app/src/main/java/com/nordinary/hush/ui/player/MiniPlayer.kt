@@ -1,0 +1,219 @@
+package com.nordinary.hush.ui.player
+
+import android.text.format.DateUtils
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nordinary.hush.R
+import com.nordinary.hush.engine.SoundPlayerManager
+import com.nordinary.hush.ui.components.LocalSnackbarHostState
+import kotlinx.coroutines.delay
+import kotlin.math.ceil
+
+/**
+ * A bar with the playing mix that shows while sounds play or are paused. Tapping it opens the player sheet.
+ */
+@Composable
+fun MiniPlayer(modifier: Modifier = Modifier, viewModel: PlayerViewModel = hiltViewModel()) {
+  val state by viewModel.state.collectAsStateWithLifecycle()
+  val sounds by viewModel.sounds.collectAsStateWithLifecycle()
+  val presetName by viewModel.presetName.collectAsStateWithLifecycle()
+  val stopAt by viewModel.stopAtMillis.collectAsStateWithLifecycle()
+  val remaining = rememberRemainingMillis(stopAt)
+  val snackbar = LocalSnackbarHostState.current
+  val haptics = LocalHapticFeedback.current
+  val sheetOpen by viewModel.isSheetOpen.collectAsStateWithLifecycle()
+  val visible = state.isShown
+  val playing = state == SoundPlayerManager.State.PLAYING
+
+  LaunchedEffect(viewModel) {
+    viewModel.messages.collect { snackbar.showSnackbar(it) }
+  }
+
+  AnimatedVisibility(
+    visible = visible,
+    enter = expandVertically() + fadeIn(),
+    exit = shrinkVertically() + fadeOut(),
+    modifier = modifier,
+  ) {
+    Surface(
+      onClick = viewModel::openSheet,
+      shape = RoundedCornerShape(28.dp),
+      color = MaterialTheme.colorScheme.secondaryContainer,
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+    ) {
+      Row(
+        Modifier.padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        SoundIcons(sounds.take(3).map { it.info.iconRes })
+        Column(Modifier.weight(1F).padding(horizontal = 12.dp)) {
+          Text(
+            text = presetName ?: stringResource(R.string.unsaved_preset),
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+
+          Text(
+            text = playerStatus(state, sounds.size, remaining),
+            style = MaterialTheme.typography.bodySmall,
+            maxLines = 1,
+          )
+        }
+
+        FilledIconButton(
+          onClick = {
+            haptics.performHapticFeedback(if (playing) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
+            viewModel.togglePlayback()
+          },
+        ) {
+          Icon(
+            painterResource(if (playing) R.drawable.sym_pause_fill else R.drawable.sym_play_arrow_fill),
+            contentDescription = stringResource(if (playing) R.string.pause else R.string.play),
+          )
+        }
+
+        IconButton(onClick = viewModel::stop) {
+          Icon(painterResource(R.drawable.sym_stop_fill), contentDescription = stringResource(R.string.stop))
+        }
+      }
+    }
+  }
+
+  if (sheetOpen && visible) {
+    PlayerSheet(viewModel, remaining, onDismiss = viewModel::closeSheet)
+  }
+}
+
+/**
+ * The player as a pane beside the tabs on wide screens, shown while sounds play or are paused.
+ */
+@Composable
+fun PlayerPanel(modifier: Modifier = Modifier, viewModel: PlayerViewModel = hiltViewModel()) {
+  val state by viewModel.state.collectAsStateWithLifecycle()
+  val stopAt by viewModel.stopAtMillis.collectAsStateWithLifecycle()
+  val remaining = rememberRemainingMillis(stopAt)
+  val snackbar = LocalSnackbarHostState.current
+
+  LaunchedEffect(viewModel) {
+    viewModel.messages.collect { snackbar.showSnackbar(it) }
+  }
+
+  AnimatedVisibility(
+    visible = state.isShown,
+    enter = expandHorizontally() + fadeIn(),
+    exit = shrinkHorizontally() + fadeOut(),
+    modifier = modifier,
+  ) {
+    Surface(
+      shape = RoundedCornerShape(28.dp),
+      color = MaterialTheme.colorScheme.surfaceContainerLow,
+      modifier = Modifier
+        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.End))
+        .padding(12.dp)
+        .width(PANEL_WIDTH)
+        .fillMaxHeight(),
+    ) {
+      PlayerContent(viewModel, remaining, Modifier.padding(top = 24.dp))
+    }
+  }
+}
+
+private val PANEL_WIDTH = 400.dp
+
+private val SoundPlayerManager.State.isShown: Boolean
+  get() = this != SoundPlayerManager.State.STOPPED && this != SoundPlayerManager.State.STOPPING
+
+/**
+ * "Paused" or the number of sounds, followed by the time left on the sleep timer when one runs.
+ */
+@Composable
+internal fun playerStatus(state: SoundPlayerManager.State, soundCount: Int, remainingMillis: Long?): String {
+  val status = when (state) {
+    SoundPlayerManager.State.PAUSING, SoundPlayerManager.State.PAUSED -> stringResource(R.string.paused)
+    else -> pluralStringResource(R.plurals.sound_count, soundCount, soundCount)
+  }
+
+  if (remainingMillis == null) return status
+  return status + " · " + stringResource(R.string.stops_in, formatRemaining(remainingMillis))
+}
+
+internal fun formatRemaining(millis: Long): String = DateUtils.formatElapsedTime(ceil(millis / 1000.0).toLong())
+
+/**
+ * The milliseconds left until [stopAtMillis], updated every second, or null when nothing is scheduled.
+ */
+@Composable
+internal fun rememberRemainingMillis(stopAtMillis: Long?): Long? {
+  var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+  LaunchedEffect(stopAtMillis) {
+    while (stopAtMillis != null) {
+      now = System.currentTimeMillis()
+      delay(1000 - (stopAtMillis - now).mod(1000L) + 1)
+    }
+  }
+
+  return stopAtMillis?.let { it - now }?.takeIf { it > 0 }
+}
+
+@Composable
+private fun SoundIcons(icons: List<Int>) {
+  Row(horizontalArrangement = Arrangement.spacedBy((-12).dp)) {
+    icons.forEach { icon ->
+      Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.size(36.dp).border(2.dp, MaterialTheme.colorScheme.secondaryContainer, CircleShape),
+      ) {
+        Box(contentAlignment = Alignment.Center) {
+          Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(18.dp))
+        }
+      }
+    }
+  }
+}

@@ -13,7 +13,9 @@ import kotlin.math.pow
  * Rain built from four layers: a soft wash of distant rain, a dense patter of short, soft clicks
  * from drops hitting surfaces, a few drops falling into water that ring with a rising pitch, and
  * occasional heavier drops close by with a small splash. The intensity drifts slowly; each channel
- * has its own drops, and a high shelf softens the top end.
+ * has its own drops, and a high shelf softens the top end. Its energy sits in the mids, where it
+ * sounds louder than its K-weighted level, so it is calibrated [LOUDNESS_OFFSET_DB] below
+ * [Generator.TARGET_LOUDNESS_DB].
  */
 class RainSource(private val sampleRate: Int, seed: Long) : Generator(sampleRate) {
 
@@ -119,23 +121,25 @@ class RainSource(private val sampleRate: Int, seed: Long) : Generator(sampleRate
 
   private fun decayFor(seconds: Float) = exp(-1F / (seconds * sampleRate))
 
-  private companion object {
-    const val GAIN = 0.7395F
-    const val MAX_BUBBLES = 24
-    const val PATTER_RATE = 1200F
-    const val PLINK_RATE = 6F
-    const val CLOSE_RATE = 3F
-    const val WASH_MIX = 0.05F
-    const val PATTER_MIX = 0.6F
-    const val PLINK_MIX = 0.05F
-    const val SPLASH_MIX = 0.5F
-    const val BUBBLE_RISE = 0.25F
-    const val SILENT = 1e-4F
+  companion object {
+    const val LOUDNESS_OFFSET_DB = -4.0
+
+    private const val GAIN = 0.4666F
+    private const val MAX_BUBBLES = 24
+    private const val PATTER_RATE = 1200F
+    private const val PLINK_RATE = 6F
+    private const val CLOSE_RATE = 3F
+    private const val WASH_MIX = 0.05F
+    private const val PATTER_MIX = 0.6F
+    private const val PLINK_MIX = 0.05F
+    private const val SPLASH_MIX = 0.5F
+    private const val BUBBLE_RISE = 0.25F
+    private const val SILENT = 1e-4F
 
     /**
      * Sine of one period in [0, 1), from a parabola with one correction step.
      */
-    fun sine(phase: Float): Float {
+    private fun sine(phase: Float): Float {
       val x = 2F * (if (phase < 0.5F) phase else phase - 1F)
       val y = 4F * x * (1F - abs(x))
       return 0.225F * (y * abs(y) - y) + y

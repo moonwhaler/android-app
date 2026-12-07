@@ -8,7 +8,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
@@ -26,6 +26,7 @@ import com.nordinary.hush.useraudio.userSoundSource
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.After
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
@@ -72,7 +73,7 @@ class EditorScreenTest {
 
     composeRule.onNodeWithText("0:00.0 to 0:10.0", substring = true).assertExists()
     composeRule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress))[0]
-      .performSemanticsAction(SemanticsActions.SetProgress) { it(3F) }
+      .performSemanticsAction(SemanticsActions.SetProgress) { assertTrue(it(3F)) }
     composeRule.onNodeWithText("0:03.0 to 0:10.0", substring = true).assertExists()
   }
 

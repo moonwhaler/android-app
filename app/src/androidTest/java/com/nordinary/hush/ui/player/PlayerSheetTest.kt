@@ -1,6 +1,9 @@
 package com.nordinary.hush.ui.player
 
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -15,6 +18,7 @@ import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import io.mockk.verify
 import org.junit.After
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -71,6 +75,18 @@ class PlayerSheetTest {
         .onNodeWithContentDescription(string(R.string.sound_info, string(R.string.sound_noise_white)))
         .performClick()
       composeRule.onNodeWithText(string(R.string.sound_noise_white_description)).assertExists()
+    }
+  }
+
+  @Test
+  fun slidersAreLabelled() {
+    launchHome(HomeTab.SOUNDS).use {
+      openSheet()
+      val sliders = composeRule
+        .onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo))
+        .fetchSemanticsNodes()
+      assertTrue(sliders.isNotEmpty())
+      sliders.forEach { assertTrue(it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().isNotEmpty()) }
     }
   }
 

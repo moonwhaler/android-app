@@ -34,6 +34,7 @@ class SoundCatalogTest {
         "texture.rumble",
         "texture.surf",
         "texture.rain",
+        "texture.clock",
       ),
       SoundCatalog.entries.map { it.info.id },
     )

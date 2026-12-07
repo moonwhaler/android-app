@@ -41,7 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -67,12 +67,12 @@ fun EditorScreen(onBack: () -> Unit, onSaved: () -> Unit, viewModel: EditorViewM
   val range by viewModel.range.collectAsStateWithLifecycle()
   val previewing by viewModel.isPreviewing.collectAsStateWithLifecycle()
   val snackbar = LocalSnackbarHostState.current
-  val context = LocalContext.current
+  val resources = LocalResources.current
   var name by rememberSaveable { mutableStateOf(viewModel.defaultName) }
   var nameMissing by rememberSaveable { mutableStateOf(false) }
 
   LaunchedEffect(viewModel) {
-    viewModel.messages.collect { snackbar.showSnackbar(context.getString(it)) }
+    viewModel.messages.collect { snackbar.showSnackbar(resources.getString(it)) }
   }
 
   LaunchedEffect(state) {

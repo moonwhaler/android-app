@@ -58,6 +58,31 @@ class SoundPlayerManagerTest {
   }
 
   @Test
+  fun setSoundMuted() {
+    manager.setVolume(0.8F)
+    manager.setSoundVolume("test-sound-id-1", 0.5F)
+    manager.playSound("test-sound-id-1")
+    val soundPlayer = fakeSoundPlayerFactory.builtInstances.getValue("test-sound-id-1")
+
+    manager.setSoundMuted("test-sound-id-1", true)
+    assertEquals(0F, soundPlayer.volume)
+    verify(exactly = 1) { listenerMock.onMutedSoundsChange(setOf("test-sound-id-1")) }
+    assertEquals(0.5F, manager.getCurrentPreset()["test-sound-id-1"])
+
+    manager.setVolume(0.6F)
+    assertEquals(0F, soundPlayer.volume)
+
+    manager.setSoundMuted("test-sound-id-1", false)
+    assertEquals(0.6F * 0.5F, soundPlayer.volume)
+    verify(exactly = 1) { listenerMock.onMutedSoundsChange(emptySet()) }
+
+    manager.setSoundMuted("test-sound-id-1", true)
+    manager.playPreset(sortedMapOf("test-sound-id-1" to 0.5F))
+    assertEquals(0.6F * 0.5F, soundPlayer.volume)
+    verify(exactly = 2) { listenerMock.onMutedSoundsChange(emptySet()) }
+  }
+
+  @Test
   fun setVolume_setSoundVolume() {
     manager.setSoundVolume("test-sound-id-1", 0.6F)
     verify(exactly = 1) { listenerMock.onSoundVolumeChange("test-sound-id-1", 0.6F) }

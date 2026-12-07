@@ -33,6 +33,7 @@ import com.nordinary.hush.engine.mixer.AudioTrackSink
 import com.nordinary.hush.engine.source.recorded.OpusClipLoader
 import com.nordinary.hush.ext.bindServiceCallbackFlow
 import com.nordinary.hush.ext.getSerializableCompat
+import com.nordinary.hush.ext.keyFlow
 import com.nordinary.hush.models.Preset
 import com.nordinary.hush.repository.PresetRepository
 import com.nordinary.hush.repository.SettingsRepository
@@ -42,6 +43,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -62,6 +64,7 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
   internal lateinit var soundLibrary: SoundLibrary
 
   private val handler = Handler(Looper.getMainLooper())
+  private val prefs by lazy { PreferenceManager.getDefaultSharedPreferences(this) }
   private val soundPlayerStates = mutableMapOf<String, SoundPlayer.State>()
   private val soundPlayerVolumes = mutableMapOf<String, Float>()
 
@@ -69,6 +72,7 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
   private val soundPlayerManagerVolumeFlow = MutableStateFlow(1F)
   private val soundPlayerStatesFlow = MutableStateFlow(soundPlayerStates.toMap())
   private val soundPlayerVolumesFlow = MutableStateFlow(soundPlayerVolumes.toMap())
+  private val mutedSoundsFlow = MutableStateFlow(emptySet<String>())
   private val currentSoundStatesFlow = MutableStateFlow(sortedMapOf<String, Float>())
   private val currentPresetFlow = currentSoundStatesFlow
     .flatMapLatest { presetRepository.getBySoundStatesFlow(it) }
@@ -79,6 +83,7 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
     soundPlayerManagerVolumeFlow = soundPlayerManagerVolumeFlow,
     soundPlayerStatesFlow = soundPlayerStatesFlow,
     soundPlayerVolumesFlow = soundPlayerVolumesFlow,
+    mutedSoundsFlow = mutedSoundsFlow,
     currentPresetFlow = currentPresetFlow,
   )
 
@@ -155,6 +160,10 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
       ContextCompat.RECEIVER_EXPORTED,
     )
 
+    // a stop scheduled before the service was last destroyed still applies.
+    val stopAtMillis = prefs.getLong(PREF_SCHEDULED_STOP_MILLIS, 0)
+    if (stopAtMillis > System.currentTimeMillis()) scheduleStop(stopAtMillis)
+
     lifecycleScope.launch {
       currentPresetFlow.collect { preset ->
         notificationManager.setPresetName(preset?.name)
@@ -209,6 +218,11 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
         soundPlayerManager.setSoundVolume(getSoundIdExtra(intent), volume)
       }
 
+      ACTION_SET_SOUND_MUTED -> soundPlayerManager.setSoundMuted(
+        getSoundIdExtra(intent),
+        intent.getBooleanExtra(INTENT_EXTRA_MUTED, false),
+      )
+
       ACTION_PLAY_PRESET -> {
         val preset = intent.extras?.getSerializableCompat(INTENT_EXTRA_PRESET, Preset::class)
         requireNotNull(preset) {
@@ -221,12 +235,10 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
 
       ACTION_SCHEDULE_STOP -> {
         val atMillis = intent.getLongExtra(INTENT_EXTRA_SCHEDULED_STOP_AT_MILLIS, -1)
-        val remaining = atMillis - System.currentTimeMillis()
-        require(remaining > 0) {
+        require(atMillis > System.currentTimeMillis()) {
           "intent extra '${INTENT_EXTRA_SCHEDULED_STOP_AT_MILLIS}' must be greater than current timestamp"
         }
-        handler.removeCallbacksAndMessages(STOP_CALLBACK_TOKEN)
-        handler.postDelayed(remaining, STOP_CALLBACK_TOKEN) { soundPlayerManager.pause(false) }
+        scheduleStop(atMillis)
       }
 
       ACTION_SET_AUDIO_USAGE -> when (intent.getStringExtra(INTENT_EXTRA_AUDIO_USAGE)) {
@@ -268,8 +280,17 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
     return super.onStartCommand(intent, flags, startId)
   }
 
+  private fun scheduleStop(atMillis: Long) {
+    handler.removeCallbacksAndMessages(STOP_CALLBACK_TOKEN)
+    handler.postDelayed(atMillis - System.currentTimeMillis(), STOP_CALLBACK_TOKEN) {
+      soundPlayerManager.pause(false)
+      prefs.edit { remove(PREF_SCHEDULED_STOP_MILLIS) }
+    }
+  }
+
   override fun onDestroy() {
     Log.d(LOG_TAG, "onDestroy: releasing acquired resources")
+    handler.removeCallbacksAndMessages(null)
     soundPlayerManager.stop(true)
     audioMixer.release()
     mediaSession.release()
@@ -319,6 +340,10 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
     onCurrentPresetChange()
   }
 
+  override fun onMutedSoundsChange(soundIds: Set<String>) {
+    mutedSoundsFlow.value = soundIds
+  }
+
   @VisibleForTesting
   fun onCurrentPresetChange() {
     currentSoundStatesFlow.value = soundPlayerManager.getCurrentPreset()
@@ -352,6 +377,7 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
     private const val WAKELOCK_TIMEOUT = 24 * 60 * 60 * 1000L
     private const val STOP_CALLBACK_TOKEN = "stopCallback"
     private const val IDLE_TIMEOUT_CALLBACK_TOKEN = "idleTimeoutCallback"
+    private const val PREF_SCHEDULED_STOP_MILLIS = "scheduledStopMillis"
 
     private const val ACTION_PLAY_SOUND = "playSound"
     private const val ACTION_STOP_SOUND = "stopSound"
@@ -365,6 +391,7 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
     private const val ACTION_SKIP_PRESET = "skipPreset"
     private const val ACTION_SET_VOLUME = "setVolume"
     private const val ACTION_SET_SOUND_VOLUME = "setSoundVolume"
+    private const val ACTION_SET_SOUND_MUTED = "setSoundMuted"
     private const val ACTION_SAVE_CURRENT_PRESET = "saveCurrentPreset"
 
     private const val INTENT_EXTRA_SOUND_ID = "soundId"
@@ -373,6 +400,7 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
     private const val INTENT_EXTRA_AUDIO_USAGE = "audioUsage"
     private const val INTENT_EXTRA_PRESET_SKIP_DIRECTION = "presetSkipDirection"
     private const val INTENT_EXTRA_VOLUME = "volume"
+    private const val INTENT_EXTRA_MUTED = "muted"
     private const val INTENT_EXTRA_SKIP_FADE_TRANSITION = "skipFadeTransition"
     private const val INTENT_EXTRA_PRESET_NAME = "presetName"
 
@@ -448,6 +476,7 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
     val soundPlayerManagerVolumeFlow: Flow<Float>,
     val soundPlayerStatesFlow: Flow<Map<String, SoundPlayer.State>>,
     val soundPlayerVolumesFlow: Flow<Map<String, Float>>,
+    val mutedSoundsFlow: Flow<Set<String>>,
     val currentPresetFlow: Flow<Preset?>,
   ) : android.os.Binder()
 
@@ -504,6 +533,17 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
         action = ACTION_SET_SOUND_VOLUME
         putExtra(INTENT_EXTRA_SOUND_ID, soundId)
         putExtra(INTENT_EXTRA_VOLUME, volume)
+      }
+    }
+
+    /**
+     * Sends the start command to the service with [ACTION_SET_SOUND_MUTED].
+     */
+    fun setSoundMuted(soundId: String, muted: Boolean) {
+      commandSoundPlaybackService(false) {
+        action = ACTION_SET_SOUND_MUTED
+        putExtra(INTENT_EXTRA_SOUND_ID, soundId)
+        putExtra(INTENT_EXTRA_MUTED, muted)
       }
     }
 
@@ -577,6 +617,14 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
     }
 
     /**
+     * @return a [Flow] that emits the time in epoch millis at which the sound playback service stops
+     * the playback, or `null` when no stop is scheduled or the scheduled time has passed.
+     */
+    fun getStopScheduleMillis(): Flow<Long?> = prefs.keyFlow(PREF_SCHEDULED_STOP_MILLIS).map {
+      prefs.getLong(PREF_SCHEDULED_STOP_MILLIS, 0).takeIf { it > System.currentTimeMillis() }
+    }
+
+    /**
      * Sends the start command to the service with [ACTION_SET_AUDIO_USAGE].
      *
      * @param usage must be one of [AUDIO_USAGE_MEDIA] or [AUDIO_USAGE_ALARM].
@@ -638,6 +686,13 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
       }
 
     /**
+     * @return a [Flow] that emits the ids of the sounds that play muted in the [SoundPlayerManager]
+     * instance being used by the [SoundPlaybackService].
+     */
+    fun getMutedSounds(): Flow<Set<String>> =
+      context.bindServiceCallbackFlow<SoundPlaybackService, Binder, Set<String>> { binder -> binder.mutedSoundsFlow }
+
+    /**
      * @return a [Flow] that emits the currently playing saved preset in the [SoundPlayerManager]
      * instance being used by the [SoundPlaybackService]. If the currently playing preset is not
      * saved, it emit `null`.
@@ -661,8 +716,6 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
     }
 
     companion object {
-      private const val PREF_SCHEDULED_STOP_MILLIS = "scheduledStopMillis"
-
       internal const val AUDIO_USAGE_MEDIA = SoundPlaybackService.AUDIO_USAGE_MEDIA
       internal const val AUDIO_USAGE_ALARM = SoundPlaybackService.AUDIO_USAGE_ALARM
     }

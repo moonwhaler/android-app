@@ -47,6 +47,11 @@ class PresetRepository @Inject constructor(
   }
 
   /**
+   * @return the names of all saved presets.
+   */
+  suspend fun names(): Set<String> = appDb.presets().list().mapTo(mutableSetOf()) { it.name }
+
+  /**
    * Deletes the preset with given id. No-op if such a preset doesn't exist.
    */
   suspend fun delete(id: String) {

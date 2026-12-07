@@ -47,7 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -88,13 +88,13 @@ fun SoundsTab(
   val gridState = rememberLazyGridState()
   val fabExpanded by remember { derivedStateOf { gridState.firstVisibleItemIndex == 0 } }
   val snackbar = LocalSnackbarHostState.current
-  val context = LocalContext.current
+  val resources = LocalResources.current
   val importAudio = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
     uri?.also(addSoundActions.import)
   }
 
   LaunchedEffect(viewModel) {
-    viewModel.messages.collect { snackbar.showSnackbar(context.getString(it)) }
+    viewModel.messages.collect { snackbar.showSnackbar(resources.getString(it)) }
   }
 
   Box(modifier.fillMaxSize()) {

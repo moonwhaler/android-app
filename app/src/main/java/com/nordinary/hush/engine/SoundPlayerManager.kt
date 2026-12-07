@@ -34,6 +34,7 @@ class SoundPlayerManager(
 
   private val soundPlayers = ConcurrentHashMap<String, SoundPlayer>()
   private val soundPlayerVolumes = ConcurrentHashMap<String, Float>()
+  private val mutedSounds = ConcurrentHashMap.newKeySet<String>()
 
   var state by observable(State.STOPPED) { _, oldValue, newValue ->
     if (oldValue != newValue) listener.onSoundPlayerManagerStateChange(newValue)
@@ -99,9 +100,7 @@ class SoundPlayerManager(
   fun setVolume(volume: Float) {
     require(volume in 0F..1F) { "volume must be in range [0, 1]" }
     this.volume = volume
-    soundPlayers.forEach { (soundId, player) ->
-      player.setVolume(volume * (soundPlayerVolumes[soundId] ?: 1F))
-    }
+    soundPlayers.forEach { (soundId, player) -> player.setVolume(playerVolume(soundId)) }
 
     listener.onSoundPlayerManagerVolumeChange(volume)
   }
@@ -115,8 +114,22 @@ class SoundPlayerManager(
   fun setSoundVolume(soundId: String, volume: Float) {
     require(volume in 0F..1F) { "volume must be in range [0, 1]" }
     soundPlayerVolumes[soundId] = volume
-    soundPlayers[soundId]?.setVolume(this.volume * volume)
+    soundPlayers[soundId]?.setVolume(playerVolume(soundId))
     listener.onSoundVolumeChange(soundId, volume)
+  }
+
+  /**
+   * Silences the sound identified by [soundId] while keeping its volume, or plays it at its volume
+   * again. Playing a preset, stopping all sounds or stopping the sound itself unmutes it.
+   */
+  fun setSoundMuted(soundId: String, muted: Boolean) {
+    val changed = if (muted) mutedSounds.add(soundId) else mutedSounds.remove(soundId)
+    if (!changed) {
+      return
+    }
+
+    soundPlayers[soundId]?.setVolume(playerVolume(soundId))
+    listener.onMutedSoundsChange(mutedSounds.toSet())
   }
 
   /**
@@ -153,6 +166,7 @@ class SoundPlayerManager(
    */
   fun stop(immediate: Boolean) {
     shouldResumeOnFocusGain = false
+    unmuteAll()
     soundPlayers.values.forEach { it.stop(immediate) }
   }
 
@@ -199,6 +213,7 @@ class SoundPlayerManager(
     // sounds need to be stopped before any sound in preset is started. It will cause manager to go
     // into stopping state unnecessarily.
     val soundsToStop = soundPlayers.keys.subtract(soundStates.keys)
+    unmuteAll()
     soundStates.forEach { (soundId, volume) ->
       if (!initSoundPlayer(soundId)) {
         Log.w(LOG_TAG, "playPreset: ignoring unknown sound $soundId")
@@ -243,7 +258,7 @@ class SoundPlayerManager(
       p.setFadeInDuration(fadeInDuration)
       p.setFadeOutDuration(fadeOutDuration)
       p.setAudioAttributes(audioAttrs)
-      p.setVolume(volume * (soundPlayerVolumes[soundId] ?: 1F))
+      p.setVolume(playerVolume(soundId))
       p.setStateChangeListener { onSoundPlayerStateChange(soundId, it) }
     }
     return true
@@ -253,6 +268,7 @@ class SoundPlayerManager(
     Log.d(LOG_TAG, "onSoundPlayerStateChange: $soundId=$state")
     if (state == SoundPlayer.State.STOPPED) {
       soundPlayers.remove(soundId)
+      setSoundMuted(soundId, false)
     }
 
     if (soundPlayers.isEmpty()) {
@@ -261,6 +277,21 @@ class SoundPlayerManager(
 
     reconcileState()
     listener.onSoundStateChange(soundId, state)
+  }
+
+  private fun playerVolume(soundId: String): Float {
+    return if (soundId in mutedSounds) 0F else volume * (soundPlayerVolumes[soundId] ?: 1F)
+  }
+
+  private fun unmuteAll() {
+    if (mutedSounds.isEmpty()) {
+      return
+    }
+
+    val muted = mutedSounds.toList()
+    mutedSounds.clear()
+    muted.forEach { soundPlayers[it]?.setVolume(playerVolume(it)) }
+    listener.onMutedSoundsChange(emptySet())
   }
 
   private fun reconcileState() {
@@ -361,5 +392,10 @@ class SoundPlayerManager(
      * Invoked when the volume of a sound player changes.
      */
     fun onSoundVolumeChange(soundId: String, volume: Float)
+
+    /**
+     * Invoked when sounds are muted or unmuted, with the ids of all muted sounds.
+     */
+    fun onMutedSoundsChange(soundIds: Set<String>)
   }
 }

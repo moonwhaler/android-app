@@ -4,7 +4,7 @@
     <string name="app_theme">Theme</string>
     <string name="library">Library</string>
     <string name="presets">Presets</string>
-    <string name="sleep_timer">Sleep Timer</string>
+    <string name="sleep_timer">Sleep timer</string>
     <string name="okay">Okay</string>
     <string name="random_preset">Random Preset</string>
     <string name="cancel">Cancel</string>
@@ -55,7 +55,7 @@
     <string name="pinned_shortcut_creation_failed">Failed to add the shortcut to the home screen!</string>
     <string name="skip_to_prev">Previous preset</string>
     <string name="skip_to_next">Next preset</string>
-    <string name="unsaved_preset">Unsaved Preset</string>
+    <string name="unsaved_preset">Your mix</string>
     <string name="ignore_audio_focus_changes">Ignore audio focus changes</string>
     <string name="ignore_audio_focus_changes_summary_off">Pause Hush when other apps play audio</string>
     <string name="ignore_audio_focus_changes_summary_on">Continue playing Hush even when other apps play audio</string>
@@ -123,7 +123,7 @@
     <string name="notification_channel_missed_alarms__description">Notifications shown on silencing scheduled alarms after the reminder duration has elapsed.</string>
     <string name="alarm_missed">Alarm missed</string>
     <string name="no_presets">No Presets</string>
-    <string name="main_volume">Main Volume</string>
+    <string name="main_volume">Main volume</string>
     <string name="alarm_gradually_increase_volume">Gradually increase alarm volume</string>
     <string name="alarm_gradually_increase_volume_summary">Duration in minutes for gradually increasing the volume when an alarm fires</string>
     <string name="search_preset">Search presets</string>
@@ -347,4 +347,25 @@
     <string name="add_sounds_record_summary">Loop a sound from around you</string>
     <string name="add_sounds_import_summary">Turn an audio file into a loop</string>
     <string name="user_sound_waveform">Waveform with the loop marked</string>
+    <plurals name="sound_count">
+        <item quantity="one">%d sound</item>
+        <item quantity="other">%d sounds</item>
+    </plurals>
+    <string name="stops_in">Stops in %1$s</string>
+    <string name="mute_sound">Mute %1$s</string>
+    <string name="unmute_sound">Unmute %1$s</string>
+    <string name="remove_sound">Remove %1$s</string>
+    <string name="minutes_short">%1$d min</string>
+    <string name="hours_minutes_short">%1$d h %2$d min</string>
+    <string name="hours_short">%1$d h</string>
+    <string name="sleep_timer_custom">Custom</string>
+    <string name="sleep_timer_add_five">+5 min</string>
+    <string name="sleep_timer_off">Turn off</string>
+    <string name="sleep_timer_stop_after">Stop after</string>
+    <string name="output">Output</string>
+    <string name="output_this_phone">This phone</string>
+    <string name="random_mix">Random mix</string>
+    <string name="save_as_preset">Save as preset</string>
+    <string name="preset_saved_as">Saved as %1$s</string>
+    <string name="preset_name_taken">A preset with this name exists</string>
 </resources>

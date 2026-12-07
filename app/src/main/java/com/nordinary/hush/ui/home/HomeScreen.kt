@@ -2,10 +2,12 @@ package com.nordinary.hush.ui.home
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
@@ -20,6 +22,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.nordinary.hush.R
 import com.nordinary.hush.repository.SettingsRepository.HomeTab
 import com.nordinary.hush.ui.components.LocalSnackbarHostState
+import com.nordinary.hush.ui.player.MiniPlayer
 import com.nordinary.hush.ui.sounds.AddSoundActions
 import com.nordinary.hush.ui.sounds.SoundsTab
 
@@ -69,6 +72,7 @@ fun HomeScreen(
         )
       },
       snackbarHost = { SnackbarHost(LocalSnackbarHostState.current) },
+      bottomBar = { MiniPlayer(Modifier.background(MaterialTheme.colorScheme.surface)) },
     ) { padding ->
       when (tab) {
         HomeTab.SOUNDS -> SoundsTab(addSoundActions, contentPadding = padding)

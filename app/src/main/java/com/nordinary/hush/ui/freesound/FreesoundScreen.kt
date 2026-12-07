@@ -32,6 +32,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -47,7 +48,6 @@ import com.nordinary.hush.online.RemoteSound
 import com.nordinary.hush.ui.components.DetailScaffold
 import com.nordinary.hush.ui.components.LocalSnackbarHostState
 import com.nordinary.hush.ui.nav.EditorRoute
-import java.util.Locale
 import kotlin.math.roundToInt
 
 @Composable
@@ -205,7 +205,7 @@ private fun ResultRow(
           text = stringResource(
             R.string.freesound_result_meta,
             credit.author,
-            String.format(Locale.getDefault(), "%d:%02d", seconds / 60, seconds % 60),
+            String.format(LocalConfiguration.current.locales[0], "%d:%02d", seconds / 60, seconds % 60),
             credit.license,
           ),
           style = MaterialTheme.typography.bodySmall,

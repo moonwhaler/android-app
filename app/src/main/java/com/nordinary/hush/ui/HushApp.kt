@@ -15,6 +15,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -53,6 +54,7 @@ fun HushApp(initialTab: HomeTab, launchRequests: Flow<LaunchRequest>) {
   val navController = rememberNavController()
   val snackbarHostState = remember { SnackbarHostState() }
   val context = LocalContext.current
+  val resources = LocalResources.current
   var tab by rememberSaveable { mutableStateOf(initialTab) }
   var focusedAlarmId by rememberSaveable { mutableStateOf<Int?>(null) }
   val scope = rememberCoroutineScope()
@@ -76,7 +78,7 @@ fun HushApp(initialTab: HomeTab, launchRequests: Flow<LaunchRequest>) {
 
         LaunchRequest.OpenSettings -> navController.navigate(SettingsRoute) { launchSingleTop = true }
 
-        is LaunchRequest.Message -> snackbarHostState.showSnackbar(context.getString(request.text))
+        is LaunchRequest.Message -> snackbarHostState.showSnackbar(resources.getString(request.text))
       }
     }
   }
@@ -128,7 +130,7 @@ fun HushApp(initialTab: HomeTab, launchRequests: Flow<LaunchRequest>) {
           onBack = navController::navigateUp,
           onSaved = {
             navController.popBackStack(HomeRoute, inclusive = false)
-            scope.launch { snackbarHostState.showSnackbar(context.getString(R.string.user_sound_saved)) }
+            scope.launch { snackbarHostState.showSnackbar(resources.getString(R.string.user_sound_saved)) }
           },
         )
       }

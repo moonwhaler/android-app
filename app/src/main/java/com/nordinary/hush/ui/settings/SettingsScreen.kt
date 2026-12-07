@@ -17,7 +17,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -138,9 +138,9 @@ fun SettingsPageScreen(
   viewModel: SettingsViewModel = hiltViewModel(),
 ) {
   val snackbar = LocalSnackbarHostState.current
-  val context = LocalContext.current
+  val resources = LocalResources.current
   LaunchedEffect(viewModel) {
-    viewModel.messages.collect { snackbar.showSnackbar(context.getString(it)) }
+    viewModel.messages.collect { snackbar.showSnackbar(resources.getString(it)) }
   }
 
   DetailScaffold(title = stringResource(page.title), onBack = onBack) { padding ->

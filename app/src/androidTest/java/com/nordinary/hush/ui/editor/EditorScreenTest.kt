@@ -7,7 +7,10 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -26,6 +29,7 @@ import com.nordinary.hush.useraudio.userSoundSource
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -55,6 +59,23 @@ class EditorScreenTest {
 
   @Test
   fun startHandleMovesTheLoop() {
+    openEditor()
+    composeRule.onNodeWithText("0:00.0 to 0:10.0", substring = true).assertExists()
+    composeRule
+      .onNode(hasContentDescription(string(R.string.user_sound_loop_start)) and hasSetProgress)
+      .performSemanticsAction(SemanticsActions.SetProgress) { assertTrue(it(3F)) }
+    composeRule.onNodeWithText("0:03.0 to 0:10.0", substring = true).assertExists()
+  }
+
+  @Test
+  fun slidersAreLabelled() {
+    openEditor()
+    val sliders = composeRule.onAllNodes(hasSetProgress).fetchSemanticsNodes()
+    assertEquals(3, sliders.size)
+    sliders.forEach { assertTrue(it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().isNotEmpty()) }
+  }
+
+  private fun openEditor() {
     writeSine(input, seconds = 12)
     val route = EditorRoute(SESSION_ID, UserSoundDto.Kind.IMPORT, Uri.fromFile(input).toString(), "Sine")
     composeRule.setContent {
@@ -70,11 +91,6 @@ class EditorScreenTest {
     composeRule.waitUntil(10_000) {
       composeRule.onAllNodesWithText(string(R.string.user_sound_loop)).fetchSemanticsNodes().isNotEmpty()
     }
-
-    composeRule.onNodeWithText("0:00.0 to 0:10.0", substring = true).assertExists()
-    composeRule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress))[0]
-      .performSemanticsAction(SemanticsActions.SetProgress) { assertTrue(it(3F)) }
-    composeRule.onNodeWithText("0:03.0 to 0:10.0", substring = true).assertExists()
   }
 
   /**
@@ -96,6 +112,8 @@ class EditorScreenTest {
       it.write(samples.array())
     }
   }
+
+  private val hasSetProgress = SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress)
 
   private companion object {
     const val SESSION_ID = "editor-test"

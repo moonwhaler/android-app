@@ -27,7 +27,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -56,6 +55,8 @@ import com.nordinary.hush.ui.components.ActionRow
 import com.nordinary.hush.ui.components.RowGroup
 import com.nordinary.hush.ui.components.RowGroupDefaults
 import com.nordinary.hush.ui.components.TextInputDialog
+import com.nordinary.hush.ui.components.rememberExpandedSheetState
+import com.nordinary.hush.ui.components.rememberSliderState
 import com.nordinary.hush.ui.sounds.SoundInfoSheet
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -69,7 +70,7 @@ import kotlin.time.Duration.Companion.minutes
 internal fun PlayerSheet(viewModel: PlayerViewModel, remainingMillis: Long?, onDismiss: () -> Unit) {
   ModalBottomSheet(
     onDismissRequest = onDismiss,
-    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    sheetState = rememberExpandedSheetState(),
   ) {
     PlayerContent(viewModel, remainingMillis, Modifier.navigationBarsPadding())
   }
@@ -286,8 +287,8 @@ private fun VolumeRow(
   showLabel: Boolean = false,
   trailing: @Composable (() -> Unit)? = null,
 ) {
-  var value by remember(volume) { mutableFloatStateOf(volume) }
-  val percent = stringResource(R.string.percent, (value * 100).roundToInt())
+  val state = rememberSliderState(volume)
+  val percent = stringResource(R.string.percent, (state.value * 100).roundToInt())
   Row(modifier, verticalAlignment = Alignment.CenterVertically) {
     if (onIconClick != null) {
       FilledTonalIconButton(onClick = onIconClick) { Icon(painterResource(icon), iconDescription) }
@@ -309,9 +310,9 @@ private fun VolumeRow(
       }
 
       Slider(
-        value = value,
+        state = state,
         onValueChange = {
-          value = it
+          state.value = it
           onChange(it)
         },
         enabled = enabled,
@@ -326,6 +327,7 @@ private fun VolumeRow(
 @Composable
 private fun DurationDialog(onConfirm: (Duration) -> Unit, onDismiss: () -> Unit) {
   var steps by rememberSaveable { mutableFloatStateOf(DEFAULT_CUSTOM_STEPS) }
+  val slider = rememberSliderState(steps, steps = MAX_CUSTOM_STEPS.toInt() - 2, valueRange = 1F..MAX_CUSTOM_STEPS)
   val duration = (steps.roundToInt() * CUSTOM_STEP_MINUTES).minutes
   AlertDialog(
     onDismissRequest = onDismiss,
@@ -336,10 +338,11 @@ private fun DurationDialog(onConfirm: (Duration) -> Unit, onDismiss: () -> Unit)
         Spacer(Modifier.size(16.dp))
         val label = stringResource(R.string.sleep_timer_stop_after)
         Slider(
-          value = steps,
-          onValueChange = { steps = it },
-          valueRange = 1F..MAX_CUSTOM_STEPS,
-          steps = MAX_CUSTOM_STEPS.toInt() - 2,
+          state = slider,
+          onValueChange = {
+            slider.value = it
+            steps = it
+          },
           modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
         )
       }

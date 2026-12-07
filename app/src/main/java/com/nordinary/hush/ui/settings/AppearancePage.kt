@@ -63,6 +63,7 @@ import com.nordinary.hush.ui.components.ChoiceRow
 import com.nordinary.hush.ui.components.RowGroup
 import com.nordinary.hush.ui.components.SwitchRow
 import com.nordinary.hush.ui.components.TimeDialog
+import com.nordinary.hush.ui.components.rememberSliderState
 import com.nordinary.hush.ui.theme.ColorSource
 import com.nordinary.hush.ui.theme.Contrast
 import com.nordinary.hush.ui.theme.HushPalette
@@ -350,7 +351,7 @@ private const val COLOR_VALUE = 0.75F
 @Composable
 private fun ColorPicker(title: String, color: Int, onChange: (Int) -> Unit) {
   val hsv = remember(color) { FloatArray(3).also { AndroidColor.colorToHSV(color, it) } }
-  var hue by remember(color) { mutableFloatStateOf(hsv[0]) }
+  val hue = rememberSliderState(hsv[0], valueRange = 0F..360F)
   val intensity = Intensity.entries.minBy { kotlin.math.abs(it.saturation - hsv[1]) }
   fun colorOf(
     hue: Float,
@@ -367,13 +368,12 @@ private fun ColorPicker(title: String, color: Int, onChange: (Int) -> Unit) {
 
       Box(Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(8.dp)).background(rainbow))
       Slider(
-        value = hue,
-        onValueChange = { hue = it },
-        onValueChangeFinished = { onChange(colorOf(hue, intensity)) },
-        valueRange = 0F..360F,
+        state = hue,
+        onValueChange = { hue.value = it },
+        onValueChangeFinished = { onChange(colorOf(hue.value, intensity)) },
         modifier = Modifier.semantics { contentDescription = title },
         colors = SliderDefaults.colors(
-          thumbColor = Color(colorOf(hue, intensity)),
+          thumbColor = Color(colorOf(hue.value, intensity)),
           activeTrackColor = Color.Transparent,
           inactiveTrackColor = Color.Transparent,
         ),
@@ -385,7 +385,7 @@ private fun ColorPicker(title: String, color: Int, onChange: (Int) -> Unit) {
       options = Intensity.entries,
       selected = intensity,
       label = { stringResource(it.label) },
-      onSelect = { onChange(colorOf(hue, it)) },
+      onSelect = { onChange(colorOf(hue.value, it)) },
     )
   }
 }

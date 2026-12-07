@@ -25,7 +25,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -53,7 +52,9 @@ import com.nordinary.hush.ui.components.ConfirmDialog
 import com.nordinary.hush.ui.components.RowGroup
 import com.nordinary.hush.ui.components.RowGroupDefaults
 import com.nordinary.hush.ui.components.TextInputDialog
+import com.nordinary.hush.ui.components.rememberExpandedSheetState
 import com.nordinary.hush.ui.components.rememberOpenUrl
+import com.nordinary.hush.ui.components.rememberSliderState
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -76,7 +77,7 @@ internal fun SoundSheet(
 
   ModalBottomSheet(
     onDismissRequest = onDismiss,
-    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    sheetState = rememberExpandedSheetState(),
   ) {
     Column(
       Modifier
@@ -231,12 +232,12 @@ internal fun SoundCredits(sound: SoundInfo) {
 
 @Composable
 private fun VolumeSlider(volume: Float, onChange: (Float) -> Unit) {
-  var value by remember(volume) { mutableFloatStateOf(volume) }
+  val state = rememberSliderState(volume)
   Column(Modifier.padding(horizontal = 24.dp)) {
     Row {
       Text(stringResource(R.string.volume), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1F))
       Text(
-        text = stringResource(R.string.percent, (value * 100).roundToInt()),
+        text = stringResource(R.string.percent, (state.value * 100).roundToInt()),
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
       )
@@ -244,9 +245,9 @@ private fun VolumeSlider(volume: Float, onChange: (Float) -> Unit) {
 
     val label = stringResource(R.string.volume)
     Slider(
-      value = value,
+      state = state,
       onValueChange = {
-        value = it
+        state.value = it
         onChange(it)
       },
       modifier = Modifier.semantics { contentDescription = label },
@@ -280,7 +281,7 @@ internal fun SoundInfoSheet(sound: SoundInfo, onDismiss: () -> Unit) {
 
 @Composable
 internal fun AddSoundsSheet(actions: SoundActions, onImport: () -> Unit, onDismiss: () -> Unit) {
-  val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+  val sheetState = rememberExpandedSheetState()
   val scope = rememberCoroutineScope()
   fun close(then: () -> Unit) {
     scope.launch { sheetState.hide() }.invokeOnCompletion {

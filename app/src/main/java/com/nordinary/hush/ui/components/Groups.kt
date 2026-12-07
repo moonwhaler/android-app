@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.nordinary.hush.ui.components.rememberSliderState
 import kotlin.math.roundToInt
 
 class GroupScope internal constructor() {
@@ -171,7 +172,11 @@ fun SliderRow(
   trailing: @Composable (() -> Unit)? = null,
 ) {
   val haptics = LocalHapticFeedback.current
-  var current by remember(value) { mutableFloatStateOf(value.toFloat()) }
+  val state = rememberSliderState(
+    value.toFloat(),
+    steps = range.last - range.first - 1,
+    valueRange = range.first.toFloat()..range.last.toFloat(),
+  )
   Column(modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 8.dp)) {
     Row(verticalAlignment = Alignment.CenterVertically) {
       Column(Modifier.weight(1F)) {
@@ -179,7 +184,7 @@ fun SliderRow(
       }
 
       Text(
-        text = valueLabel(current.roundToInt()),
+        text = valueLabel(state.value.roundToInt()),
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
       )
@@ -188,14 +193,12 @@ fun SliderRow(
     }
 
     Slider(
-      value = current,
+      state = state,
       onValueChange = {
-        if (it.roundToInt() != current.roundToInt()) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-        current = it
+        if (it.roundToInt() != state.value.roundToInt()) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+        state.value = it
       },
-      onValueChangeFinished = { onValueChangeFinished(current.roundToInt()) },
-      valueRange = range.first.toFloat()..range.last.toFloat(),
-      steps = range.last - range.first - 1,
+      onValueChangeFinished = { onValueChangeFinished(state.value.roundToInt()) },
       modifier = Modifier.semantics { contentDescription = title },
     )
   }

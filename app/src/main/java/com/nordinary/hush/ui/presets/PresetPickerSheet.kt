@@ -16,7 +16,6 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +29,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.nordinary.hush.R
 import com.nordinary.hush.models.Preset
+import com.nordinary.hush.ui.components.rememberExpandedSheetState
 
 /**
  * Picks one of [presets] or, with null, a random preset. [selectedId] marks the current choice.
@@ -58,7 +58,7 @@ fun PresetPickerSheet(
 
   ModalBottomSheet(
     onDismissRequest = onDismiss,
-    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    sheetState = rememberExpandedSheetState(),
   ) {
     Text(
       text = stringResource(R.string.select_preset),

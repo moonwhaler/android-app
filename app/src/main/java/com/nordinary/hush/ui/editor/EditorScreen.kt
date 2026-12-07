@@ -5,6 +5,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,7 +27,9 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RangeSlider
+import androidx.compose.material3.RangeSliderState
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -53,6 +56,7 @@ import com.nordinary.hush.R
 import com.nordinary.hush.data.models.UserSoundDto
 import com.nordinary.hush.ui.components.DetailScaffold
 import com.nordinary.hush.ui.components.LocalSnackbarHostState
+import com.nordinary.hush.ui.components.rememberSliderState
 import com.nordinary.hush.ui.nav.EditorRoute
 import com.nordinary.hush.useraudio.AudioScan
 import com.nordinary.hush.useraudio.LoopRange
@@ -158,6 +162,21 @@ fun EditorScreen(onBack: () -> Unit, onSaved: () -> Unit, viewModel: EditorViewM
 private fun LoopControls(scan: AudioScan, loop: LoopRange, viewModel: EditorViewModel) {
   val maxSeconds = (scan.durationSeconds / LoopRange.STEP).toInt() * LoopRange.STEP
   val crossfadeLabel = stringResource(R.string.user_sound_crossfade)
+  val loopStartLabel = stringResource(R.string.user_sound_loop_start)
+  val loopEndLabel = stringResource(R.string.user_sound_loop_end)
+  val loopSlider = remember(maxSeconds) {
+    RangeSliderState(loop.start.toFloat(), loop.end.toFloat(), 0, 0F..maxSeconds.toFloat())
+  }
+  LaunchedEffect(loopSlider, loop.start, loop.end) {
+    loopSlider.startValue = loop.start.toFloat()
+    loopSlider.endValue = loop.end.toFloat()
+  }
+  val crossfadeSlider = rememberSliderState(
+    loop.crossfade.toFloat(),
+    valueRange = LoopRange.MIN_CROSSFADE.toFloat()..LoopRange.MAX_CROSSFADE.toFloat(),
+  )
+  val startSource = remember { MutableInteractionSource() }
+  val endSource = remember { MutableInteractionSource() }
   Column {
     Text(stringResource(R.string.user_sound_loop), style = MaterialTheme.typography.titleMedium)
     Text(
@@ -172,9 +191,20 @@ private fun LoopControls(scan: AudioScan, loop: LoopRange, viewModel: EditorView
     )
 
     RangeSlider(
-      value = loop.start.toFloat()..loop.end.toFloat(),
-      onValueChange = { viewModel.setLoop(it.start.toDouble(), it.endInclusive.toDouble()) },
-      valueRange = 0F..maxSeconds.toFloat(),
+      state = loopSlider,
+      onValueChange = {
+        loopSlider.startValue = it.start
+        loopSlider.endValue = it.endInclusive
+        viewModel.setLoop(it.start.toDouble(), it.endInclusive.toDouble())
+      },
+      startThumbInteractionSource = startSource,
+      endThumbInteractionSource = endSource,
+      startThumb = {
+        SliderDefaults.Thumb(startSource, Modifier.semantics { contentDescription = loopStartLabel })
+      },
+      endThumb = {
+        SliderDefaults.Thumb(endSource, Modifier.semantics { contentDescription = loopEndLabel })
+      },
     )
 
     Spacer(Modifier.height(8.dp))
@@ -187,9 +217,11 @@ private fun LoopControls(scan: AudioScan, loop: LoopRange, viewModel: EditorView
     )
 
     Slider(
-      value = loop.crossfade.toFloat(),
-      onValueChange = { viewModel.setCrossfade(it.toDouble()) },
-      valueRange = LoopRange.MIN_CROSSFADE.toFloat()..LoopRange.MAX_CROSSFADE.toFloat(),
+      state = crossfadeSlider,
+      onValueChange = {
+        crossfadeSlider.value = it
+        viewModel.setCrossfade(it.toDouble())
+      },
       modifier = Modifier.semantics { contentDescription = crossfadeLabel },
     )
   }

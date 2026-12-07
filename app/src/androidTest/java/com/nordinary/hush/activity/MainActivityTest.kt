@@ -10,6 +10,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario.launch
 import androidx.test.core.app.ApplicationProvider
 import com.nordinary.hush.R
@@ -54,6 +55,14 @@ class MainActivityTest {
   fun tabIntent() {
     launch<MainActivity>(MainActivity.intent(context, HomeTab.PRESETS)).use {
       assertTabSelected(R.string.presets)
+    }
+  }
+
+  @Test
+  fun tappingATabSelectsIt() {
+    launch<MainActivity>(MainActivity.intent(context, HomeTab.SOUNDS)).use {
+      composeRule.onNode(hasText(context.getString(R.string.alarms)) and isSelectable()).performClick()
+      assertTabSelected(R.string.alarms)
     }
   }
 

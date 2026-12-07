@@ -182,6 +182,7 @@ data class InstalledPack(val pack: SoundPack, val source: PackSource, val dir: F
 
   private companion object {
     val ICONS = mapOf(
+      "clock" to R.drawable.ic_sound_clock,
       "noise" to R.drawable.ic_sound_noise,
       "rain" to R.drawable.ic_sound_rain,
       "rumble" to R.drawable.ic_sound_rumble,

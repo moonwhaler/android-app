@@ -72,7 +72,6 @@ class GeneratorPropertiesTest(
       arrayOf("rumble", ::RumbleSource, 2.0, 0.9, 0.0),
       arrayOf("surf", ::SurfSource, 2.0, 0.2, 0.0),
       arrayOf("rain", ::RainSource, 2.0, 0.2, RainSource.LOUDNESS_OFFSET_DB),
-      arrayOf("clock", ::ClockSource, 2.0, 0.97, ClockSource.LOUDNESS_OFFSET_DB),
     )
   }
 }

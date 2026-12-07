@@ -1,9 +1,16 @@
 package com.nordinary.hush.engine.source.recorded
 
 /**
+ * A looping bed that adds its next frames to a mix.
+ */
+internal interface BedLoop {
+  fun addTo(out: FloatArray, frames: Int)
+}
+
+/**
  * Plays [clip] as an endless loop, starting at [startFrame].
  */
-internal class ClipLoop(private val clip: PcmClip, startFrame: Int) {
+internal class ClipLoop(private val clip: PcmClip, startFrame: Int) : BedLoop {
 
   init {
     require(startFrame in 0 until clip.frames) { "start frame $startFrame outside the clip" }
@@ -11,7 +18,7 @@ internal class ClipLoop(private val clip: PcmClip, startFrame: Int) {
 
   private var position = startFrame * 2
 
-  fun addTo(out: FloatArray, frames: Int) {
+  override fun addTo(out: FloatArray, frames: Int) {
     val samples = clip.samples
     var i = 0
     repeat(frames * 2) {

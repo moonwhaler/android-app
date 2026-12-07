@@ -51,6 +51,15 @@ data class RecordedSpec(val bed: BedSpec?, val layers: List<LayerSpec>)
  */
 fun interface ClipLoader {
   suspend fun load(clip: ClipRef): PcmClip
+
+  /**
+   * Decodes [clip] into [out], which holds `clip.frames * 2` samples, and passes the number of frames written so
+   * far to [onProgress] after each decoded chunk.
+   */
+  suspend fun decode(clip: ClipRef, out: ShortArray, onProgress: (frames: Int) -> Unit) {
+    load(clip).samples.copyInto(out)
+    onProgress(clip.frames)
+  }
 }
 
 const val CLIP_SAMPLE_RATE = 48_000

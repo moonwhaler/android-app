@@ -17,6 +17,24 @@ class ClipSourcesTest {
   }
 
   @Test
+  fun streamedLoop_playsRecordedFirstPassThenCrossfadedLoop() {
+    val clip = PcmClip(ShortArray(2 * 1000) { (it * 37 % 4000 - 2000).toShort() })
+    val loop = StreamedLoop(clip.samples.copyOf(), 200)
+    loop.onDecoded(300)
+
+    val first = FloatArray(2 * 500)
+    loop.addTo(first, 500)
+    assertArrayEquals(floats(clip.samples.copyOf(2 * 300)), first.copyOf(2 * 300), 0F)
+    assertTrue(first.drop(2 * 300).all { it == 0F })
+
+    loop.onComplete()
+    val rest = FloatArray(2 * 1300)
+    loop.addTo(rest, 1300)
+    val expected = clip.samples.copyOfRange(2 * 300, 2 * 800) + clip.loopWithCrossfade(200).samples
+    assertArrayEquals(floats(expected), rest, 0F)
+  }
+
+  @Test
   fun layer_spacesEventsWithinGapRange() {
     val starts = eventStarts(layer(listOf(clip(100, 1000)), minGap = 0.1F, maxGap = 0.2F), seconds = 20)
     val gaps = starts.zipWithNext { a, b -> b - a }
@@ -52,6 +70,8 @@ class ClipSourcesTest {
 
     assertArrayEquals(renderFrames(build(), 20_000, 1024), renderFrames(build(), 20_000, 333), 0F)
   }
+
+  private fun floats(samples: ShortArray) = FloatArray(samples.size) { samples[it] * SHORT_TO_FLOAT }
 
   private fun clip(frames: Int, value: Int) = PcmClip(ShortArray(frames * 2) { value.toShort() })
 

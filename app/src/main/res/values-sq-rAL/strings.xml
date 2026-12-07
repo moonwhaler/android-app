@@ -2,31 +2,22 @@
 <resources>
     <string name="about">Reth</string>
     <string name="app_theme">Tema</string>
-    <string name="library">Libraria</string>
     <string name="presets">Paravendosjet e ruajtur</string>
     <string name="sleep_timer">Koha e gjumit</string>
     <string name="cancel">Anulo</string>
     <string name="dismiss">Heq</string>
     <string name="name">Emri</string>
     <string name="pause">Pauzë</string>
-    <string name="preset_name_cannot_be_empty">Emri i paravendosur nuk mund të jetë bosh!</string>
-    <string name="preset_saved">Paracaktuar e ruajtur!</string>
     <string name="save">Ruaj</string>
-    <string name="save_preset">Ruani paraprakisht</string>
     <string name="play">Luaj</string>
-    <string name="play_pause">Luaj ose pauzë</string>
     <string name="stop">Ndalo</string>
     <string name="volume">Volumi i zerit</string>
     <string name="delete">Fshij</string>
-    <string name="open_context_menu">Menu e hapur e kontekstit</string>
     <string name="preset_info__description">
     Nuk keni krijuar ndonjë Paravendosje akoma. Për të krijuar një paravendosje, shkoni tek Libraria dhe luani tinguj.
     Pastaj klikoni në butonin Ruaj që shfaqet në këndin e poshtëm të ekranit.
   </string>
     <string name="rename">Riemërtoj</string>
-    <string name="auto_sleep_schedule_cancelled">Koha automatike e gjumit u anullu!</string>
-    <string name="reset">Rivë</string>
-    <string name="sleep_timer_description">Hush do të mbyllë vetveten kur koha do të përfundojë. Përdorni butonat më poshtë për të shtuar kohën dhe për të filluar kohëmatësin.</string>
     <string name="app_theme_light">E çelët</string>
     <string name="app_theme_dark">E errët</string>
     <string name="app_theme_system_default">Parazgjedhje sistemi</string>

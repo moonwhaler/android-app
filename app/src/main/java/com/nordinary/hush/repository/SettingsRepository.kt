@@ -2,10 +2,9 @@ package com.nordinary.hush.repository
 
 import android.content.Context
 import androidx.annotation.StringRes
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.edit
-import androidx.preference.PreferenceManager
 import com.nordinary.hush.R
+import com.nordinary.hush.ext.defaultPreferences
 import com.nordinary.hush.ext.keyFlow
 import com.nordinary.hush.ext.keysFlow
 import com.nordinary.hush.ui.theme.Appearance
@@ -31,7 +30,7 @@ class SettingsRepository @Inject constructor(
   @ApplicationContext private val context: Context,
 ) {
 
-  private val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+  private val prefs = context.defaultPreferences()
 
   /**
    * Gets user setting for current app theme.
@@ -39,20 +38,6 @@ class SettingsRepository @Inject constructor(
    */
   fun getAppTheme(): Int {
     return prefs.getInt(context.getString(R.string.app_theme_key), APP_THEME_SYSTEM_DEFAULT)
-  }
-
-  /**
-   * Gets user setting for app theme and converts it into its corresponding value from
-   * array ([AppCompatDelegate.MODE_NIGHT_NO], [AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM],
-   * [AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM]).
-   */
-  fun getAppThemeAsNightMode(): Int {
-    return when (getAppTheme()) {
-      APP_THEME_LIGHT -> AppCompatDelegate.MODE_NIGHT_NO
-      APP_THEME_DARK -> AppCompatDelegate.MODE_NIGHT_YES
-      APP_THEME_SYSTEM_DEFAULT -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-      else -> AppCompatDelegate.MODE_NIGHT_UNSPECIFIED
-    }
   }
 
   /**

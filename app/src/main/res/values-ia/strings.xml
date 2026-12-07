@@ -2,7 +2,6 @@
 <resources>
     <string name="dismiss">Dimitter</string>
     <string name="save">Salvar</string>
-    <string name="play_pause">Reproducer o pausar</string>
     <string name="pause">Pausa</string>
     <string name="rename">Renominar</string>
     <string name="name">Nomine</string>
@@ -10,7 +9,6 @@
     <string name="stop">Stoppar</string>
     <string name="add_to_home_screen">Adder al schermo de initio</string>
     <string name="sleep_timer">Temporisator de somno</string>
-    <string name="library">Bibliotheca</string>
     <string name="about">A proposito de</string>
     <string name="cancel">Cancellar</string>
     <string name="play">Reproducer</string>

@@ -9,17 +9,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 
 /**
- * [getMutableStringSet] returns a mutable copy of the original [Set]<[String]> returned by
- * [SharedPreferences.getStringSet]. If the [Set] isn't present in the [SharedPreferences], it
- * returns an empty [MutableSet].
- *
- * @return [MutableSet]<[String]>
- */
-fun SharedPreferences.getMutableStringSet(key: String): MutableSet<String> {
-  return getStringSet(key, null)?.toMutableSet() ?: mutableSetOf()
-}
-
-/**
  * Returns a [Flow] that emits once on collection and again whenever one of [keys] changes.
  */
 fun SharedPreferences.keysFlow(keys: Collection<String>): Flow<Unit> {

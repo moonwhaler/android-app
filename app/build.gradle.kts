@@ -4,7 +4,6 @@ plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.ksp)
   alias(libs.plugins.hilt)
-  alias(libs.plugins.navigation.safeargs)
   alias(libs.plugins.aboutlibraries)
   alias(libs.plugins.kotlin.compose)
   alias(libs.plugins.kotlin.serialization)
@@ -45,7 +44,6 @@ android {
   buildFeatures {
     buildConfig = true
     compose = true
-    viewBinding = true
   }
 
   buildTypes {
@@ -108,19 +106,14 @@ dependencies {
   annotationProcessor(libs.kotlin.metadata.jvm)
 
   implementation(platform(libs.androidx.compose.bom))
-  implementation(libs.aboutlibraries)
   implementation(libs.aboutlibraries.compose.m3)
-  implementation(libs.android.about.page)
   implementation(libs.androidx.activity.compose)
   implementation(libs.androidx.activity.ktx)
-  implementation(libs.androidx.appcompat)
   implementation(libs.androidx.browser)
   implementation(libs.androidx.compose.material3)
   implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
   implementation(libs.androidx.compose.ui.tooling.preview)
-  implementation(libs.androidx.constraintlayout)
   implementation(libs.androidx.core.ktx)
-  implementation(libs.androidx.fragment.compose)
   implementation(libs.androidx.hilt.navigation.compose)
   implementation(libs.androidx.lifecycle.runtime.compose)
   implementation(libs.androidx.lifecycle.service)
@@ -130,21 +123,19 @@ dependencies {
   implementation(libs.androidx.media3.session)
   implementation(libs.androidx.mediarouter)
   implementation(libs.androidx.navigation.compose)
-  implementation(libs.androidx.navigation.fragment.ktx)
-  implementation(libs.androidx.navigation.ui.ktx)
-  implementation(libs.androidx.preference.ktx)
-  implementation(libs.androidx.recyclerview)
   implementation(libs.androidx.room.ktx)
   implementation(libs.androidx.room.runtime)
-  implementation(libs.flexbox)
   implementation(libs.gson)
   implementation(libs.hilt.android)
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.serialization.json)
-  implementation(libs.markwon.core)
-  implementation(libs.material)
   implementation(libs.materialkolor)
   implementation(libs.reorderable)
+  constraints {
+    // mediarouter asks for appcompat 1.1.0 and recyclerview 1.1.0, which Google Maven no longer serves.
+    implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.recyclerview)
+  }
   debugImplementation(libs.androidx.compose.ui.test.manifest)
   debugImplementation(libs.androidx.compose.ui.tooling)
 
@@ -165,7 +156,6 @@ dependencies {
   androidTestImplementation(libs.androidx.test.ext.junit)
   androidTestImplementation(libs.androidx.test.rules)
   androidTestImplementation(libs.androidx.test.runner)
-  androidTestImplementation(libs.espresso.contrib)
   androidTestImplementation(libs.espresso.core)
   androidTestImplementation(libs.espresso.intents)
   androidTestImplementation(libs.hilt.android.testing)

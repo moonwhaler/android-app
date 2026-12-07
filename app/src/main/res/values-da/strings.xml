@@ -2,13 +2,8 @@
 <resources>
     <string name="volume">Lydstyrke</string>
     <string name="stop">Stop</string>
-    <string name="play_pause">afspil eller paus</string>
     <string name="play">Afspil</string>
-    <string name="save_preset">Gem forudindstilling</string>
     <string name="save">Gem</string>
-    <string name="preset_saved">Forudindstilling gemt!</string>
-    <string name="preset_name_cannot_be_empty">Forindstillingsnavnet kan ikke være tomt!</string>
-    <string name="preset_already_exists">Der findes allerede en forudinstilling med dette navn!</string>
     <string name="pause">Paus</string>
     <string name="name">Navn</string>
     <string name="dismiss">Fjern</string>
@@ -19,14 +14,10 @@
     <string name="presets">Gemte forudindstillinger</string>
     <string name="app_theme">Tema</string>
     <string name="about">Om os</string>
-    <string name="library">Bibliotek</string>
     <string name="add_to_home_screen">Tilføj til hjemmeskærm</string>
     <string name="delete">Slet</string>
     <string name="rename">Omdøb</string>
-    <string name="sleep_timer_description">Hush vil selv slukke når tiden går ud. Brug knapperne nedenunder for at tilføje tid og starte timere.</string>
     <string name="app_theme_light">Lys</string>
-    <string name="auto_sleep_schedule_cancelled">Automatisk søvntimer annulleret!</string>
     <string name="preset_does_not_exist">Forindstilling findes ikke. Den er muligvis blevet slettet!</string>
     <string name="preset_info__description">Du har endnu ikke oprettet nogen forudindstillinger. Du kan oprette en forudindstilling ved at gå til biblioteket og afspille lyde. Klik derefter på knappen, der vises i nederste hjørne af skærmen.</string>
-    <string name="presets_as_home_screen_summary">Vis \"presets\" ved appstart (kræver genstart af appen)</string>
 </resources>

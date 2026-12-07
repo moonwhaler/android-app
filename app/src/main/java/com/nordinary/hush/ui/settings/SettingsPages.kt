@@ -3,6 +3,7 @@ package com.nordinary.hush.ui.settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -316,9 +318,12 @@ internal fun AboutPage(viewModel: SettingsViewModel, onOpenLicenses: () -> Unit)
     modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
   ) {
     Image(
-      painterResource(R.mipmap.ic_launcher_round),
+      painterResource(R.drawable.launcher_108),
       contentDescription = null,
-      modifier = Modifier.size(88.dp).clip(CircleShape),
+      modifier = Modifier
+        .size(88.dp)
+        .clip(CircleShape)
+        .background(colorResource(R.color.ic_launcher_background)),
     )
 
     Spacer(Modifier.height(12.dp))
@@ -381,7 +386,4 @@ internal fun AboutPage(viewModel: SettingsViewModel, onOpenLicenses: () -> Unit)
 
 private val NOUN_PROJECT_ICONS = listOf(
   "white noise icon by Juraj Sedlák" to "https://thenounproject.com/term/white-noise/1287855/",
-  "Ecosystem icon by Made x Made" to "https://thenounproject.com/term/ecosystem/2318259",
-  "Equalizer icon by Souvik Bhattacharjee" to "https://thenounproject.com/term/equalizer/1596234",
-  "Sleeping icon by Koson Rattanaphan, TH" to "https://thenounproject.com/term/sleeping/3434765",
 )

@@ -19,7 +19,6 @@ import androidx.core.content.getSystemService
 import androidx.core.os.postDelayed
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
-import androidx.preference.PreferenceManager
 import com.nordinary.hush.activity.MainActivity
 import com.nordinary.hush.engine.AudioFocusManager
 import com.nordinary.hush.engine.MixerSoundPlayer
@@ -32,6 +31,7 @@ import com.nordinary.hush.engine.mixer.AudioMixer
 import com.nordinary.hush.engine.mixer.AudioTrackSink
 import com.nordinary.hush.engine.source.recorded.OpusClipLoader
 import com.nordinary.hush.ext.bindServiceCallbackFlow
+import com.nordinary.hush.ext.defaultPreferences
 import com.nordinary.hush.ext.getSerializableCompat
 import com.nordinary.hush.ext.keyFlow
 import com.nordinary.hush.models.Preset
@@ -65,7 +65,7 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
   internal lateinit var soundLibrary: SoundLibrary
 
   private val handler = Handler(Looper.getMainLooper())
-  private val prefs by lazy { PreferenceManager.getDefaultSharedPreferences(this) }
+  private val prefs by lazy { defaultPreferences() }
   private val soundPlayerStates = mutableMapOf<String, SoundPlayer.State>()
   private val soundPlayerVolumes = mutableMapOf<String, Float>()
 
@@ -489,7 +489,7 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
     private val soundLibrary: SoundLibrary,
   ) {
 
-    private val prefs by lazy { PreferenceManager.getDefaultSharedPreferences(context) }
+    private val prefs by lazy { context.defaultPreferences() }
 
     /**
      * Sends the start command to the service with [ACTION_PLAY_SOUND].

@@ -1,12 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="play_pause">groti arba pristabdyti</string>
     <string name="play">Groti</string>
-    <string name="save_preset">Išsaugoti parinktį</string>
     <string name="save">Išsaugoti</string>
-    <string name="preset_saved">Parinktis išsaugota!</string>
-    <string name="preset_name_cannot_be_empty">Parinkties pavadinimas negali būti tuščias!</string>
-    <string name="preset_already_exists">Parinktis su tokiu pavadinimu jau egzistuoja!</string>
     <string name="pause">Pristabdyti</string>
     <string name="name">Pavadinimas</string>
     <string name="dismiss">Nuleisti</string>
@@ -15,10 +10,8 @@
     <string name="okay">Gerai</string>
     <string name="sleep_timer">Miego laikmatis</string>
     <string name="presets">Parinktys</string>
-    <string name="library">Biblioteka</string>
     <string name="app_theme">Tema</string>
     <string name="about">Apie</string>
-    <string name="should_display_sound_icons">Rodyti garso piktogramas</string>
     <string name="invalid_import_file_format">Importuojamo failo formatas netinkamas!</string>
     <string name="failed_to_read_file">Nepavyksta perskaityti pasirinkto failo!</string>
     <string name="failed_to_write_file">Nepavyksta įrašyti į pasirinktą failą!</string>
@@ -30,17 +23,13 @@
     <string name="export_presets_summary">Eksportuoti dabartinę įrašytų parinkčių momentinę kopiją į išorinį failą</string>
     <string name="export_presets">Eksportuoti į failą</string>
     <string name="share">Bendrinti</string>
-    <string name="ignore_audio_focus_changes_summary_on">Nereaguoti, kai kitos programos groja garsą</string>
-    <string name="ignore_audio_focus_changes_summary_off">Pristabdyti, kai kitos programos groja garsą</string>
     <string name="ignore_audio_focus_changes">Ignoruoti garso fokusavimo pokyčius</string>
     <string name="unsaved_preset">Neišsaugota parinktis</string>
     <string name="skip_to_next">Sekanti parinktis</string>
     <string name="skip_to_prev">Ankstesnė parinktis</string>
     <string name="pinned_shortcut_creation_failed">Nepavyko įtraukti nuorodos į pagrindinį ekraną!</string>
     <string name="appearance">Išvaizda</string>
-    <string name="presets_as_home_screen">„Parinktys“ kaip pagrindinis ekranas</string>
     <string name="settings">Nustatymai</string>
-    <string name="app_shortcut_creation_failed">Nepavyko pridėti parinkties į programėlių nuorodas!</string>
     <string name="app_shortcut_created">Parinktis buvo įtraukta į programėlių nuorodas!</string>
     <string name="app_shortcut_removed">Parinktis pašalinta iš programėlių nuorodų!</string>
     <string name="remove_from_app_shortcuts">Pašalinti iš programėlių nuorodų</string>
@@ -52,19 +41,13 @@
     <string name="app_theme_dark">Tamsi</string>
     <string name="app_theme_light">Šviesi</string>
     <string name="select_preset">Pasirinkite parinktį</string>
-    <string name="sleep_timer_description">Hush išsijungs, kai laikmatis baigsis. Naudokite žemiau pateiktus mygtukus, kad pridėtumėte laiko ir paleistumėte laikmatį.</string>
-    <string name="reset">Atstatyti</string>
-    <string name="auto_sleep_schedule_cancelled">Automatinis miego laikmatis atšauktas!</string>
-    <string name="presets_as_home_screen_summary">Programos paleidimo metu rodyti „parinktys“ (reikia iš naujo paleisti programą)</string>
     <string name="rename">Pervadinti</string>
     <string name="preset_info__description">Dar nesukūrėte jokių parinkčių. Norėdami sukurti parinktį, eikite į biblioteką ir paleiskite garsus. Tada spustelėkite apatiniame ekrano kampe rodomą mygtuką Išsaugoti.</string>
     <string name="preset_does_not_exist">Parinktis neegzistuoja. Ji galėjo būti ištrinta!</string>
-    <string name="open_context_menu">Atidaryti kontekstinį meniu</string>
     <string name="delete">Ištrinti</string>
     <string name="add_to_home_screen">Pridėti į pagrindinį ekraną</string>
     <string name="volume">Garsumas</string>
     <string name="stop">Sustabdyti</string>
-    <string name="sound_fade_in_duration_summary">Tolygaus garsėjimo pradžioje trukmė (sekundėmis)</string>
     <string name="sound_fade_in_duration">Garso tolygaus garsėjimo pradžioje trukmė</string>
     <string name="import_presets_successful">Parinktys sėkmingai importuotos iš failo!</string>
     <string name="export_presets_successful">Parinktys sėkmingai eksportuotos į failą!</string>

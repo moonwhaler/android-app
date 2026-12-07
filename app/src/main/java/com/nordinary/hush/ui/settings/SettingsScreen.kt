@@ -1,6 +1,7 @@
 package com.nordinary.hush.ui.settings
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.Keep
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -33,6 +34,7 @@ import com.nordinary.hush.ui.theme.ColorSource
 import com.nordinary.hush.ui.theme.ThemeMode
 import kotlinx.serialization.Serializable
 
+@Keep
 @Serializable
 enum class SettingsPage(@StringRes val title: Int, @DrawableRes val icon: Int) {
   APPEARANCE(R.string.appearance, R.drawable.sym_palette),

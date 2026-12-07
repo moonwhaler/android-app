@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="library">লাইব্রেরী</string>
     <string name="okay">থিক আছে</string>
     <string name="about">সম্মদ্ধে</string>
     <string name="app_theme">অবস্থান এবং অগ্রাধিকার</string>

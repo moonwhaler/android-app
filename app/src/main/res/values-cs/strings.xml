@@ -2,7 +2,6 @@
 <resources>
     <string name="about">O aplikaci</string>
     <string name="app_theme">Motiv</string>
-    <string name="library">Knihovna</string>
     <string name="presets">Mixy</string>
     <string name="sleep_timer">Časovač vypnutí</string>
     <string name="okay">Budiž</string>
@@ -11,24 +10,15 @@
     <string name="dismiss">Zahodit</string>
     <string name="name">Název</string>
     <string name="pause">Pauza</string>
-    <string name="preset_already_exists">Mix s tímto názvem již existuje. Zkuste jiný název!</string>
-    <string name="preset_name_cannot_be_empty">Chybí název mixu. Zadejte nějaký unikátní!</string>
-    <string name="preset_saved">Super! Váš mix byl uložena.</string>
     <string name="save">Uložit</string>
-    <string name="save_preset">Uložit mix</string>
     <string name="play">Přehrát</string>
-    <string name="play_pause">Přehrát/Pozastavit</string>
     <string name="stop">Stop</string>
     <string name="volume">Hlasitost</string>
     <string name="add_to_home_screen">Přidat na domovskou obrazovku</string>
     <string name="delete">Odstranit</string>
-    <string name="open_context_menu">Otevřít kontextovou nabídku</string>
     <string name="preset_does_not_exist">Vypadá to, že mix již není dostupny. Je možné, že byl odstraněn.</string>
     <string name="preset_info__description">Můžete si jednoduše vytvořit vlastní mix přehráváním zvuků a následným uložením do zvukové knihovny. Stačí klepnout na tlačítko Uložit a dát mixu nějaký unikátní název.</string>
     <string name="rename">Přejmenovat</string>
-    <string name="auto_sleep_schedule_cancelled">Časovač vypnutí byl úspěšně zrušen! Aplikace zůstane aktivní.</string>
-    <string name="reset">Resetovat</string>
-    <string name="sleep_timer_description">Hush se sám vypne po uplynutí časovače. Pro nastavení a následné spuštění časovače použijte tlačítka níže.</string>
     <string name="select_preset">Zvolte mix</string>
     <string name="app_theme_light">Světlý</string>
     <string name="app_theme_dark">Tmavý</string>
@@ -40,7 +30,6 @@
     <string name="remove_from_app_shortcuts">Odebrat ze zkratek aplikace</string>
     <string name="app_shortcut_removed">Mix byl odebrán ze zkratek aplikace!</string>
     <string name="app_shortcut_created">Mix byl přidán mezi zkratky aplikace!</string>
-    <string name="app_shortcut_creation_failed">Nepodařilo se přidat mix mezi zkratky aplikace!</string>
     <string name="settings">Nastavení</string>
     <string name="appearance">Vzhled</string>
     <string name="pinned_shortcut_creation_failed">Nepodařilo přidat zkratku aplikace na plochu!</string>
@@ -48,8 +37,6 @@
     <string name="skip_to_next">Následující mix</string>
     <string name="unsaved_preset">Neuložené mixy</string>
     <string name="ignore_audio_focus_changes">Ignorovat změnu primárního přehrávače</string>
-    <string name="ignore_audio_focus_changes_summary_on">Nepřerušovat Hush, i když jiná aplikace začne něco přehrávat</string>
-    <string name="ignore_audio_focus_changes_summary_off">Pozastavit Hush, když jiná aplikace začne něco přehrávat</string>
     <string name="share">Sdílet</string>
     <string name="export_presets">Export do souboru</string>
     <string name="export_presets_summary">Uložit kopii vašich aktuálních mixů do externího souboru</string>
@@ -61,20 +48,13 @@
     <string name="failed_to_write_file">Omlouváme se, ale do vybraného souboru se nepodařilo zapsat!</string>
     <string name="failed_to_read_file">Omlouváme se, ale vybraný soubor se nepodařilo přečíst!</string>
     <string name="invalid_import_file_format">Neplatný formát souboru! Prosím zkontrolujte importovaný soubor.</string>
-    <string name="should_display_sound_icons">Zobrazovat ikony zvuku</string>
-    <string name="presets_as_home_screen_summary">Povolením této možnosti se zobrazí vaše mixy při otevření aplikace. Aby se změny projevily, budete muset aplikaci restartovat.</string>
-    <string name="presets_as_home_screen">Mixy jako domovská stránka</string>
     <string name="sound_fade_in_duration">Rychlost náběhu zvuku</string>
     <string name="enable_media_buttons_summary">Umožnit ovládat přehrávání pomocí fyzických tlačítek zařízení</string>
     <string name="enable_media_buttons">Povolit mediální tlačítka</string>
     <string name="import_presets_successful">Ze souboru byly úspěšně importovány vaše mixy, připraveny na prozkoumání!</string>
     <string name="export_presets_successful">Mixy byly úspěšně exportovány do zvoleného souboru, užijte si je!</string>
-    <string name="sound_fade_in_duration_summary">Délka postupného náběhu dodatečných zvuků při přehrávání v sekundách</string>
-    <string name="sound_fade_out_duration_summary">Doba trvání doznívání zvuků v sekundách</string>
     <string name="sound_fade_out_duration">Délka doznívání zvuku</string>
     <string name="add_alarm">Přidat budík</string>
-    <string name="use_material_you_colors_summary">Používat stejné barevné schéma jako nastavení zařízení</string>
-    <string name="sound_info">O tomto zvuku</string>
     <string name="pausing">Pozastavuji</string>
     <string name="stopping">Zastavuji</string>
     <string name="third_party_attributions">Autorství třetích stran</string>
@@ -87,7 +67,6 @@
     <string name="alarms">Budíky</string>
     <string name="alarm_permission_rationale_title">Povolit Hush plánovat budíky</string>
     <string name="app_license">Vydáno pod licencí GNU GPL-3.0</string>
-    <string name="use_material_you_colors">Použit barvy Material You</string>
     <string name="notification_channel_missed_alarms__description">Oznámení zobrazená při umlčení naplánovaných alarmů po uplynutí doby trvání připomenutí.</string>
     <string name="alarm_ringer_preset_load_error">Nepodařilo se načíst mix, který jste pro tento budík vybrali.</string>
     <string name="vibrate">Vibrovat</string>
@@ -110,7 +89,5 @@
     <string name="search_preset">Prohledat mixy</string>
     <string name="main_volume">Hlavní hlasitost</string>
     <string name="snooze">Odložit</string>
-    <string name="alarm_snooze_length_summary">Doba v minutách pro odložení budíků</string>
     <string name="alarm_gradually_increase_volume">Postupně zvyšovat hlasitost budíku</string>
-    <string name="alarm_gradually_increase_volume_summary">Doba v minutách, po kterou se bude hlasitost budíku po spuštění zvyšovat</string>
 </resources>

@@ -7,12 +7,11 @@ import android.provider.AlarmClock
 import androidx.test.core.app.ActivityScenario.launch
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.intent.Intents
-import androidx.test.espresso.intent.matcher.BundleMatchers.*
 import androidx.test.espresso.intent.matcher.IntentMatchers.*
-import com.nordinary.hush.R
 import com.nordinary.hush.di.AlarmRepositoryModule
 import com.nordinary.hush.models.Alarm
 import com.nordinary.hush.repository.AlarmRepository
+import com.nordinary.hush.repository.SettingsRepository.HomeTab
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -49,7 +48,7 @@ class SetAlarmHandlerActivityTest {
     data class TestCase(
       val setAlarmIntent: Intent,
       val expectedAlarm: Alarm?,
-      val shouldLaunchAlarmsFragment: Boolean,
+      val shouldOpenAlarms: Boolean,
     )
 
     val context = ApplicationProvider.getApplicationContext<Context>()
@@ -57,17 +56,17 @@ class SetAlarmHandlerActivityTest {
       TestCase(
         setAlarmIntent = Intent(context, SetAlarmHandlerActivity::class.java),
         expectedAlarm = null,
-        shouldLaunchAlarmsFragment = false,
+        shouldOpenAlarms = false,
       ),
       TestCase(
         setAlarmIntent = buildSetAlarmIntent(hour = null, minute = null),
         expectedAlarm = null,
-        shouldLaunchAlarmsFragment = true,
+        shouldOpenAlarms = true,
       ),
       TestCase(
         setAlarmIntent = buildSetAlarmIntent(hour = 1, minute = 10),
         expectedAlarm = buildAlarm(minuteOfDay = 70),
-        shouldLaunchAlarmsFragment = true,
+        shouldOpenAlarms = true,
       ),
       TestCase(
         setAlarmIntent = buildSetAlarmIntent(
@@ -88,13 +87,13 @@ class SetAlarmHandlerActivityTest {
           label = "test-label",
           vibrate = false,
         ),
-        shouldLaunchAlarmsFragment = true,
+        shouldOpenAlarms = true,
       ),
       TestCase(
         setAlarmIntent = buildSetAlarmIntent(hour = 4, minute = 0)
           .putExtra(AlarmClock.EXTRA_SKIP_UI, true),
         expectedAlarm = buildAlarm(minuteOfDay = 240),
-        shouldLaunchAlarmsFragment = false,
+        shouldOpenAlarms = false,
       ),
     ).forEach { testCase ->
       try {
@@ -113,17 +112,14 @@ class SetAlarmHandlerActivityTest {
           Intents.intended(
             allOf(
               hasComponent(ComponentName(context, MainActivity::class.java)),
-              hasExtra(MainActivity.EXTRA_HOME_DESTINATION, R.id.alarms),
+              hasExtra(MainActivity.EXTRA_TAB, HomeTab.ALARMS.name),
               if (testCase.expectedAlarm != null) {
-                hasExtra(
-                  `is`(MainActivity.EXTRA_HOME_DESTINATION_ARGS),
-                  hasEntry("focused_alarm_id", savedAlarmId),
-                )
+                hasExtra(MainActivity.EXTRA_ALARM_ID, savedAlarmId)
               } else {
-                not(hasExtraWithKey(MainActivity.EXTRA_HOME_DESTINATION_ARGS))
+                not(hasExtraWithKey(MainActivity.EXTRA_ALARM_ID))
               },
             ),
-            Intents.times(if (testCase.shouldLaunchAlarmsFragment) 1 else 0),
+            Intents.times(if (testCase.shouldOpenAlarms) 1 else 0),
           )
         }
       } finally {

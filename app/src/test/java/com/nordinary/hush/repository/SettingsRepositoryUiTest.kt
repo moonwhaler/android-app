@@ -2,9 +2,9 @@ package com.nordinary.hush.repository
 
 import android.content.Context
 import androidx.core.content.edit
-import androidx.preference.PreferenceManager
 import androidx.test.core.app.ApplicationProvider
 import com.nordinary.hush.R
+import com.nordinary.hush.ext.defaultPreferences
 import com.nordinary.hush.repository.SettingsRepository.HomeTab
 import com.nordinary.hush.repository.SettingsRepository.StartTab
 import com.nordinary.hush.ui.theme.ColorSource
@@ -24,7 +24,7 @@ import org.robolectric.RobolectricTestRunner
 class SettingsRepositoryUiTest {
 
   private val context = ApplicationProvider.getApplicationContext<Context>()
-  private val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+  private val prefs = context.defaultPreferences()
   private val repository = SettingsRepository(context)
 
   @After

@@ -2,7 +2,6 @@
 <resources>
     <string name="about">Sobre</string>
     <string name="app_theme">Tema</string>
-    <string name="library">Biblioteca</string>
     <string name="presets">Predefinições</string>
     <string name="sleep_timer">Temporizador</string>
     <string name="okay">OK</string>
@@ -10,22 +9,13 @@
     <string name="dismiss">Descartar</string>
     <string name="name">Nome</string>
     <string name="pause">Pausar</string>
-    <string name="preset_already_exists">Já existe uma predefinição com esse nome. Experimente uma diferente!</string>
-    <string name="preset_name_cannot_be_empty">O nome da predefinição está em falta. Por favor, insira um nome exclusivo!</string>
-    <string name="preset_saved">Incrível! Sua predefinição foi salva.</string>
     <string name="save">Salvar</string>
-    <string name="save_preset">Salvar predefinição</string>
     <string name="play">Reproduzir</string>
-    <string name="play_pause">reproduzir ou pausar</string>
     <string name="stop">Parar</string>
     <string name="volume">Volume do som</string>
     <string name="delete">Excluir</string>
-    <string name="open_context_menu">Abrir menu de contexto</string>
     <string name="preset_info__description">Você pode criar facilmente suas próprias predefinições reproduzindo sons e salvando-os na biblioteca de sons. Basta clicar no botão \"Salvar\" e inserir um nome exclusivo.</string>
     <string name="rename">Renomear</string>
-    <string name="auto_sleep_schedule_cancelled">Temporizador cancelado! O aplicativo permanecerá ativo.</string>
-    <string name="reset">Reiniciar</string>
-    <string name="sleep_timer_description">O Hush será desligado automaticamente quando o temporizador terminar. Use os botões abaixo para definir o temporizador e adicionar mais tempo.</string>
     <string name="select_preset">Selecionar predefinição</string>
     <string name="app_theme_light">Claro</string>
     <string name="app_theme_dark">Escuro</string>
@@ -33,11 +23,9 @@
     <string name="app_description">Concentre-se, medite e relaxe com sons calmante natural.</string>
     <string name="notification_channel_default__description">Controles de som</string>
     <string name="notification_channel_default__name">Reprodução de som</string>
-    <string name="presets_as_home_screen_summary">Torne suas predefinições visíveis ao abrir o aplicativo ativando esta opção. Você precisará reiniciar o aplicativo para que as alterações tenham efeito.</string>
     <string name="preset_does_not_exist">Parece que esta predefinição não está mais disponível. Pode ter sido excluída.</string>
     <string name="add_to_home_screen">Adicionar à tela inicial</string>
     <string name="random_preset">Predefinição aleatória</string>
-    <string name="should_display_sound_icons">Exibir ícones de som</string>
     <string name="invalid_import_file_format">Formato de arquivo inválido! Verifique o arquivo de importação.</string>
     <string name="failed_to_read_file">Desculpe, não foi possível ler o arquivo selecionado!</string>
     <string name="failed_to_write_file">Desculpe, não foi possível gravar no arquivo selecionado!</string>
@@ -49,19 +37,14 @@
     <string name="export_presets_summary">Salve uma cópia de suas predefinições atuais em um arquivo externo</string>
     <string name="export_presets">Exportar para um arquivo</string>
     <string name="share">Compartilhar</string>
-    <string name="ignore_audio_focus_changes_summary_on">Continue reproduzindo o Hush mesmo quando outros aplicativos reproduzem áudio</string>
-    <string name="ignore_audio_focus_changes_summary_off">Pausar o Hush quando outros aplicativos reproduzirem áudio</string>
     <string name="ignore_audio_focus_changes">Ignorar alterações de foco de áudio</string>
     <string name="unsaved_preset">Predefinição não salva</string>
     <string name="skip_to_next">Próxima predefinição</string>
     <string name="skip_to_prev">Predefinição anterior</string>
     <string name="pinned_shortcut_creation_failed">Falha ao adicionar o atalho à tela inicial!</string>
-    <string name="sound_fade_in_duration_summary">Duração em segundos para sons com fade-in</string>
     <string name="sound_fade_in_duration">Duração do fade-in do som</string>
     <string name="appearance">Aparência</string>
-    <string name="presets_as_home_screen">Predefinições como tela inicial</string>
     <string name="settings">Configurações</string>
-    <string name="app_shortcut_creation_failed">Falha ao adicionar a predefinição aos atalhos do aplicativo!</string>
     <string name="app_shortcut_created">A predefinição foi adicionada aos atalhos do aplicativo!</string>
     <string name="app_shortcut_removed">A predefinição foi removida dos atalhos de aplicativos!</string>
     <string name="remove_from_app_shortcuts">Remover dos atalhos do aplicativo</string>
@@ -70,9 +53,7 @@
     <string name="export_presets_successful">Predefinições exportadas com sucesso, divirta-se!</string>
     <string name="enable_media_buttons_summary">Use botões de mídia de hardware para controlar a reprodução</string>
     <string name="enable_media_buttons">Habilitar botões de mídia</string>
-    <string name="sound_info">Sobre este som</string>
     <string name="playing">Reproduzindo</string>
-    <string name="sound_fade_out_duration_summary">Duração em segundos para sons com fade-out</string>
     <string name="playback">Reprodução</string>
     <string name="app_license">Licenciado sob GNU GPL-3.0</string>
     <string name="stopping">Parando</string>
@@ -82,8 +63,6 @@
     <string name="preset_url_invalid">O URL predefinido parece ser inválido!</string>
     <string name="third_party_attributions">Atribuições de terceiros</string>
     <string name="oss_licenses">Licenças de software de código aberto</string>
-    <string name="use_material_you_colors">Usar cores \"Material You\"</string>
-    <string name="use_material_you_colors_summary">Use o mesmo esquema de cores das configurações do seu dispositivo</string>
     <string name="alarms">Alarmes</string>
     <string name="add_alarm">Adicionar um Alarme</string>
     <string name="alarm_permission_rationale_title">Permita que Hush agende alarmes</string>
@@ -99,7 +78,6 @@
     <string name="notification_channel_alarm_priming__description">Notificações mostradas ao se preparar para disparar um alarme programado.</string>
     <string name="alarm">Alarme</string>
     <string name="snooze">Soneca</string>
-    <string name="alarm_snooze_length_summary">Tempo de duração em minutos para adiar alarmes</string>
     <string name="alarm_ringer_max_duration">Duração do lembrete</string>
     <string name="notification_channel_missed_alarms__name">Alarmes perdidos</string>
     <string name="search_preset">Pesquisar predefinições</string>
@@ -107,13 +85,11 @@
     <string name="alarm_ringer_max_duration_summary">Tempo de duração em minutos, após silenciar automaticamente o lembrete de alarme</string>
     <string name="alarm_ringer_preset_load_error">Não foi possível carregar a predefinição selecionada para este alarme.</string>
     <string name="alarm_snooze_length">Duração da soneca</string>
-    <string name="alarm_gradually_increase_volume_summary">Duração em minutos para aumentar gradualmente o volume quando um alarme disparar</string>
     <string name="notification_channel_missed_alarms__description">Notificações mostradas ao silenciar alarmes programados após o término da duração do lembrete.</string>
     <string name="alarm_missed">Alarme perdido</string>
     <string name="no_presets">Sem predefinições</string>
     <string name="main_volume">Volume Principal</string>
     <string name="alarm_gradually_increase_volume">Aumente gradualmente o volume do alarme</string>
-    <string name="about_github">Marque-nos no GitHub</string>
     <string name="now_playing">Reproduzindo agora</string>
     <string name="browser_app_not_found">Ops! Parece que você não tem um navegador de Internet no seu dispositivo.</string>
 </resources>

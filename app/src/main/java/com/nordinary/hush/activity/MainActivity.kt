@@ -109,8 +109,8 @@ class MainActivity : ComponentActivity() {
   }
 
   companion object {
-    private const val EXTRA_TAB = "tab"
-    private const val EXTRA_ALARM_ID = "alarmId"
+    internal const val EXTRA_TAB = "tab"
+    internal const val EXTRA_ALARM_ID = "alarmId"
 
     /**
      * An intent that opens [tab] of the main screen; [alarmId] expands that alarm on the alarms tab.

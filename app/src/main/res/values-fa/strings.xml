@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="presets_as_home_screen">«نمونه ها» به عنوان صفحه‌ی خانه</string>
     <string name="settings">تنظیمات</string>
-    <string name="app_shortcut_creation_failed">نتوانست گزینش موردنظر را به میانبرهای برنامه بیافزاید!</string>
     <string name="app_shortcut_created">گزینش موردنظر به میانبرهای برنامه افزوده شده است!</string>
     <string name="app_shortcut_removed">گزینش موردنظر از میانبرهای برنامه حذف شده است!</string>
     <string name="remove_from_app_shortcuts">حذف از میانبرهای برنامه</string>
@@ -14,25 +12,15 @@
     <string name="app_theme_dark">تیره</string>
     <string name="app_theme_light">روشن</string>
     <string name="select_preset">انتخاب گزینش</string>
-    <string name="sleep_timer_description">وقتی که زمان‌سنج پایان یابد Hush خودش را خاموش می‌کند. از دکمه‌های زیر برای افزودن زمان و آغاز زمان‌سنج استفاده کنید.</string>
-    <string name="reset">بازنشانی</string>
-    <string name="auto_sleep_schedule_cancelled">زمان‌سنج خودکار خواب لغو شد!</string>
-    <string name="presets_as_home_screen_summary">نمایش نمونه ها در آغاز برنامه (نیازمند آغاز مجدد برنامه)</string>
     <string name="rename">تغییر نام</string>
     <string name="preset_info__description">شما هنوز گزینشی ایجاد نکرده‌اید. برای ایجاد گزینش، به کتابخانه بروید و صداهایی پخش کنید. سپس دکمه‌ی ذخیره که در گوشه‌ی پایین صفحه نمایان می‌شود را بزنید.</string>
     <string name="preset_does_not_exist">بنظرمیرسداین پیش فرض دیگردردسترس نیست.ممکن است حذف شده باشد.</string>
-    <string name="open_context_menu">باز کردن منوی متنی</string>
     <string name="delete">حذف</string>
     <string name="add_to_home_screen">اضافه به صفحه‌ی اصلی</string>
     <string name="volume">حجم صدا</string>
     <string name="stop">ایست</string>
-    <string name="play_pause">پخش یا مکث</string>
     <string name="play">پخش</string>
-    <string name="save_preset">ذخیره‌ی پیش فرض</string>
     <string name="save">ذخیره</string>
-    <string name="preset_saved">عالی!پیش فرض شماذخیره شد.</string>
-    <string name="preset_name_cannot_be_empty">نام پیش فرض اشتباه هست.لطفا یک نام منحصربفرد وارد کن!</string>
-    <string name="preset_already_exists">نام پیش فرض از قبل موجود است.با نام دیگری دوباره سعی کن!</string>
     <string name="pause">مکث</string>
     <string name="name">نام</string>
     <string name="dismiss">مردود</string>
@@ -41,19 +29,15 @@
     <string name="okay">قبول</string>
     <string name="sleep_timer">زمان‌سنج خواب</string>
     <string name="presets">نمونه ها</string>
-    <string name="library">کتابخانه</string>
     <string name="app_theme">تم</string>
     <string name="about">درباره</string>
     <string name="export_presets">صادر کردن به فایل</string>
     <string name="share">اشتراک‌گذاری</string>
-    <string name="ignore_audio_focus_changes_summary_on">بدون واکنش در زمان پخش صدا از دیگر برنامه‌ها</string>
-    <string name="ignore_audio_focus_changes_summary_off">مکث در زمان پخش صدا از دیگر برنامه‌ها</string>
     <string name="ignore_audio_focus_changes">نادیده گرفتن تغییرات کانون صدا</string>
     <string name="unsaved_preset">گزینش ذخیره نشده</string>
     <string name="skip_to_next">گزینش بعدی</string>
     <string name="skip_to_prev">گزینش قبلی</string>
     <string name="pinned_shortcut_creation_failed">نتوانست میانبر را به صفحه‌ی خانه بیافزاید!</string>
-    <string name="sound_fade_in_duration_summary">مدت زمانی برای صداهایی که کم‌کم بلند می‌شوند (به ثانیه)</string>
     <string name="sound_fade_in_duration">مدت کم‌کم بلند شدن صدا</string>
     <string name="appearance">نما</string>
     <string name="failed_to_read_file">ناتوانی در خواندن از فایل انتخاب شده!</string>
@@ -64,7 +48,6 @@
     <string name="import_presets_summary">وارد کردن گزینش‌های ذخیره شده از یک فایل خارج از برنامه موجب حذف تمام گزینش‌های موجود می‌شود</string>
     <string name="import_presets">وارد کردن از فایل</string>
     <string name="export_presets_summary">صادر کردن حالت فعلی گزینش‌های ذخیره شده به یک فایل خارج از برنامه</string>
-    <string name="should_display_sound_icons">نمایش نمادهای صدا</string>
     <string name="invalid_import_file_format">قالب فایل وارد شده نادرست است!</string>
     <string name="enable_media_buttons_summary">استفاده از کلید های سخت افزاری صذا برای کنترل پخش</string>
     <string name="enable_media_buttons">فعال سازی کلیدهای مدیا</string>

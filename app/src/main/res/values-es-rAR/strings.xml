@@ -2,24 +2,17 @@
 <resources>
     <string name="about">Acerca de</string>
     <string name="app_theme">Tema</string>
-    <string name="library">Librería</string>
     <string name="presets">Preajustes</string>
     <string name="sleep_timer">Temporizador</string>
     <string name="cancel">Cancelar</string>
     <string name="dismiss">Descartar</string>
     <string name="name">Nombre</string>
     <string name="pause">Pausar</string>
-    <string name="preset_name_cannot_be_empty">El nombre del preajuste no puede estar vacío!</string>
-    <string name="preset_saved">¡Preajuste guardado!</string>
     <string name="save">Guardar</string>
-    <string name="save_preset">Guardar Preajuste</string>
     <string name="play">Reproducir</string>
-    <string name="play_pause">Reproducir o pausar</string>
     <string name="stop">Detener</string>
     <string name="volume">Volumen de sonido</string>
     <string name="delete">Borrar</string>
-    <string name="auto_sleep_schedule_cancelled">¡Temporizador cancelado!</string>
-    <string name="reset">Reiniciar</string>
     <string name="app_theme_light">Claro</string>
     <string name="app_theme_dark">Oscuro</string>
     <string name="app_theme_system_default">Por defecto del sistema</string>
@@ -27,9 +20,7 @@
     <string name="notification_channel_default__description">Controles de reproducción</string>
     <string name="notification_channel_default__name">Reproducción de medios</string>
     <string name="add_to_home_screen">Agregar a la pantalla de inicio</string>
-    <string name="open_context_menu">Abrir menú contextual</string>
     <string name="random_preset">Preajuste aleatorio</string>
-    <string name="preset_already_exists">¡Ya existe un preajuste con ese nombre!</string>
     <string name="okay">De acuerdo</string>
     <string name="preset_does_not_exist">El preajuste no existe. ¡Es posible que se haya borrado!</string>
 </resources>

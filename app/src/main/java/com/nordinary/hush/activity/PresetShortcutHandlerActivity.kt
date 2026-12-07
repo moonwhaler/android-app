@@ -4,7 +4,7 @@ import android.content.Intent
 import android.content.pm.ShortcutManager
 import android.os.Bundle
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import com.nordinary.hush.R
 import com.nordinary.hush.repository.PresetRepository
@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class PresetShortcutHandlerActivity : AppCompatActivity() {
+class PresetShortcutHandlerActivity : ComponentActivity() {
 
   companion object {
     const val EXTRA_PRESET_ID = "preset_id"

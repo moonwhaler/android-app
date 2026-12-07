@@ -3,7 +3,7 @@ package com.nordinary.hush.activity
 import android.content.Intent
 import android.os.Bundle
 import android.provider.AlarmClock
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import com.nordinary.hush.R
 import com.nordinary.hush.models.Alarm
@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class SetAlarmHandlerActivity : AppCompatActivity() {
+class SetAlarmHandlerActivity : ComponentActivity() {
 
   @set:Inject
   internal lateinit var alarmRepository: AlarmRepository

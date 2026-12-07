@@ -2,7 +2,6 @@
 <resources>
     <string name="about">Hakkında</string>
     <string name="app_theme">Tema</string>
-    <string name="library">Kütüphane</string>
     <string name="presets">Kayıtlar</string>
     <string name="sleep_timer">Uyku Zamanlayıcı</string>
     <string name="okay">Tamam</string>
@@ -11,24 +10,15 @@
     <string name="dismiss">Kapat</string>
     <string name="name">İsim</string>
     <string name="pause">Durdur</string>
-    <string name="preset_already_exists">Bu ada sahip bir ön ayar zaten mevcut. Farklı bir tane deneyin!</string>
-    <string name="preset_name_cannot_be_empty">Ön ayar adı eksik. Lütfen benzersiz bir tane girin!</string>
-    <string name="preset_saved">Mükemmel! Ön ayarınız kaydedildi.</string>
     <string name="save">Kaydet</string>
-    <string name="save_preset">Kayıt Oluştur</string>
     <string name="play">Oynat</string>
-    <string name="play_pause">oynat ya da durdur</string>
     <string name="stop">Bitir</string>
     <string name="volume">Ses seviyesi</string>
     <string name="add_to_home_screen">Ana ekrana ekle</string>
     <string name="delete">Sil</string>
-    <string name="open_context_menu">İçerik menüsünü aç</string>
     <string name="preset_does_not_exist">Bu ön ayar artık mevcut değil gibi görünüyor. Silinmiş olabilir.</string>
     <string name="preset_info__description">Sesleri çalarak ve ardından bunları ses kitaplığından kaydederek kendi ön ayarlarınızı kolayca oluşturabilirsiniz. Sadece Kaydet düğmesine basın ve ona benzersiz bir ad verin.</string>
     <string name="rename">Yeniden adlandır</string>
-    <string name="auto_sleep_schedule_cancelled">Uyku zamanlayıcısı iptal edildi! Uygulama aktif kalacaktır.</string>
-    <string name="reset">Sıfırla</string>
-    <string name="sleep_timer_description">Zamanlayıcı bittiğinde Hush otomatik olarak kapanacaktır. Zamanlayıcıyı ayarlamak ve daha fazla süre eklemek için aşağıdaki düğmeleri kullanın.</string>
     <string name="select_preset">Kayıt Seç</string>
     <string name="app_theme_light">Açık</string>
     <string name="app_theme_dark">Koyu</string>
@@ -36,19 +26,14 @@
     <string name="app_description">Doğal sakinleştirici gürültüyle odaklanın, meditasyon yapın ve rahatlayın.</string>
     <string name="notification_channel_default__description">Ses çalma kontrolleri</string>
     <string name="notification_channel_default__name">Ses Oynatma</string>
-    <string name="presets_as_home_screen_summary">Bu seçeneği etkinleştirerek uygulamayı açtığınızda ön ayarlarınızı görünür hale getirin. Değişikliklerin etkili olması için uygulamayı yeniden başlatmanız gerekecek.</string>
-    <string name="app_shortcut_creation_failed">Kayıt, uygulama kısayollarına eklenemedi!</string>
     <string name="app_shortcut_created">Kayıt, uygulama kısayollarına eklendi!</string>
     <string name="app_shortcut_removed">Kayıt, uygulama kısayollarından kaldırıldı!</string>
     <string name="remove_from_app_shortcuts">Uygulama kısayollarından kaldır</string>
     <string name="add_to_app_shortcuts">Uygulama kısayollarına ekle</string>
     <string name="pinned_shortcut_creation_failed">Kısayol ana ekrana eklenemedi!</string>
     <string name="appearance">Görünüm</string>
-    <string name="presets_as_home_screen">Ana ekran olarak ön ayarlar</string>
     <string name="settings">Ayarlar</string>
     <string name="share">Paylaş</string>
-    <string name="ignore_audio_focus_changes_summary_on">Diğer uygulamalar ses oynatırken bile Hush\'ı oynatmaya devam edin</string>
-    <string name="ignore_audio_focus_changes_summary_off">Diğer uygulamalar ses oynattığında grültüyü duraklat</string>
     <string name="ignore_audio_focus_changes">Ses odaklanma değişikliklerini yok say</string>
     <string name="unsaved_preset">Kaydedilmemiş Kayıt</string>
     <string name="skip_to_next">Sonraki kayıt</string>
@@ -63,17 +48,13 @@
     <string name="import_presets">Bir dosyadan içe aktar</string>
     <string name="export_presets_summary">Mevcut ön ayarlarınızın bir kopyasını harici bir dosyaya kaydedin</string>
     <string name="export_presets">Bir dosyaya aktar</string>
-    <string name="should_display_sound_icons">Ses simgelerini göster</string>
     \n
-    <string name="sound_fade_in_duration_summary">Yavaşlayan seslerin saniye cinsinden süresi</string>
     <string name="sound_fade_in_duration">Ses azalma süresi</string>
     <string name="import_presets_successful">Ön ayarlar başarıyla içe aktarıldı, keşfedilmeye hazır!</string>
     <string name="export_presets_successful">Ön ayarlar başarıyla dışa aktarıldı, keyfini çıkarın!</string>
     <string name="enable_media_buttons_summary">Oynatmayı denetlemek için donanımsal ortam düğmelerini kullanın</string>
     <string name="enable_media_buttons">Ortam düğmelerini etkinleştir</string>
-    <string name="sound_fade_out_duration_summary">Yavaşlayan seslerin saniye cinsinden süresi</string>
     <string name="sound_fade_out_duration">Sesin azalma süresi</string>
-    <string name="sound_info">Bu ses hakkında</string>
     <string name="playback">Kayıttan çalma</string>
     <string name="preset_url_invalid">Önayarlı bağlantı geçersiz görünüyor!</string>
     <string name="playing">Oynatılıyor</string>
@@ -86,8 +67,6 @@
     <string name="alarm_missed">Alarm kaçırıldı</string>
     <string name="no_alarms">Alarm Yok</string>
     <string name="alarm_snooze_length">Erteleme süresi</string>
-    <string name="alarm_snooze_length_summary">Alarmların ertelenmesi için dakika cinsinden süre</string>
-    <string name="use_material_you_colors_summary">Cihazınızın ayarlarıyla aynı renk şemasını kullanın</string>
     <string name="third_party_attributions">Üçüncü taraf atıfları</string>
     <string name="oss_licenses">Açık kaynaklı yazılım lisansları</string>
     <string name="alarms">Alarmlar</string>
@@ -106,15 +85,12 @@
     <string name="no_presets">Ön Ayar Yok</string>
     <string name="main_volume">Ana Seviye</string>
     <string name="search_preset">Ön ayarları arayın</string>
-    <string name="about_github">GitHub\'da bize yıldız verin</string>
     <string name="now_playing">Şimdi oynuyor</string>
     <string name="snooze">Ertele</string>
     <string name="app_license">GNU GPL-3.0 kapsamında lisanslanmıştır</string>
     <string name="browser_app_not_found">Amanın! Görünüşe göre cihazınızda bir tarayıcı uygulaması yok.</string>
-    <string name="use_material_you_colors">Material You renklerini kullanın</string>
     <string name="vibrate">Titreşim</string>
     <string name="notification_channel_alarm_priming__description">Planlanmış bir alarmı başlatmaya hazırlanırken gösterilen bildirimler.</string>
     <string name="notification_channel_missed_alarms__name">Kaçırılan Alarmlar</string>
     <string name="alarm_gradually_increase_volume">Alarm sesini kademeli olarak artırın</string>
-    <string name="alarm_gradually_increase_volume_summary">Bir alarm çaldığında ses düzeyini kademeli olarak artırmak için dakika cinsinden süre</string>
 </resources>

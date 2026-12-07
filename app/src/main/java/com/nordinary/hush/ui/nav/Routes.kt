@@ -4,6 +4,7 @@ import com.nordinary.hush.data.models.UserSoundDto
 import com.nordinary.hush.engine.source.recorded.CLIP_SAMPLE_RATE
 import com.nordinary.hush.models.Credit
 import com.nordinary.hush.ui.settings.SettingsPage
+import com.nordinary.hush.useraudio.LoopRange
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -30,7 +31,8 @@ data object RecorderRoute
 /**
  * The loop editor for the audio of session [sessionId]: an imported file at [sourceUri], a recording, a Freesound
  * download credited to its author, or the user sound [soundId] named [soundName], which saving replaces. The loop of an
- * existing sound starts with a crossfade of [crossfadeSeconds].
+ * existing sound starts [loopStartSeconds] into the audio, lasts [loopSeconds] and has a crossfade of
+ * [crossfadeSeconds].
  */
 @Serializable
 data class EditorRoute(
@@ -45,8 +47,16 @@ data class EditorRoute(
   val creditUrl: String? = null,
   val soundId: String? = null,
   val soundName: String? = null,
+  val loopStartSeconds: Double? = null,
+  val loopSeconds: Double? = null,
   val crossfadeSeconds: Double? = null,
 ) {
+  val loop: LoopRange?
+    get() {
+      val start = loopStartSeconds ?: return null
+      return LoopRange(start, start + (loopSeconds ?: return null), crossfadeSeconds ?: return null)
+    }
+
   val credit: Credit?
     get() {
       return Credit(
@@ -59,13 +69,18 @@ data class EditorRoute(
     }
 
   companion object {
-    fun forSound(sessionId: String, sound: UserSoundDto, sourceUri: String) = EditorRoute(
+    /**
+     * Edits [sound], whose audio is at [sourceUri] with the loop starting [loopStartSeconds] in.
+     */
+    fun forSound(sessionId: String, sound: UserSoundDto, sourceUri: String, loopStartSeconds: Double) = EditorRoute(
       sessionId = sessionId,
       kind = sound.kind,
       sourceUri = sourceUri,
       sourceName = sound.sourceName,
       soundId = sound.id,
       soundName = sound.name,
+      loopStartSeconds = loopStartSeconds,
+      loopSeconds = (sound.frames - sound.crossfadeFrames).toDouble() / CLIP_SAMPLE_RATE,
       crossfadeSeconds = sound.crossfadeFrames.toDouble() / CLIP_SAMPLE_RATE,
     )
 

@@ -100,8 +100,10 @@ class SoundsViewModel @Inject constructor(
   suspend fun editRoute(soundId: String): EditorRoute? {
     val sound = userSoundRepository.get(soundId) ?: return null
     playbackController.stopSound(soundId)
-    val sourceUri = Uri.fromFile(userSoundRepository.file(sound)).toString()
-    return EditorRoute.forSound(UUID.randomUUID().toString(), sound, sourceUri)
+    val original = userSoundRepository.originalFile(sound)
+    val sourceUri = Uri.fromFile(original ?: userSoundRepository.file(sound)).toString()
+    val loopStart = original?.let { sound.loopStartSeconds } ?: 0.0
+    return EditorRoute.forSound(UUID.randomUUID().toString(), sound, sourceUri, loopStart)
   }
 
   fun delete(soundId: String) = viewModelScope.launch {

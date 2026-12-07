@@ -104,6 +104,25 @@ class AppDatabaseMigrationTest {
     }
   }
 
+  @Test
+  fun migrate5To6_keepsUserSoundsWithoutOriginal() {
+    helper.createDatabase(DB_NAME, 5).use { db ->
+      db.execSQL(
+        "INSERT INTO user_sound (id, name, kind, sourceName, fileName, frames, crossfadeFrames, createdAt) " +
+          "VALUES ('user.a', 'Rain', 'IMPORT', 'rain.mp3', 'a.ogg', 96000, 4800, 1)",
+      )
+    }
+
+    helper.runMigrationsAndValidate(DB_NAME, 6, true).use { db ->
+      db.query("SELECT name, sourceFileName, loopStartSeconds FROM user_sound").use {
+        it.moveToFirst()
+        assertEquals("Rain", it.getString(0))
+        assertTrue(it.isNull(1))
+        assertTrue(it.isNull(2))
+      }
+    }
+  }
+
   private companion object {
     const val DB_NAME = "migration-test"
   }

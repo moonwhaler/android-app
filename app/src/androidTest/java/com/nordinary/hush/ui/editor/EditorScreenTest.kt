@@ -75,9 +75,29 @@ class EditorScreenTest {
     sliders.forEach { assertTrue(it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().isNotEmpty()) }
   }
 
-  private fun openEditor() {
+  @Test
+  fun anEditedSoundOpensAtItsLoop() {
+    openEditor { uri ->
+      EditorRoute(
+        SESSION_ID,
+        UserSoundDto.Kind.RECORDING,
+        uri,
+        soundId = "user.sine",
+        soundName = "Sine",
+        loopStartSeconds = 2.0,
+        loopSeconds = 5.0,
+        crossfadeSeconds = 1.0,
+      )
+    }
+
+    composeRule.onNodeWithText("0:02.0 to 0:07.0", substring = true).assertExists()
+  }
+
+  private fun openEditor(
+    route: (sourceUri: String) -> EditorRoute = { EditorRoute(SESSION_ID, UserSoundDto.Kind.IMPORT, it, "Sine") },
+  ) {
     writeSine(input, seconds = 12)
-    val route = EditorRoute(SESSION_ID, UserSoundDto.Kind.IMPORT, Uri.fromFile(input).toString(), "Sine")
+    val route = route(Uri.fromFile(input).toString())
     composeRule.setContent {
       MaterialTheme {
         CompositionLocalProvider(LocalSnackbarHostState provides remember { SnackbarHostState() }) {

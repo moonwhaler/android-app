@@ -18,6 +18,7 @@ import com.nordinary.hush.useraudio.AudioScanner
 import com.nordinary.hush.useraudio.LoopPreview
 import com.nordinary.hush.useraudio.LoopRange
 import com.nordinary.hush.useraudio.OpusFileWriter
+import com.nordinary.hush.useraudio.OriginalAudio
 import com.nordinary.hush.useraudio.RangeDecoder
 import com.nordinary.hush.useraudio.userSoundSource
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -122,10 +123,19 @@ class EditorViewModel @Inject constructor(
           clip.frames
         }
 
+        val original = UserSoundRepository.Original(range.start) { OriginalAudio.write(source, it) }
         if (args.soundId == null) {
-          userSoundRepository.add(name, args.kind, args.sourceName, frames(range.crossfade), args.credit, write)
+          userSoundRepository.add(
+            name,
+            args.kind,
+            args.sourceName,
+            frames(range.crossfade),
+            args.credit,
+            original,
+            write,
+          )
         } else {
-          userSoundRepository.replace(args.soundId, name, frames(range.crossfade), write)
+          userSoundRepository.replace(args.soundId, name, frames(range.crossfade), original, write)
         }
 
         isSaved = true
@@ -164,9 +174,7 @@ class EditorViewModel @Inject constructor(
     }
 
     this.scan = scan
-    rangeFlow.value = args.crossfadeSeconds
-      ?.let { LoopRange(0.0, scan.durationSeconds - it, it).constrainedTo(scan.durationSeconds) }
-      ?: LoopRange.default(scan.durationSeconds)
+    rangeFlow.value = args.loop?.constrainedTo(scan.durationSeconds) ?: LoopRange.default(scan.durationSeconds)
     stateFlow.value = State.Ready(scan)
   }
 

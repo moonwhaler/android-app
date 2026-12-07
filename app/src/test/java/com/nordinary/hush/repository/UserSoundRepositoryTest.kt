@@ -120,7 +120,7 @@ class UserSoundRepositoryTest {
   fun replace_swapsTheAudioAndKeepsTheId() = runTest {
     val id = save("Rain", UserSoundDto.Kind.IMPORT, "rain.mp3")
     val old = soundFile()
-    repository.replace(id, "Storm", 2_400) { file ->
+    repository.replace(id, "Storm", 2_400, original(1.0)) { file ->
       file.writeBytes(ByteArray(8))
       48_000
     }
@@ -140,7 +140,8 @@ class UserSoundRepositoryTest {
   fun replace_keepsTheSoundWhenWritingFails() = runTest {
     val id = save("Rain", UserSoundDto.Kind.IMPORT, null)
     val old = soundFile()
-    val result = runCatching { repository.replace(id, "Storm", 2_400) { throw IOException("encoder failed") } }
+    val result =
+      runCatching { repository.replace(id, "Storm", 2_400, original(1.0)) { throw IOException("encoder failed") } }
 
     assertTrue(result.exceptionOrNull() is IOException)
     assertEquals(Text.Plain("Rain"), repository.entries().first().single().info.name)
@@ -175,6 +176,85 @@ class UserSoundRepositoryTest {
     assertEquals(other.toRoomDto(gson, sortOrder = 2), db.presets().getById("other"))
   }
 
+  @Test
+  fun add_keepsTheOriginal() = runTest {
+    val id = repository.add("Rain", UserSoundDto.Kind.RECORDING, null, 4_800, original = original(2.5)) { file ->
+      file.writeBytes(ByteArray(16))
+      96_000
+    }
+
+    val sound = requireNotNull(repository.get(id))
+    assertEquals(2.5, requireNotNull(sound.loopStartSeconds), 0.0)
+    assertTrue(ORIGINAL_BYTES.contentEquals(requireNotNull(repository.originalFile(sound)).readBytes()))
+  }
+
+  @Test
+  fun add_deletesTheLoopWhenTheOriginalFails() = runTest {
+    var loop: File? = null
+    val failing = UserSoundRepository.Original(0.0) { throw IOException("disk full") }
+    val result = runCatching {
+      repository.add("Rain", UserSoundDto.Kind.IMPORT, null, 4_800, original = failing) { file ->
+        loop = file.apply { writeBytes(ByteArray(16)) }
+        96_000
+      }
+    }
+
+    assertTrue(result.exceptionOrNull() is IOException)
+    assertFalse(requireNotNull(loop).exists())
+    assertTrue(requireNotNull(loop).parentFile?.listFiles().isNullOrEmpty())
+    assertTrue(repository.entries().first().isEmpty())
+  }
+
+  @Test
+  fun replace_keepsTheOriginalAndMovesTheLoop() = runTest {
+    val id = repository.add("Rain", UserSoundDto.Kind.RECORDING, null, 4_800, original = original(2.5)) { file ->
+      file.writeBytes(ByteArray(16))
+      96_000
+    }
+    val kept = requireNotNull(repository.originalFile(requireNotNull(repository.get(id))))
+    var rewritten = false
+    repository.replace(id, "Rain", 4_800, UserSoundRepository.Original(7.0) { rewritten = true }) { file ->
+      file.writeBytes(ByteArray(16))
+      96_000
+    }
+
+    val sound = requireNotNull(repository.get(id))
+    assertFalse(rewritten)
+    assertEquals(kept, repository.originalFile(sound))
+    assertTrue(kept.isFile)
+    assertEquals(7.0, requireNotNull(sound.loopStartSeconds), 0.0)
+  }
+
+  @Test
+  fun replace_storesTheOriginalOfASoundWithout() = runTest {
+    val id = save("Rain", UserSoundDto.Kind.IMPORT, null)
+    repository.replace(id, "Rain", 4_800, original(0.0)) { file ->
+      file.writeBytes(ByteArray(16))
+      96_000
+    }
+
+    val sound = requireNotNull(repository.get(id))
+    assertTrue(ORIGINAL_BYTES.contentEquals(requireNotNull(repository.originalFile(sound)).readBytes()))
+    assertEquals(0.0, requireNotNull(sound.loopStartSeconds), 0.0)
+  }
+
+  @Test
+  fun originalsSurviveTheOrphanCleanupAndGoWithTheSound() = runTest {
+    val id = repository.add("Rain", UserSoundDto.Kind.RECORDING, null, 4_800, original = original(0.0)) { file ->
+      file.writeBytes(ByteArray(16))
+      96_000
+    }
+    val kept = requireNotNull(repository.originalFile(requireNotNull(repository.get(id))))
+    save("Storm", UserSoundDto.Kind.IMPORT, null)
+    assertTrue(kept.isFile)
+
+    repository.delete(id)
+    assertFalse(kept.exists())
+  }
+
+  private fun original(loopStartSeconds: Double) =
+    UserSoundRepository.Original(loopStartSeconds) { it.writeBytes(ORIGINAL_BYTES) }
+
   private suspend fun soundFile(): File {
     val bed = requireNotNull((repository.entries().first().single().source as SoundCatalog.Source.Recorded).spec.bed)
     return File((bed.clip.source as ClipSource.File).path)
@@ -185,5 +265,9 @@ class UserSoundRepositoryTest {
       file.writeBytes(ByteArray(16))
       96_000
     }
+  }
+
+  private companion object {
+    val ORIGINAL_BYTES = byteArrayOf(1, 2, 3, 4)
   }
 }

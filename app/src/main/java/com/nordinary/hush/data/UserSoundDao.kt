@@ -25,7 +25,9 @@ abstract class UserSoundDao {
   @Query("SELECT * FROM user_sound WHERE id = :id")
   abstract suspend fun getById(id: String): UserSoundDto?
 
-  @Query("SELECT fileName FROM user_sound")
+  @Query(
+    "SELECT fileName FROM user_sound UNION ALL SELECT sourceFileName FROM user_sound WHERE sourceFileName NOT NULL",
+  )
   abstract suspend fun fileNames(): List<String>
 
   @Query("SELECT * FROM user_sound ORDER BY name COLLATE NOCASE ASC")

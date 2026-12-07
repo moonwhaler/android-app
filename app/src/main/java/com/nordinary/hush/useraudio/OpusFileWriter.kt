@@ -9,20 +9,61 @@ import com.nordinary.hush.engine.source.recorded.PcmClip
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.FileInputStream
+import java.io.IOException
 import java.nio.ByteOrder
+import java.nio.ShortBuffer
 
 /**
- * Encodes PCM at [CLIP_SAMPLE_RATE] to Opus in an Ogg file with the platform encoder.
+ * Encodes PCM at [CLIP_SAMPLE_RATE] to Opus in an Ogg file with the platform encoder. Files end with a short
+ * silence, so that they decode to at least the frames written.
  */
 object OpusFileWriter {
 
   /**
    * Writes [clip] to [target] with [channels] channels: both channels of [clip], or its left channel
-   * if [channels] is 1. The file ends with a short silence, so that it decodes to at least
-   * [PcmClip.frames] frames.
+   * if [channels] is 1.
    */
-  suspend fun write(clip: PcmClip, channels: Int, target: File): Unit = withContext(Dispatchers.IO) {
+  suspend fun write(clip: PcmClip, channels: Int, target: File) {
     require(channels in 1..2) { "channels must be 1 or 2" }
+    encode(channels, clip.frames, target) { out, frame, count ->
+      for (i in frame until frame + count) {
+        out.put(clip.samples[i * 2])
+        if (channels == 2) out.put(clip.samples[i * 2 + 1])
+      }
+    }
+  }
+
+  /**
+   * Writes the PCM of [wav], which holds one or two channels of 16-bit samples at [CLIP_SAMPLE_RATE], to [target]
+   * without holding it in memory.
+   */
+  suspend fun write(wav: WavFormat, target: File) {
+    require(wav.isClipPcm) { "unsupported WAV format $wav" }
+    FileInputStream(wav.file).use { stream ->
+      stream.channel.position(wav.dataOffset)
+      val input = stream.buffered()
+      encode(wav.channels, wav.frames, target) { out, _, count ->
+        repeat(count * wav.channels) {
+          val low = input.read()
+          val high = input.read()
+          if (high < 0) throw IOException("${wav.file.name}: data ends early")
+          out.put((high shl 8 or low).toShort())
+        }
+      }
+    }
+  }
+
+  /**
+   * Encodes [frames] of [channels] interleaved samples, which [fill] puts into the encoder's input from a frame
+   * index on, followed by the closing silence.
+   */
+  private suspend fun encode(
+    channels: Int,
+    frames: Int,
+    target: File,
+    fill: (out: ShortBuffer, frame: Int, count: Int) -> Unit,
+  ): Unit = withContext(Dispatchers.IO) {
     val format = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_OPUS, CLIP_SAMPLE_RATE, channels).apply {
       setInteger(MediaFormat.KEY_BIT_RATE, if (channels == 2) STEREO_BIT_RATE else MONO_BIT_RATE)
     }
@@ -34,7 +75,7 @@ object OpusFileWriter {
       val muxer = MediaMuxer(target.path, MediaMuxer.OutputFormat.MUXER_OUTPUT_OGG)
       var track = -1
       try {
-        val totalFrames = clip.frames + PADDING_FRAMES
+        val totalFrames = frames + PADDING_FRAMES
         var frame = 0
         CodecLoop.run(
           codec = codec,
@@ -42,14 +83,9 @@ object OpusFileWriter {
           fillInput = { index ->
             val shorts = requireNotNull(codec.getInputBuffer(index)).order(ByteOrder.nativeOrder()).asShortBuffer()
             val count = minOf(shorts.remaining() / channels, totalFrames - frame)
-            for (i in frame until frame + count) {
-              if (i < clip.frames) {
-                shorts.put(clip.samples[i * 2])
-                if (channels == 2) shorts.put(clip.samples[i * 2 + 1])
-              } else {
-                repeat(channels) { shorts.put(0) }
-              }
-            }
+            val audible = (frames - frame).coerceIn(0, count)
+            if (audible > 0) fill(shorts, frame, audible)
+            repeat((count - audible) * channels) { shorts.put(0) }
 
             val timeUs = frame * 1_000_000L / CLIP_SAMPLE_RATE
             frame += count

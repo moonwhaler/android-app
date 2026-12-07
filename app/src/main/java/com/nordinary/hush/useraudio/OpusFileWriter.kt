@@ -71,8 +71,12 @@ object OpusFileWriter {
             true
           },
         )
+        check(track >= 0) { "encoder gave no output format" }
+        muxer.stop()
+      } catch (e: Throwable) {
+        if (track >= 0) runCatching { muxer.stop() }.onFailure(e::addSuppressed)
+        throw e
       } finally {
-        if (track >= 0) runCatching { muxer.stop() }
         muxer.release()
       }
     } finally {

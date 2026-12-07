@@ -3,6 +3,7 @@ package com.nordinary.hush.ui.home
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -16,6 +17,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.nordinary.hush.R
 import com.nordinary.hush.repository.SettingsRepository.HomeTab
@@ -23,7 +25,7 @@ import com.nordinary.hush.ui.alarms.AlarmsTab
 import com.nordinary.hush.ui.components.LocalSnackbarHostState
 import com.nordinary.hush.ui.player.MiniPlayer
 import com.nordinary.hush.ui.presets.PresetsTab
-import com.nordinary.hush.ui.sounds.AddSoundActions
+import com.nordinary.hush.ui.sounds.SoundActions
 import com.nordinary.hush.ui.sounds.SoundsTab
 
 private enum class TabItem(
@@ -31,10 +33,17 @@ private enum class TabItem(
   @StringRes val label: Int,
   @DrawableRes val icon: Int,
   @DrawableRes val selectedIcon: Int,
+  val hasFab: Boolean,
 ) {
-  SOUNDS(HomeTab.SOUNDS, R.string.sounds, R.drawable.sym_graphic_eq, R.drawable.sym_graphic_eq_fill),
-  PRESETS(HomeTab.PRESETS, R.string.presets, R.drawable.sym_library_music, R.drawable.sym_library_music_fill),
-  ALARMS(HomeTab.ALARMS, R.string.alarms, R.drawable.sym_alarm, R.drawable.sym_alarm_fill),
+  SOUNDS(HomeTab.SOUNDS, R.string.sounds, R.drawable.sym_graphic_eq, R.drawable.sym_graphic_eq_fill, hasFab = true),
+  PRESETS(
+    HomeTab.PRESETS,
+    R.string.presets,
+    R.drawable.sym_library_music,
+    R.drawable.sym_library_music_fill,
+    hasFab = false,
+  ),
+  ALARMS(HomeTab.ALARMS, R.string.alarms, R.drawable.sym_alarm, R.drawable.sym_alarm_fill, hasFab = true),
 }
 
 @Composable
@@ -42,11 +51,12 @@ fun HomeScreen(
   tab: HomeTab,
   onTabChange: (HomeTab) -> Unit,
   focusedAlarmId: Int?,
-  addSoundActions: AddSoundActions,
+  soundActions: SoundActions,
   onOpenSettings: () -> Unit,
   viewModel: HomeViewModel = hiltViewModel(),
 ) {
   LaunchedEffect(tab) { viewModel.onTabShown(tab) }
+  val current = TabItem.entries.first { it.tab == tab }
   NavigationSuiteScaffold(
     navigationSuiteItems = {
       TabItem.entries.forEach { item ->
@@ -63,7 +73,7 @@ fun HomeScreen(
     Scaffold(
       topBar = {
         TopAppBar(
-          title = { Text(stringResource(TabItem.entries.first { it.tab == tab }.label)) },
+          title = { Text(stringResource(current.label)) },
           actions = {
             IconButton(onClick = onOpenSettings) {
               Icon(painterResource(R.drawable.sym_settings), contentDescription = stringResource(R.string.settings))
@@ -71,14 +81,24 @@ fun HomeScreen(
           },
         )
       },
-      snackbarHost = { SnackbarHost(LocalSnackbarHostState.current) },
+      snackbarHost = {
+        SnackbarHost(
+          LocalSnackbarHostState.current,
+          Modifier.padding(bottom = if (current.hasFab) FAB_CLEARANCE else 0.dp),
+        )
+      },
       bottomBar = { MiniPlayer(Modifier.background(MaterialTheme.colorScheme.surface)) },
     ) { padding ->
       when (tab) {
-        HomeTab.SOUNDS -> SoundsTab(addSoundActions, contentPadding = padding)
+        HomeTab.SOUNDS -> SoundsTab(soundActions, contentPadding = padding)
         HomeTab.PRESETS -> PresetsTab(contentPadding = padding)
         HomeTab.ALARMS -> AlarmsTab(focusedAlarmId, contentPadding = padding)
       }
     }
   }
 }
+
+/**
+ * The height of a tab's floating action button and its margin, so snackbars show above the button.
+ */
+private val FAB_CLEARANCE = 72.dp

@@ -56,6 +56,7 @@ import com.nordinary.hush.ui.components.LocalSnackbarHostState
 import com.nordinary.hush.ui.components.Moon
 import com.nordinary.hush.ui.components.barColor
 import com.nordinary.hush.ui.components.frosted
+import com.nordinary.hush.ui.theme.glassOr
 import com.nordinary.hush.ui.theme.pillOr
 import kotlinx.coroutines.delay
 import kotlin.math.ceil
@@ -171,7 +172,7 @@ fun PlayerPanel(modifier: Modifier = Modifier, viewModel: PlayerViewModel = hilt
   ) {
     Surface(
       shape = RoundedCornerShape(28.dp),
-      color = MaterialTheme.colorScheme.surfaceContainerLow,
+      color = glassOr(MaterialTheme.colorScheme.surfaceContainerLow),
       modifier = Modifier
         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.End))
         .padding(12.dp)

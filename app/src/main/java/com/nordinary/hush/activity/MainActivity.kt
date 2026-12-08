@@ -6,16 +6,21 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.provider.AlarmClock
+import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nordinary.hush.R
 import com.nordinary.hush.repository.PresetRepository
@@ -23,9 +28,14 @@ import com.nordinary.hush.repository.SettingsRepository
 import com.nordinary.hush.repository.SettingsRepository.HomeTab
 import com.nordinary.hush.service.SoundPlaybackService
 import com.nordinary.hush.ui.HushApp
+import com.nordinary.hush.ui.components.LocalWindDown
+import com.nordinary.hush.ui.components.rememberWindDown
+import com.nordinary.hush.ui.components.windDown
 import com.nordinary.hush.ui.intro.Intro
 import com.nordinary.hush.ui.nav.LaunchRequest
+import com.nordinary.hush.ui.theme.Contrast
 import com.nordinary.hush.ui.theme.HushTheme
+import com.nordinary.hush.ui.theme.LocalSky
 import com.nordinary.hush.ui.theme.ThemeMode
 import com.nordinary.hush.ui.theme.isDarkTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -72,8 +82,21 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(style, style)
       }
 
+      val stopAt by remember { playbackServiceController.getStopScheduleMillis() }.collectAsStateWithLifecycle(null)
+      val stopStart by remember { playbackServiceController.getStopScheduleStartMillis() }
+        .collectAsStateWithLifecycle(null)
+
+      val touchExploration = getSystemService(AccessibilityManager::class.java).isTouchExplorationEnabled
       HushTheme(appearance) {
-        HushApp(initialTab = initialTab, launchRequests = requests)
+        val windDown = rememberWindDown(stopAt, stopStart).takeIf {
+          LocalSky.current != null && appearance.contrast != Contrast.HIGH && !touchExploration
+        }
+
+        CompositionLocalProvider(LocalWindDown provides windDown) {
+          Box(Modifier.fillMaxSize().windDown()) {
+            HushApp(initialTab = initialTab, launchRequests = requests)
+          }
+        }
       }
 
       var introRunning by rememberSaveable { mutableStateOf(playIntro) }

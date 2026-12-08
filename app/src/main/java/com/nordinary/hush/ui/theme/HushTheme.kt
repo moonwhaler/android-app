@@ -5,26 +5,79 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.font.FontWeight
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamicColorScheme
+import com.nordinary.hush.R
 import kotlinx.coroutines.delay
 import java.time.LocalTime
 
 @Composable
 fun HushTheme(appearance: Appearance, content: @Composable () -> Unit) {
+  val dark = isDarkTheme(appearance)
+  val scheme = rememberColorScheme(appearance, dark)
+  val sky = remember(scheme, appearance.atmosphere, appearance.contrast, dark) {
+    if (appearance.atmosphere) skyColors(scheme, dark, appearance.pureBlack, appearance.contrast) else null
+  }
+
   MaterialExpressiveTheme(
-    colorScheme = rememberColorScheme(appearance, isDarkTheme(appearance)),
-    motionScheme = MotionScheme.expressive(),
-    content = content,
+    colorScheme = scheme,
+    motionScheme = MotionScheme.standard(),
+    typography = if (appearance.atmosphere) SkyTypography else Typography(),
+  ) {
+    CompositionLocalProvider(
+      LocalSky provides sky,
+      LocalSkyTime provides rememberSkyTime(running = sky != null && appearance.skyMotion),
+      content = content,
+    )
+  }
+}
+
+private val Fraunces = FontFamily(
+  listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold).map { weight ->
+    Font(
+      R.font.fraunces,
+      weight = weight,
+      variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
+    )
+  },
+)
+
+/**
+ * The type scale with serif headings.
+ */
+private val SkyTypography = Typography().run {
+  fun TextStyle.serif() = copy(fontFamily = Fraunces)
+  copy(
+    displayLarge = displayLarge.serif(),
+    displayMedium = displayMedium.serif(),
+    displaySmall = displaySmall.serif(),
+    headlineLarge = headlineLarge.serif(),
+    headlineMedium = headlineMedium.serif(),
+    headlineSmall = headlineSmall.serif(),
+    titleLarge = titleLarge.serif(),
+    displayLargeEmphasized = displayLargeEmphasized.serif(),
+    displayMediumEmphasized = displayMediumEmphasized.serif(),
+    displaySmallEmphasized = displaySmallEmphasized.serif(),
+    headlineLargeEmphasized = headlineLargeEmphasized.serif(),
+    headlineMediumEmphasized = headlineMediumEmphasized.serif(),
+    headlineSmallEmphasized = headlineSmallEmphasized.serif(),
+    titleLargeEmphasized = titleLargeEmphasized.serif(),
   )
 }
 

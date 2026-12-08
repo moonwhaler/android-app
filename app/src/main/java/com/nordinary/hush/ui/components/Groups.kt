@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.nordinary.hush.ui.components.rememberSliderState
+import com.nordinary.hush.ui.theme.glassOr
 import kotlin.math.roundToInt
 
 class GroupScope internal constructor() {
@@ -67,7 +68,7 @@ object RowGroupDefaults {
 fun RowGroup(
   modifier: Modifier = Modifier,
   title: String? = null,
-  rowColor: Color = MaterialTheme.colorScheme.surfaceContainer,
+  rowColor: Color = glassOr(MaterialTheme.colorScheme.surfaceContainer),
   build: GroupScope.() -> Unit,
 ) {
   val rows = GroupScope().apply(build).rows

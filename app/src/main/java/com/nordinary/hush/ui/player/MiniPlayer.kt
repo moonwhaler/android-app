@@ -2,6 +2,7 @@ package com.nordinary.hush.ui.player
 
 import android.text.format.DateUtils
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -39,6 +40,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -51,6 +53,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nordinary.hush.R
 import com.nordinary.hush.engine.SoundPlayerManager
 import com.nordinary.hush.ui.components.LocalSnackbarHostState
+import com.nordinary.hush.ui.components.Moon
+import com.nordinary.hush.ui.theme.pillOr
 import kotlinx.coroutines.delay
 import kotlin.math.ceil
 
@@ -63,6 +67,7 @@ fun MiniPlayer(modifier: Modifier = Modifier, viewModel: PlayerViewModel = hiltV
   val sounds by viewModel.sounds.collectAsStateWithLifecycle()
   val presetName by viewModel.presetName.collectAsStateWithLifecycle()
   val stopAt by viewModel.stopAtMillis.collectAsStateWithLifecycle()
+  val stopStart by viewModel.stopStartMillis.collectAsStateWithLifecycle()
   val remaining = rememberRemainingMillis(stopAt)
   val snackbar = LocalSnackbarHostState.current
   val haptics = LocalHapticFeedback.current
@@ -76,21 +81,22 @@ fun MiniPlayer(modifier: Modifier = Modifier, viewModel: PlayerViewModel = hiltV
 
   AnimatedVisibility(
     visible = visible,
-    enter = expandVertically() + fadeIn(),
-    exit = shrinkVertically() + fadeOut(),
+    enter = expandVertically(tween(APPEAR_MILLIS)) + fadeIn(tween(APPEAR_MILLIS)),
+    exit = shrinkVertically(tween(APPEAR_MILLIS)) + fadeOut(tween(APPEAR_MILLIS)),
     modifier = modifier,
   ) {
+    val container = pillOr(MaterialTheme.colorScheme.secondaryContainer)
     Surface(
       onClick = viewModel::openSheet,
       shape = RoundedCornerShape(28.dp),
-      color = MaterialTheme.colorScheme.secondaryContainer,
-      modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+      color = container,
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp),
     ) {
       Row(
         Modifier.padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        SoundIcons(sounds.take(3).map { it.info.iconRes })
+        SoundIcons(sounds.take(3).map { it.info.iconRes }, container)
         Column(Modifier.weight(1F).padding(horizontal = 12.dp)) {
           Text(
             text = presetName ?: stringResource(R.string.unsaved_preset),
@@ -99,11 +105,22 @@ fun MiniPlayer(modifier: Modifier = Modifier, viewModel: PlayerViewModel = hiltV
             overflow = TextOverflow.Ellipsis,
           )
 
-          Text(
-            text = playerStatus(state, sounds.size, remaining),
-            style = MaterialTheme.typography.bodySmall,
-            maxLines = 1,
-          )
+          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            val stopAtMillis = stopAt
+            if (remaining != null && stopAtMillis != null) {
+              Moon(
+                lit = remainingShare(stopStart, stopAtMillis, remaining),
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(12.dp),
+              )
+            }
+
+            Text(
+              text = playerStatus(state, sounds.size, remaining),
+              style = MaterialTheme.typography.bodySmall,
+              maxLines = 1,
+            )
+          }
         }
 
         FilledIconButton(
@@ -166,6 +183,18 @@ fun PlayerPanel(modifier: Modifier = Modifier, viewModel: PlayerViewModel = hilt
 
 private val PANEL_WIDTH = 400.dp
 
+private const val APPEAR_MILLIS = 450
+
+/**
+ * The share of a sleep timer that is left: [remainingMillis] of the time between [startMillis] and [stopAtMillis].
+ * A timer without a known start counts as just set.
+ */
+internal fun remainingShare(startMillis: Long?, stopAtMillis: Long, remainingMillis: Long): Float {
+  val total = stopAtMillis - (startMillis ?: return 1F)
+  if (total <= 0) return 1F
+  return (remainingMillis.toFloat() / total).coerceIn(0F, 1F)
+}
+
 private val SoundPlayerManager.State.isShown: Boolean
   get() = this != SoundPlayerManager.State.STOPPED && this != SoundPlayerManager.State.STOPPING
 
@@ -202,13 +231,13 @@ internal fun rememberRemainingMillis(stopAtMillis: Long?): Long? {
 }
 
 @Composable
-private fun SoundIcons(icons: List<Int>) {
+private fun SoundIcons(icons: List<Int>, borderColor: Color) {
   Row(horizontalArrangement = Arrangement.spacedBy((-12).dp)) {
     icons.forEach { icon ->
       Surface(
         shape = CircleShape,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.size(36.dp).border(2.dp, MaterialTheme.colorScheme.secondaryContainer, CircleShape),
+        modifier = Modifier.size(36.dp).border(2.dp, borderColor, CircleShape),
       ) {
         Box(contentAlignment = Alignment.Center) {
           Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(18.dp))

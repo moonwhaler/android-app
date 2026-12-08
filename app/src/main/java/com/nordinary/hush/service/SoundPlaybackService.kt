@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.SharedPreferences
 import android.media.AudioManager
 import android.os.Build
 import android.os.Handler
@@ -286,7 +287,7 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
     handler.removeCallbacksAndMessages(STOP_CALLBACK_TOKEN)
     handler.postDelayed(atMillis - System.currentTimeMillis(), STOP_CALLBACK_TOKEN) {
       soundPlayerManager.pause(false)
-      prefs.edit { remove(PREF_SCHEDULED_STOP_MILLIS) }
+      prefs.edit { removeStopSchedule() }
     }
   }
 
@@ -380,6 +381,12 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
     private const val STOP_CALLBACK_TOKEN = "stopCallback"
     private const val IDLE_TIMEOUT_CALLBACK_TOKEN = "idleTimeoutCallback"
     private const val PREF_SCHEDULED_STOP_MILLIS = "scheduledStopMillis"
+    private const val PREF_SCHEDULED_STOP_START_MILLIS = "scheduledStopStartMillis"
+
+    private fun SharedPreferences.Editor.removeStopSchedule() {
+      remove(PREF_SCHEDULED_STOP_MILLIS)
+      remove(PREF_SCHEDULED_STOP_START_MILLIS)
+    }
 
     private const val ACTION_PLAY_SOUND = "playSound"
     private const val ACTION_STOP_SOUND = "stopSound"
@@ -592,11 +599,16 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
     }
 
     /**
-     * Sends the start command to the service with [ACTION_SCHEDULE_STOP].
+     * Sends the start command to the service with [ACTION_SCHEDULE_STOP]. With [extend], a running schedule keeps
+     * the time it started at.
      */
-    fun scheduleStop(afterDurationMillis: Long) {
-      val atMillis = System.currentTimeMillis() + afterDurationMillis
-      prefs.edit(commit = true) { putLong(PREF_SCHEDULED_STOP_MILLIS, atMillis) }
+    fun scheduleStop(afterDurationMillis: Long, extend: Boolean = false) {
+      val now = System.currentTimeMillis()
+      val atMillis = now + afterDurationMillis
+      prefs.edit(commit = true) {
+        putLong(PREF_SCHEDULED_STOP_MILLIS, atMillis)
+        if (!extend || !prefs.contains(PREF_SCHEDULED_STOP_START_MILLIS)) putLong(PREF_SCHEDULED_STOP_START_MILLIS, now)
+      }
       commandSoundPlaybackService(false) {
         action = ACTION_SCHEDULE_STOP
         putExtra(INTENT_EXTRA_SCHEDULED_STOP_AT_MILLIS, atMillis)
@@ -607,7 +619,7 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
      * Sends the start command to the service with [ACTION_CLEAR_STOP_SCHEDULE].
      */
     fun clearStopSchedule() {
-      prefs.edit { remove(PREF_SCHEDULED_STOP_MILLIS) }
+      prefs.edit { removeStopSchedule() }
       commandSoundPlaybackService(false) { action = ACTION_CLEAR_STOP_SCHEDULE }
     }
 
@@ -617,6 +629,14 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
      */
     fun getStopScheduleRemainingMillis(): Long {
       return max(prefs.getLong(PREF_SCHEDULED_STOP_MILLIS, 0) - System.currentTimeMillis(), 0)
+    }
+
+    /**
+     * @return a [Flow] that emits the time in epoch millis at which the current stop schedule was set, or `null`
+     * without one.
+     */
+    fun getStopScheduleStartMillis(): Flow<Long?> = prefs.keyFlow(PREF_SCHEDULED_STOP_START_MILLIS).map {
+      prefs.getLong(PREF_SCHEDULED_STOP_START_MILLIS, 0).takeIf { it > 0 }
     }
 
     /**

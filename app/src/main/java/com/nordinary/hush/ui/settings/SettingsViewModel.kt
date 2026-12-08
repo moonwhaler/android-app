@@ -91,6 +91,10 @@ class SettingsViewModel @Inject constructor(
 
   fun setNightWindow(window: NightWindow) = settings.setNightWindow(window)
 
+  fun setAtmosphere(enabled: Boolean) = settings.setAtmosphere(enabled)
+
+  fun setSkyMotion(enabled: Boolean) = settings.setSkyMotion(enabled)
+
   fun setStartTab(tab: SettingsRepository.StartTab) = settings.setStartTab(tab)
 
   fun setIntroEnabled(enabled: Boolean) = settings.setIntroEnabled(enabled)

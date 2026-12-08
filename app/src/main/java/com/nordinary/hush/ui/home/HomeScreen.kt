@@ -2,25 +2,48 @@ package com.nordinary.hush.ui.home
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_EXPANDED_LOWER_BOUND
@@ -29,11 +52,14 @@ import com.nordinary.hush.R
 import com.nordinary.hush.repository.SettingsRepository.HomeTab
 import com.nordinary.hush.ui.alarms.AlarmsTab
 import com.nordinary.hush.ui.components.LocalSnackbarHostState
+import com.nordinary.hush.ui.components.skyBackdrop
 import com.nordinary.hush.ui.player.MiniPlayer
 import com.nordinary.hush.ui.player.PlayerPanel
 import com.nordinary.hush.ui.presets.PresetsTab
 import com.nordinary.hush.ui.sounds.SoundActions
 import com.nordinary.hush.ui.sounds.SoundsTab
+import com.nordinary.hush.ui.theme.pillOr
+import com.nordinary.hush.ui.theme.skyTopAppBarColors
 
 private enum class TabItem(
   val tab: HomeTab,
@@ -64,61 +90,111 @@ fun HomeScreen(
 ) {
   LaunchedEffect(tab) { viewModel.onTabShown(tab) }
   val current = TabItem.entries.first { it.tab == tab }
-  val adaptiveInfo = currentWindowAdaptiveInfoV2()
-  val wide = adaptiveInfo.windowSizeClass.isWidthAtLeastBreakpoint(WIDTH_DP_EXPANDED_LOWER_BOUND)
-  val navigationType = if (adaptiveInfo.windowSizeClass.isWidthAtLeastBreakpoint(WIDTH_DP_MEDIUM_LOWER_BOUND)) {
-    NavigationSuiteType.NavigationRail
-  } else {
-    NavigationSuiteScaffoldDefaults.navigationSuiteType(adaptiveInfo)
-  }
-  NavigationSuiteScaffold(
-    layoutType = navigationType,
-    navigationSuiteItems = {
-      TabItem.entries.forEach { item ->
-        val selected = item.tab == tab
-        item(
-          selected = selected,
-          onClick = { onTabChange(item.tab) },
-          icon = { Icon(painterResource(if (selected) item.selectedIcon else item.icon), contentDescription = null) },
-          label = { Text(stringResource(item.label)) },
-        )
-      }
-    },
-  ) {
-    Row {
-      Scaffold(
-        modifier = Modifier.weight(1F),
-        topBar = {
-          TopAppBar(
-            title = { Text(stringResource(current.label)) },
-            actions = {
-              IconButton(onClick = onOpenSettings) {
-                Icon(painterResource(R.drawable.sym_settings), contentDescription = stringResource(R.string.settings))
-              }
-            },
+  val sizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
+  val wide = sizeClass.isWidthAtLeastBreakpoint(WIDTH_DP_EXPANDED_LOWER_BOUND)
+  val rail = sizeClass.isWidthAtLeastBreakpoint(WIDTH_DP_MEDIUM_LOWER_BOUND)
+  Row(Modifier.fillMaxSize().skyBackdrop()) {
+    if (rail) {
+      NavigationRail(containerColor = Color.Transparent) {
+        TabItem.entries.forEach { item ->
+          val selected = item.tab == tab
+          NavigationRailItem(
+            selected = selected,
+            onClick = { onTabChange(item.tab) },
+            icon = { TabIcon(item, selected) },
+            label = { Text(stringResource(item.label)) },
           )
-        },
-        snackbarHost = {
-          SnackbarHost(
-            LocalSnackbarHostState.current,
-            Modifier.padding(bottom = if (current.hasFab) FAB_CLEARANCE else 0.dp),
-          )
-        },
-        bottomBar = {
-          if (!wide) MiniPlayer(Modifier.background(MaterialTheme.colorScheme.surface))
-        },
-      ) { padding ->
-        when (tab) {
-          HomeTab.SOUNDS -> SoundsTab(soundActions, contentPadding = padding)
-          HomeTab.PRESETS -> PresetsTab(contentPadding = padding)
-          HomeTab.ALARMS -> AlarmsTab(focusedAlarmId, contentPadding = padding)
         }
       }
+    }
 
-      if (wide) PlayerPanel()
+    Scaffold(
+      modifier = Modifier.weight(1F),
+      containerColor = Color.Transparent,
+      contentColor = MaterialTheme.colorScheme.onBackground,
+      topBar = {
+        TopAppBar(
+          title = { Text(stringResource(current.label)) },
+          actions = {
+            IconButton(onClick = onOpenSettings) {
+              Icon(painterResource(R.drawable.sym_settings), contentDescription = stringResource(R.string.settings))
+            }
+          },
+          colors = skyTopAppBarColors(),
+        )
+      },
+      snackbarHost = {
+        SnackbarHost(
+          LocalSnackbarHostState.current,
+          Modifier.padding(bottom = if (current.hasFab) FAB_CLEARANCE else 0.dp),
+        )
+      },
+      bottomBar = {
+        Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))) {
+          if (!wide) MiniPlayer()
+          if (!rail) TabsPill(selected = tab, onSelect = onTabChange)
+        }
+      },
+    ) { padding ->
+      // Lists end at the clear top bar and scroll on below the floating bars.
+      val below = PaddingValues(bottom = padding.calculateBottomPadding())
+      Box(Modifier.padding(top = padding.calculateTopPadding()).clipToBounds()) {
+        when (tab) {
+          HomeTab.SOUNDS -> SoundsTab(soundActions, contentPadding = below)
+          HomeTab.PRESETS -> PresetsTab(contentPadding = below)
+          HomeTab.ALARMS -> AlarmsTab(focusedAlarmId, contentPadding = below)
+        }
+      }
+    }
+
+    if (wide) PlayerPanel()
+  }
+}
+
+/**
+ * The tabs as a rounded bar that floats above the screen's content.
+ */
+@Composable
+private fun TabsPill(selected: HomeTab, onSelect: (HomeTab) -> Unit) {
+  Surface(
+    shape = CircleShape,
+    color = pillOr(MaterialTheme.colorScheme.surfaceContainer),
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
+  ) {
+    Row(Modifier.padding(6.dp).selectableGroup()) {
+      TabItem.entries.forEach { item ->
+        val active = item.tab == selected
+        val container by animateColorAsState(
+          if (active) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+          tween(TAB_FADE_MILLIS),
+        )
+
+        val content = with(MaterialTheme.colorScheme) { if (active) onSecondaryContainer else onSurfaceVariant }
+        Column(
+          horizontalAlignment = Alignment.CenterHorizontally,
+          modifier = Modifier
+            .weight(1F)
+            .clip(CircleShape)
+            .background(container)
+            .selectable(selected = active, role = Role.Tab, onClick = { onSelect(item.tab) })
+            .padding(vertical = 8.dp),
+        ) {
+          CompositionLocalProvider(LocalContentColor provides content) {
+            TabIcon(item, active)
+            Text(stringResource(item.label), style = MaterialTheme.typography.labelMedium, maxLines = 1)
+          }
+        }
+      }
     }
   }
 }
+
+@Composable
+private fun TabIcon(item: TabItem, selected: Boolean) {
+  Icon(painterResource(if (selected) item.selectedIcon else item.icon), contentDescription = null)
+}
+
+private const val TAB_FADE_MILLIS = 300
 
 /**
  * The height of a tab's floating action button and its margin, so snackbars show above the button.

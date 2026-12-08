@@ -74,6 +74,7 @@ import com.nordinary.hush.ui.components.LocalSnackbarHostState
 import com.nordinary.hush.ui.components.TextInputDialog
 import com.nordinary.hush.ui.components.TimeDialog
 import com.nordinary.hush.ui.presets.PresetPickerSheet
+import com.nordinary.hush.ui.theme.glassOr
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
@@ -299,7 +300,7 @@ private fun AlarmCard(
   Card(
     onClick = { onExpandedChange(!expanded) },
     shape = RoundedCornerShape(24.dp),
-    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+    colors = CardDefaults.cardColors(containerColor = glassOr(MaterialTheme.colorScheme.surfaceContainerHigh)),
     modifier = Modifier.fillMaxWidth(),
   ) {
     Column(Modifier.padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 12.dp)) {

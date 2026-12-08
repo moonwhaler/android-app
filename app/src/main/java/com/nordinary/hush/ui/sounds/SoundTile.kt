@@ -44,6 +44,7 @@ import com.nordinary.hush.R
 import com.nordinary.hush.engine.SoundPlayer
 import com.nordinary.hush.models.SoundInfo
 import com.nordinary.hush.models.getString
+import com.nordinary.hush.ui.theme.glassOr
 import kotlin.math.roundToInt
 
 fun SoundPlayer.State?.isActive(): Boolean {
@@ -71,7 +72,7 @@ fun SoundTile(
   val springSpec = spring<androidx.compose.ui.unit.Dp>(dampingRatio = 0.55F, stiffness = Spring.StiffnessMediumLow)
   val corner by animateDpAsState(if (active) 36.dp else 20.dp, springSpec)
   val container by animateColorAsState(
-    if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+    if (active) MaterialTheme.colorScheme.primaryContainer else glassOr(MaterialTheme.colorScheme.surfaceContainerHigh),
   )
 
   val content = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface

@@ -1,6 +1,5 @@
 package com.nordinary.hush.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,11 +16,13 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.nordinary.hush.R
+import com.nordinary.hush.ui.theme.skyTopAppBarColors
 
 /**
  * A screen with a large collapsing title, a back button and the app's snackbar host.
@@ -37,17 +38,17 @@ fun DetailScaffold(
   content: @Composable (PaddingValues) -> Unit,
 ) {
   val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-  Box(
-    Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
-    contentAlignment = Alignment.TopCenter,
-  ) {
+  Box(Modifier.fillMaxSize().skyBackdrop(), contentAlignment = Alignment.TopCenter) {
     Scaffold(
       modifier = modifier.widthIn(max = DETAIL_MAX_WIDTH).nestedScroll(scrollBehavior.nestedScrollConnection),
+      containerColor = Color.Transparent,
+      contentColor = MaterialTheme.colorScheme.onBackground,
       topBar = {
         LargeFlexibleTopAppBar(
           title = { Text(title) },
           navigationIcon = { BackButton(onBack) },
           actions = { actions() },
+          colors = skyTopAppBarColors(),
           scrollBehavior = scrollBehavior,
         )
       },

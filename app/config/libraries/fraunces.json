@@ -1,0 +1,14 @@
+{
+  "uniqueId": "font:fraunces",
+  "name": "Fraunces",
+  "description": "The serif typeface of the headings.",
+  "website": "https://github.com/undercasetype/Fraunces",
+  "developers": [
+    {
+      "name": "The Fraunces Project Authors"
+    }
+  ],
+  "licenses": [
+    "OFL-1.1"
+  ]
+}

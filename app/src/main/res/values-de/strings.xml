@@ -244,6 +244,11 @@
     <string name="ignore_audio_focus_changes_summary">Weiterspielen, wenn andere Apps Audio abspielen oder ein Anruf eingeht</string>
     <string name="intro">Intro-Animation</string>
     <string name="intro_summary">Zeichnet das Logo beim Start der App</string>
+    <string name="atmosphere">Atmosphäre</string>
+    <string name="night_sky">Nachthimmel</string>
+    <string name="night_sky_summary">Ein Himmel hinter den Seiten, weiche Karten und Serifen-Überschriften</string>
+    <string name="moving_stars">Bewegte Sterne</string>
+    <string name="moving_stars_summary">Sterne funkeln und ziehen langsam</string>
     <string name="key_works">Freesound hat den Schlüssel akzeptiert</string>
     <string name="language">Sprache</string>
     <string name="language_system">System</string>

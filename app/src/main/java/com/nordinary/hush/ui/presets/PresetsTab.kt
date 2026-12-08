@@ -59,6 +59,7 @@ import com.nordinary.hush.ui.components.ConfirmDialog
 import com.nordinary.hush.ui.components.LocalSnackbarHostState
 import com.nordinary.hush.ui.components.TextInputDialog
 import com.nordinary.hush.ui.player.PlayerViewModel
+import com.nordinary.hush.ui.theme.glassOr
 import kotlinx.coroutines.launch
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
@@ -259,7 +260,8 @@ private fun PresetCard(
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
       )
     } else {
-      CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+      val flat = MaterialTheme.colorScheme.surfaceContainerHigh
+      CardDefaults.cardColors(containerColor = if (dragging) flat else glassOr(flat))
     },
     elevation = CardDefaults.cardElevation(defaultElevation = if (dragging) 6.dp else 0.dp),
     modifier = Modifier

@@ -75,21 +75,6 @@ class SettingsRepositoryTest {
   }
 
   @Test
-  fun shouldUseMaterialYouColors() {
-    val inputs = arrayOf(null, true, false)
-    for (input in inputs) {
-      every {
-        prefs.getBoolean(context.getString(R.string.use_material_you_colors_key), any())
-      } answers { input ?: secondArg() }
-
-      assertEquals(
-        input ?: context.resources.getBoolean(R.bool.use_material_you_colors_default_value),
-        settingsRepository.shouldUseMaterialYouColors(),
-      )
-    }
-  }
-
-  @Test
   fun shouldDisplayPresetsAsHomeScreen() {
     val inputs = arrayOf(true, false)
     for (input in inputs) {

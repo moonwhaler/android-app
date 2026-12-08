@@ -22,18 +22,24 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.nordinary.hush.R
+import com.nordinary.hush.ui.components.skyBackdrop
 
 /**
  * The full screen shown while an alarm rings: its time and label, with snooze and dismiss.
  */
 @Composable
 fun AlarmRinger(time: String, label: String?, onSnooze: () -> Unit, onDismiss: () -> Unit) {
-  Surface(Modifier.fillMaxSize()) {
+  Surface(
+    modifier = Modifier.fillMaxSize().skyBackdrop(),
+    color = Color.Transparent,
+    contentColor = MaterialTheme.colorScheme.onSurface,
+  ) {
     Column(
       Modifier.safeDrawingPadding().padding(24.dp),
       horizontalAlignment = Alignment.CenterHorizontally,

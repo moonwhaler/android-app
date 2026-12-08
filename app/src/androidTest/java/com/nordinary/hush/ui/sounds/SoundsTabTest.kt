@@ -3,12 +3,16 @@ package com.nordinary.hush.ui.sounds
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeRight
 import com.nordinary.hush.R
 import com.nordinary.hush.repository.SettingsRepository.HomeTab
 import com.nordinary.hush.testing.FakePlayback
@@ -68,6 +72,29 @@ class SoundsTabTest {
     launchHome(HomeTab.SOUNDS).use {
       composeRule.onNode(whiteNoise).performTouchInput { longClick() }
       composeRule.onNodeWithText(string(R.string.sound_noise_white_description)).assertExists()
+    }
+  }
+
+  @Test
+  fun slidingSidewaysOnAPlayingSoundChangesItsVolume() {
+    launchHome(HomeTab.SOUNDS).use {
+      composeRule.onNode(whiteNoise).performClick()
+      verify(timeout = 5000) { controller.playSound(WHITE_NOISE) }
+
+      composeRule.onNode(whiteNoise).performTouchInput { swipeRight() }
+      verify(timeout = 5000) { controller.setSoundVolume(WHITE_NOISE, more(FakePlayback.VOLUME)) }
+    }
+  }
+
+  @Test
+  fun searchOpensFromTheTopBarAndFiltersTheSounds() {
+    launchHome(HomeTab.SOUNDS).use {
+      composeRule.onNodeWithContentDescription(string(R.string.search_and_filter)).performClick()
+      composeRule.onNode(hasSetTextAction()).performTextInput(string(R.string.sound_noise_pink))
+      composeRule.waitUntil(5000) { composeRule.onAllNodes(whiteNoise).fetchSemanticsNodes().isEmpty() }
+
+      composeRule.onNodeWithContentDescription(string(R.string.close_search)).performClick()
+      composeRule.waitUntil(5000) { composeRule.onAllNodes(whiteNoise).fetchSemanticsNodes().isNotEmpty() }
     }
   }
 

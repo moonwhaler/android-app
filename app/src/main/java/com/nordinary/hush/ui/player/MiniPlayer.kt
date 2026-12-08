@@ -54,6 +54,8 @@ import com.nordinary.hush.R
 import com.nordinary.hush.engine.SoundPlayerManager
 import com.nordinary.hush.ui.components.LocalSnackbarHostState
 import com.nordinary.hush.ui.components.Moon
+import com.nordinary.hush.ui.components.barColor
+import com.nordinary.hush.ui.components.frosted
 import com.nordinary.hush.ui.theme.pillOr
 import kotlinx.coroutines.delay
 import kotlin.math.ceil
@@ -85,18 +87,18 @@ fun MiniPlayer(modifier: Modifier = Modifier, viewModel: PlayerViewModel = hiltV
     exit = shrinkVertically(tween(APPEAR_MILLIS)) + fadeOut(tween(APPEAR_MILLIS)),
     modifier = modifier,
   ) {
-    val container = pillOr(MaterialTheme.colorScheme.secondaryContainer)
+    val shape = RoundedCornerShape(28.dp)
     Surface(
       onClick = viewModel::openSheet,
-      shape = RoundedCornerShape(28.dp),
-      color = container,
-      modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp),
+      shape = shape,
+      color = barColor(MaterialTheme.colorScheme.secondaryContainer),
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp).frosted(shape),
     ) {
       Row(
         Modifier.padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        SoundIcons(sounds.take(3).map { it.info.iconRes }, container)
+        SoundIcons(sounds.take(3).map { it.info.iconRes }, pillOr(MaterialTheme.colorScheme.secondaryContainer))
         Column(Modifier.weight(1F).padding(horizontal = 12.dp)) {
           Text(
             text = presetName ?: stringResource(R.string.unsaved_preset),

@@ -12,11 +12,10 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -32,10 +31,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -70,22 +72,22 @@ fun SoundPlayer.State?.isActive(): Boolean {
 }
 
 /**
- * The volume after dragging [dragPx] sideways from [start] on an orb [orbWidthPx] wide: [DRAG_WIDTHS] orb widths
+ * The volume after dragging [dragPx] sideways from [start] on a tile [tileWidthPx] wide: [DRAG_WIDTHS] tile widths
  * cover the whole range.
  */
-internal fun draggedVolume(start: Float, dragPx: Float, orbWidthPx: Int): Float {
-  if (orbWidthPx <= 0) return start
-  return (start + dragPx / (orbWidthPx * DRAG_WIDTHS)).coerceIn(0F, 1F)
+internal fun draggedVolume(start: Float, dragPx: Float, tileWidthPx: Int): Float {
+  if (tileWidthPx <= 0) return start
+  return (start + dragPx / (tileWidthPx * DRAG_WIDTHS)).coerceIn(0F, 1F)
 }
 
 /**
- * A sound of the library as a round orb with its name below. Tapping toggles the sound, holding it opens
- * [onLongClick], and dragging sideways on a playing orb changes its volume, which shows in place of the name
- * meanwhile. A playing orb is lit: on the sky a halo grows with the volume and breathes, on a flat screen a ring
+ * A sound of the library as a rounded tile with its name below. Tapping toggles the sound, holding it opens
+ * [onLongClick], and dragging sideways on a playing tile changes its volume, which shows in place of the name
+ * meanwhile. A playing tile is lit: on the sky a glow grows with the volume and breathes, on a flat screen a ring
  * shows the volume.
  */
 @Composable
-fun SoundOrb(
+fun SoundTile(
   sound: SoundInfo,
   state: SoundPlayer.State?,
   volume: Float,
@@ -175,24 +177,20 @@ fun SoundOrb(
   ) {
     val sky = LocalSky.current
     val skyTime = LocalSkyTime.current
-    val glow = colors.primary
     Box(
       contentAlignment = Alignment.Center,
       modifier = Modifier
         .fillMaxWidth()
         .aspectRatio(1F)
         .drawBehind {
-          if (lit == 0F) return@drawBehind
-          if (sky !=
-            null
-          ) {
-            drawHalo(glow, lit, shownVolume, skyTime.floatValue)
-          } else {
-            drawVolumeRing(glow, lit, shownVolume)
+          when {
+            lit == 0F -> Unit
+            sky == null -> drawVolumeRing(colors.primary, lit, shownVolume)
+            else -> drawGlow(colors.primaryContainer, lit, shownVolume, skyTime.floatValue)
           }
         }
         .padding(if (sky == null) RING_SPACE else 0.dp)
-        .background(container, CircleShape),
+        .background(container, RoundedCornerShape(TILE_CORNER)),
     ) {
       if (state == SoundPlayer.State.BUFFERING) {
         LoadingIndicator(Modifier.size(36.dp))
@@ -238,34 +236,47 @@ fun SoundOrb(
 }
 
 /**
- * A glow around the orb that reaches further the louder the sound is and swells slowly with [skySeconds].
+ * A glow that starts in the tile's [color] at its edge and fades out, reaching further the louder the sound is and
+ * swelling slowly with [skySeconds].
  */
-private fun DrawScope.drawHalo(color: Color, lit: Float, volume: Float, skySeconds: Float) {
-  val orb = size.minDimension / 2
-  val breath = 1F + HALO_BREATH * sin(skySeconds * HALO_PACE)
-  val reach = orb * (HALO_MIN + HALO_RANGE * volume) * breath
-  drawCircle(
-    brush = Brush.radialGradient(
-      0F to color.copy(alpha = HALO_ALPHA * lit),
-      orb / reach to color.copy(alpha = HALO_ALPHA * lit),
-      1F to Color.Transparent,
-      center = center,
-      radius = reach,
-    ),
-    radius = reach,
-  )
+private fun DrawScope.drawGlow(color: Color, lit: Float, volume: Float, skySeconds: Float) {
+  val breath = 1F + GLOW_BREATH * sin(skySeconds * GLOW_PACE)
+  val reach = size.minDimension * (GLOW_MIN + GLOW_RANGE * volume) * breath
+  val corner = TILE_CORNER.toPx()
+  for (step in GLOW_LAYERS downTo 1) {
+    val grow = reach * step / GLOW_LAYERS
+    drawRoundRect(
+      color = color.copy(alpha = GLOW_LAYER_ALPHA * lit * (GLOW_LAYERS - step + 1) / GLOW_LAYERS),
+      topLeft = Offset(-grow, -grow),
+      size = Size(size.width + 2 * grow, size.height + 2 * grow),
+      cornerRadius = CornerRadius(corner + grow),
+    )
+  }
 }
 
 /**
- * The volume as an arc around the orb, for screens without a sky.
+ * The volume as a line around the tile, for screens without a sky.
  */
 private fun DrawScope.drawVolumeRing(color: Color, lit: Float, volume: Float) {
   val stroke = Stroke(width = RING_WIDTH.toPx(), cap = StrokeCap.Round)
   val inset = stroke.width / 2
-  val arcSize = Size(size.width - stroke.width, size.height - stroke.width)
-  val topLeft = Offset(inset, inset)
-  drawArc(color.copy(alpha = 0.2F * lit), 0F, 360F, useCenter = false, topLeft, arcSize, style = stroke)
-  drawArc(color.copy(alpha = lit), -90F, 360F * volume, useCenter = false, topLeft, arcSize, style = stroke)
+  val outline = Path().apply {
+    addRoundRect(
+      RoundRect(
+        inset,
+        inset,
+        size.width - inset,
+        size.height - inset,
+        CornerRadius(TILE_CORNER.toPx() + RING_SPACE.toPx()),
+      ),
+    )
+  }
+
+  drawPath(outline, color.copy(alpha = 0.2F * lit), style = stroke)
+  val measure = PathMeasure().apply { setPath(outline, forceClosed = false) }
+  val played = Path()
+  measure.getSegment(0F, measure.length * volume, played)
+  drawPath(played, color.copy(alpha = lit), style = stroke)
 }
 
 private fun Float.toStep(): Int = (this / VOLUME_STEP).roundToInt()
@@ -273,11 +284,13 @@ private fun Float.toStep(): Int = (this / VOLUME_STEP).roundToInt()
 private const val DRAG_WIDTHS = 2F
 private const val VOLUME_STEP = 0.1F
 private const val LIGHT_MILLIS = 500
-private const val HALO_ALPHA = 0.5F
-private const val HALO_MIN = 1.12F
-private const val HALO_RANGE = 0.4F
-private const val HALO_BREATH = 0.05F
-private const val HALO_PACE = 1.4F
+private const val GLOW_MIN = 0.08F
+private const val GLOW_RANGE = 0.22F
+private const val GLOW_BREATH = 0.08F
+private const val GLOW_PACE = 1.4F
+private const val GLOW_LAYERS = 12
+private const val GLOW_LAYER_ALPHA = 0.22F
+private val TILE_CORNER = 22.dp
 private val RING_WIDTH = 3.dp
 private val RING_SPACE = 6.dp
 private val BADGE_SIZE = 16.dp

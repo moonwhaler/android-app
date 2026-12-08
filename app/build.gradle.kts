@@ -136,6 +136,7 @@ dependencies {
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.serialization.json)
   implementation(libs.materialkolor)
+  implementation(libs.haze.blur)
   implementation(libs.reorderable)
   constraints {
     // mediarouter asks for appcompat 1.1.0 and recyclerview 1.1.0, which Google Maven no longer serves.

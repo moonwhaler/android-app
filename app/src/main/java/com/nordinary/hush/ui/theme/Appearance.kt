@@ -45,10 +45,12 @@ data class NightWindow(val enabled: Boolean, val startMinute: Int, val endMinute
 
 data class Appearance(
   val mode: ThemeMode = ThemeMode.SYSTEM,
-  val colorSource: ColorSource = ColorSource.Wallpaper,
+  val colorSource: ColorSource = ColorSource.Palette(HushPalette.NIGHT),
   val pureBlack: Boolean = false,
   val contrast: Contrast = Contrast.STANDARD,
   val nightWindow: NightWindow = NightWindow(enabled = false, startMinute = 21 * 60, endMinute = 7 * 60),
+  val atmosphere: Boolean = true,
+  val skyMotion: Boolean = true,
 ) {
   fun isDark(systemDark: Boolean, minuteOfDay: Int): Boolean {
     return when (mode) {

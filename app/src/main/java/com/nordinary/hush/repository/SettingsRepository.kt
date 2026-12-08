@@ -49,16 +49,6 @@ class SettingsRepository @Inject constructor(
   }
 
   /**
-   * Returns the current value of switch preference with key [R.string.use_material_you_colors_key].
-   */
-  fun shouldUseMaterialYouColors(): Boolean {
-    return prefs.getBoolean(
-      context.getString(R.string.use_material_you_colors_key),
-      context.resources.getBoolean(R.bool.use_material_you_colors_default_value),
-    )
-  }
-
-  /**
    * Returns the current value of switch preference with key [R.string.presets_as_home_screen_key].
    */
   fun shouldDisplayPresetsAsHomeScreen(): Boolean {
@@ -192,6 +182,8 @@ class SettingsRepository @Inject constructor(
         startMinute = prefs.getInt(KEY_NIGHT_START, default.nightWindow.startMinute),
         endMinute = prefs.getInt(KEY_NIGHT_END, default.nightWindow.endMinute),
       ),
+      atmosphere = prefs.getBoolean(KEY_ATMOSPHERE, default.atmosphere),
+      skyMotion = prefs.getBoolean(KEY_SKY_MOTION, default.skyMotion),
     )
   }
 
@@ -244,10 +236,18 @@ class SettingsRepository @Inject constructor(
     }
   }
 
+  fun setAtmosphere(enabled: Boolean) {
+    prefs.edit { putBoolean(KEY_ATMOSPHERE, enabled) }
+  }
+
+  fun setSkyMotion(enabled: Boolean) {
+    prefs.edit { putBoolean(KEY_SKY_MOTION, enabled) }
+  }
+
   private fun colorSource(): ColorSource {
     val palette = prefs.getString(KEY_PALETTE, null)
       ?.let { name -> HushPalette.entries.find { it.name == name } }
-      ?: HushPalette.MOSS
+      ?: HushPalette.NIGHT
 
     return when (prefs.getString(KEY_COLOR_SOURCE, null)) {
       COLOR_SOURCE_WALLPAPER -> ColorSource.Wallpaper
@@ -259,7 +259,7 @@ class SettingsRepository @Inject constructor(
         secondary = prefs.getInt(KEY_CUSTOM_SECONDARY, palette.seed),
       )
 
-      else -> if (shouldUseMaterialYouColors()) ColorSource.Wallpaper else ColorSource.Palette(HushPalette.MOSS)
+      else -> ColorSource.Palette(HushPalette.NIGHT)
     }
   }
 
@@ -418,6 +418,8 @@ class SettingsRepository @Inject constructor(
     private const val KEY_NIGHT_WINDOW = "night_window"
     private const val KEY_NIGHT_START = "night_window_start"
     private const val KEY_NIGHT_END = "night_window_end"
+    private const val KEY_ATMOSPHERE = "atmosphere"
+    private const val KEY_SKY_MOTION = "sky_motion"
     private const val KEY_START_TAB = "start_tab"
     private const val KEY_INTRO = "intro"
     private const val KEY_LAST_TAB = "last_tab"
@@ -439,6 +441,8 @@ class SettingsRepository @Inject constructor(
       KEY_NIGHT_WINDOW,
       KEY_NIGHT_START,
       KEY_NIGHT_END,
+      KEY_ATMOSPHERE,
+      KEY_SKY_MOTION,
     )
   }
 }

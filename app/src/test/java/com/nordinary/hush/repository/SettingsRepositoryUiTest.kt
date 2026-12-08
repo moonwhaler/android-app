@@ -36,17 +36,20 @@ class SettingsRepositoryUiTest {
   fun appearance_defaults() {
     val appearance = repository.appearance()
     assertEquals(ThemeMode.SYSTEM, appearance.mode)
-    assertEquals(ColorSource.Wallpaper, appearance.colorSource)
+    assertEquals(ColorSource.Palette(HushPalette.NIGHT), appearance.colorSource)
     assertEquals(Contrast.STANDARD, appearance.contrast)
+    assertEquals(true, appearance.atmosphere)
+    assertEquals(true, appearance.skyMotion)
   }
 
   @Test
-  fun appearance_followsTheMaterialYouSwitchUntilAColourSourceIsChosen() {
-    prefs.edit { putBoolean(context.getString(R.string.use_material_you_colors_key), false) }
-    assertEquals(ColorSource.Palette(HushPalette.MOSS), repository.appearance().colorSource)
+  fun atmosphere_roundTrip() = runTest {
+    repository.setAtmosphere(false)
+    repository.setSkyMotion(false)
 
-    repository.setColorSource(ColorSource.Wallpaper)
-    assertEquals(ColorSource.Wallpaper, repository.appearance().colorSource)
+    val appearance = repository.appearanceFlow().first()
+    assertEquals(false, appearance.atmosphere)
+    assertEquals(false, appearance.skyMotion)
   }
 
   @Test

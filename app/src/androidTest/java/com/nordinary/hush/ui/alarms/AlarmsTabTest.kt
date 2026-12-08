@@ -1,6 +1,7 @@
 package com.nordinary.hush.ui.alarms
 
 import android.Manifest
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -10,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.rule.GrantPermissionRule
 import com.nordinary.hush.R
 import com.nordinary.hush.models.Alarm
@@ -92,7 +94,9 @@ class AlarmsTabTest {
       composeRule.onNode(isToggleable()).performClick()
       composeRule.waitUntil(5000) { alarm(id)?.isEnabled == false }
 
-      composeRule.onNodeWithContentDescription(string(R.string.show_details)).performClick()
+      // the middle of the card is its time, which opens the time picker
+      composeRule.onNodeWithContentDescription(string(R.string.show_details))
+        .performTouchInput { click(percentOffset(0.5F, 0.85F)) }
       composeRule.onNodeWithText(string(R.string.add_label)).performClick()
       composeRule.onNode(hasSetTextAction()).performTextInput("Gym")
       composeRule.onNodeWithText(string(R.string.save)).performClick()

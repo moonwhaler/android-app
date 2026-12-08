@@ -12,7 +12,6 @@
   <string name="ignore_audio_focus_changes_key">ignore_audio_focus_changes</string>
   <string name="should_display_sound_icons_key">should_display_sound_icons</string>
   <string name="enable_media_buttons_key">enable_media_buttons</string>
-  <string name="use_material_you_colors_key">use_material_you_colors</string>
   <string name="alarm_snooze_length_key">alarm_snooze_length</string>
   <string name="alarm_ringer_max_duration_key">alarm_ringer_max_duration</string>
   <string name="alarm_gradually_increase_volume_key">alarm_gradually_increase_volume</string>

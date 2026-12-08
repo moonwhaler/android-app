@@ -59,6 +59,9 @@ class PlayerViewModel @Inject constructor(
   val stopAtMillis: StateFlow<Long?> = controller.getStopScheduleMillis()
     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
 
+  val stopStartMillis: StateFlow<Long?> = controller.getStopScheduleStartMillis()
+    .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
+
   private val library: StateFlow<List<SoundInfo>> = soundRepository.listInfo()
     .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
@@ -149,7 +152,7 @@ class PlayerViewModel @Inject constructor(
 
   fun extendStop(by: Duration) {
     val remaining = max((stopAtMillis.value ?: 0L) - System.currentTimeMillis(), 0L)
-    controller.scheduleStop(remaining + by.inWholeMilliseconds)
+    controller.scheduleStop(remaining + by.inWholeMilliseconds, extend = true)
   }
 
   fun clearStop() = controller.clearStopSchedule()

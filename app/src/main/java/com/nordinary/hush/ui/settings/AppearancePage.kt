@@ -178,6 +178,28 @@ internal fun AppearancePage(viewModel: SettingsViewModel) {
     }
   }
 
+  RowGroup(title = stringResource(R.string.atmosphere)) {
+    row {
+      SwitchRow(
+        title = stringResource(R.string.night_sky),
+        summary = stringResource(R.string.night_sky_summary),
+        checked = appearance.atmosphere,
+        onCheckedChange = viewModel::setAtmosphere,
+      )
+    }
+
+    if (appearance.atmosphere) {
+      row {
+        SwitchRow(
+          title = stringResource(R.string.moving_stars),
+          summary = stringResource(R.string.moving_stars_summary),
+          checked = appearance.skyMotion,
+          onCheckedChange = viewModel::setSkyMotion,
+        )
+      }
+    }
+  }
+
   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
     RowGroup(title = stringResource(R.string.language)) {
       row { LanguageRow() }

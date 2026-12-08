@@ -244,6 +244,11 @@
     <string name="ignore_audio_focus_changes_summary">Keep playing when other apps play audio or a call comes in</string>
     <string name="intro">Intro animation</string>
     <string name="intro_summary">Draws the logo when the app starts</string>
+    <string name="atmosphere">Atmosphere</string>
+    <string name="night_sky">Night sky</string>
+    <string name="night_sky_summary">A sky behind the screens, soft cards and serif headings</string>
+    <string name="moving_stars">Moving stars</string>
+    <string name="moving_stars_summary">Stars twinkle and drift slowly</string>
     <string name="key_works">Freesound accepted the key</string>
     <string name="language">Language</string>
     <string name="language_system">System</string>

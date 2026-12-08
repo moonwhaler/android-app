@@ -43,13 +43,16 @@ class SoundsViewModel @Inject constructor(
   val query = MutableStateFlow("")
   val source = MutableStateFlow(SourceFilter.ALL)
 
+  private val _searchOpen = MutableStateFlow(false)
+  val searchOpen: StateFlow<Boolean> = _searchOpen
+
   val soundStates: StateFlow<Map<String, SoundPlayer.State>> = playbackController.getSoundStates()
     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyMap())
 
   val soundVolumes: StateFlow<Map<String, Float>> = playbackController.getSoundVolumes()
     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyMap())
 
-  val isHintDismissed: StateFlow<Boolean> = settings.isLibraryHintDismissedFlow()
+  val isHintDismissed: StateFlow<Boolean> = settings.isSoundsHintDismissedFlow()
     .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
   val favourites: StateFlow<Set<String>> = settings.favouriteSoundsFlow()
@@ -83,7 +86,20 @@ class SoundsViewModel @Inject constructor(
 
   fun setCollapsed(key: String, collapsed: Boolean) = settings.setGroupCollapsed(key, collapsed)
 
-  fun dismissHint() = settings.dismissLibraryHint()
+  fun dismissHint() = settings.dismissSoundsHint()
+
+  fun openSearch() {
+    _searchOpen.value = true
+  }
+
+  /**
+   * Closes the search and shows all sounds again.
+   */
+  fun closeSearch() {
+    _searchOpen.value = false
+    query.value = ""
+    source.value = SourceFilter.ALL
+  }
 
   suspend fun presetsUsing(soundId: String): List<String> {
     return presetSoundRemover.presetsUsing(setOf(soundId)).map { it.name }

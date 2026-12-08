@@ -323,12 +323,12 @@ class SettingsRepository @Inject constructor(
     prefs.edit { putStringSet(KEY_COLLAPSED_GROUPS, if (collapsed) current + group else current - group) }
   }
 
-  fun isLibraryHintDismissedFlow(): Flow<Boolean> {
-    return prefs.keyFlow(KEY_LIBRARY_HINT_DISMISSED).map { prefs.getBoolean(KEY_LIBRARY_HINT_DISMISSED, false) }
+  fun isSoundsHintDismissedFlow(): Flow<Boolean> {
+    return prefs.keyFlow(KEY_SOUNDS_HINT_DISMISSED).map { prefs.getBoolean(KEY_SOUNDS_HINT_DISMISSED, false) }
   }
 
-  fun dismissLibraryHint() {
-    prefs.edit { putBoolean(KEY_LIBRARY_HINT_DISMISSED, true) }
+  fun dismissSoundsHint() {
+    prefs.edit { putBoolean(KEY_SOUNDS_HINT_DISMISSED, true) }
   }
 
   fun getSoundFadeInSeconds(): Int {
@@ -425,7 +425,7 @@ class SettingsRepository @Inject constructor(
     private const val KEY_LAST_TAB = "last_tab"
     private const val KEY_FAVOURITE_SOUNDS = "favourite_sounds"
     private const val KEY_COLLAPSED_GROUPS = "collapsed_sound_groups"
-    private const val KEY_LIBRARY_HINT_DISMISSED = "library_hint_dismissed"
+    private const val KEY_SOUNDS_HINT_DISMISSED = "sounds_hint_dismissed"
 
     private const val COLOR_SOURCE_WALLPAPER = "wallpaper"
     private const val COLOR_SOURCE_PALETTE = "palette"

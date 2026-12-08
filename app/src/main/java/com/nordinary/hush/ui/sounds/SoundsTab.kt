@@ -153,7 +153,7 @@ fun SoundsTab(
 
           if (!section.collapsed) {
             items(section.sounds, key = { "${section.key}-${it.id}" }) { sound ->
-              SoundOrb(
+              SoundTile(
                 sound = sound,
                 state = states[sound.id],
                 volume = volumes[sound.id] ?: 1F,

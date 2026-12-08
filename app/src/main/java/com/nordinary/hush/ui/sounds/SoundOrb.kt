@@ -175,20 +175,16 @@ fun SoundOrb(
   ) {
     val sky = LocalSky.current
     val skyTime = LocalSkyTime.current
-    val glow = colors.primary
     Box(
       contentAlignment = Alignment.Center,
       modifier = Modifier
         .fillMaxWidth()
         .aspectRatio(1F)
         .drawBehind {
-          if (lit == 0F) return@drawBehind
-          if (sky !=
-            null
-          ) {
-            drawHalo(glow, lit, shownVolume, skyTime.floatValue)
-          } else {
-            drawVolumeRing(glow, lit, shownVolume)
+          when {
+            lit == 0F -> Unit
+            sky == null -> drawVolumeRing(colors.primary, lit, shownVolume)
+            else -> drawHalo(colors.primaryContainer, lit, shownVolume, skyTime.floatValue)
           }
         }
         .padding(if (sky == null) RING_SPACE else 0.dp)
@@ -238,7 +234,8 @@ fun SoundOrb(
 }
 
 /**
- * A glow around the orb that reaches further the louder the sound is and swells slowly with [skySeconds].
+ * A glow that starts in the orb's [color] at its edge and fades out, reaching further the louder the sound is and
+ * swelling slowly with [skySeconds].
  */
 private fun DrawScope.drawHalo(color: Color, lit: Float, volume: Float, skySeconds: Float) {
   val orb = size.minDimension / 2
@@ -246,9 +243,8 @@ private fun DrawScope.drawHalo(color: Color, lit: Float, volume: Float, skySecon
   val reach = orb * (HALO_MIN + HALO_RANGE * volume) * breath
   drawCircle(
     brush = Brush.radialGradient(
-      0F to color.copy(alpha = HALO_ALPHA * lit),
-      orb / reach to color.copy(alpha = HALO_ALPHA * lit),
-      1F to Color.Transparent,
+      orb / reach to color.copy(alpha = lit),
+      1F to color.copy(alpha = 0F),
       center = center,
       radius = reach,
     ),
@@ -273,9 +269,8 @@ private fun Float.toStep(): Int = (this / VOLUME_STEP).roundToInt()
 private const val DRAG_WIDTHS = 2F
 private const val VOLUME_STEP = 0.1F
 private const val LIGHT_MILLIS = 500
-private const val HALO_ALPHA = 0.5F
-private const val HALO_MIN = 1.12F
-private const val HALO_RANGE = 0.4F
+private const val HALO_MIN = 1.15F
+private const val HALO_RANGE = 0.5F
 private const val HALO_BREATH = 0.05F
 private const val HALO_PACE = 1.4F
 private val RING_WIDTH = 3.dp

@@ -49,7 +49,11 @@ import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_MEDIUM_LOW
 import com.nordinary.hush.R
 import com.nordinary.hush.repository.SettingsRepository.HomeTab
 import com.nordinary.hush.ui.alarms.AlarmsTab
+import com.nordinary.hush.ui.components.LocalFrostSource
 import com.nordinary.hush.ui.components.LocalSnackbarHostState
+import com.nordinary.hush.ui.components.barColor
+import com.nordinary.hush.ui.components.fadeBottom
+import com.nordinary.hush.ui.components.frosted
 import com.nordinary.hush.ui.components.skyBackdrop
 import com.nordinary.hush.ui.player.MiniPlayer
 import com.nordinary.hush.ui.player.PlayerPanel
@@ -57,8 +61,9 @@ import com.nordinary.hush.ui.presets.PresetsTab
 import com.nordinary.hush.ui.sounds.SoundActions
 import com.nordinary.hush.ui.sounds.SoundsSearchAction
 import com.nordinary.hush.ui.sounds.SoundsTab
-import com.nordinary.hush.ui.theme.pillOr
 import com.nordinary.hush.ui.theme.skyTopAppBarColors
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import java.time.LocalTime
 
 private enum class TabItem(
@@ -93,6 +98,8 @@ fun HomeScreen(
   val sizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
   val wide = sizeClass.isWidthAtLeastBreakpoint(WIDTH_DP_EXPANDED_LOWER_BOUND)
   val rail = sizeClass.isWidthAtLeastBreakpoint(WIDTH_DP_MEDIUM_LOWER_BOUND)
+  val title = if (tab == HomeTab.SOUNDS) greetingRes(LocalTime.now().hour) else current.label
+  val frostSource = rememberHazeState()
   Row(Modifier.fillMaxSize().skyBackdrop()) {
     if (rail) {
       NavigationRail(containerColor = Color.Transparent) {
@@ -114,19 +121,7 @@ fun HomeScreen(
       contentColor = MaterialTheme.colorScheme.onBackground,
       topBar = {
         TopAppBar(
-          title = {
-            Text(
-              stringResource(
-                if (tab ==
-                  HomeTab.SOUNDS
-                ) {
-                  greetingRes(LocalTime.now().hour)
-                } else {
-                  current.label
-                },
-              ),
-            )
-          },
+          title = { Text(stringResource(title)) },
           actions = {
             if (tab == HomeTab.SOUNDS) SoundsSearchAction()
             IconButton(onClick = onOpenSettings) {
@@ -143,15 +138,23 @@ fun HomeScreen(
         )
       },
       bottomBar = {
-        Column(Modifier.windowInsetsPadding(WindowInsets.navigationBars)) {
-          if (!wide) MiniPlayer()
-          if (!rail) TabsPill(selected = tab, onSelect = onTabChange)
+        CompositionLocalProvider(LocalFrostSource provides frostSource) {
+          Column(Modifier.windowInsetsPadding(WindowInsets.navigationBars)) {
+            if (!wide) MiniPlayer()
+            if (!rail) TabsPill(selected = tab, onSelect = onTabChange)
+          }
         }
       },
     ) { padding ->
-      // Lists end at the clear top bar and scroll on below the floating bars.
+      // Lists end at the clear top bar, scroll on below the floating bars and fade out there.
       val below = PaddingValues(bottom = padding.calculateBottomPadding())
-      Box(Modifier.padding(top = padding.calculateTopPadding()).clipToBounds()) {
+      Box(
+        Modifier
+          .padding(top = padding.calculateTopPadding())
+          .clipToBounds()
+          .fadeBottom(below.calculateBottomPadding())
+          .hazeSource(frostSource),
+      ) {
         when (tab) {
           HomeTab.SOUNDS -> SoundsTab(soundActions, contentPadding = below)
           HomeTab.PRESETS -> PresetsTab(contentPadding = below)
@@ -171,8 +174,8 @@ fun HomeScreen(
 private fun TabsPill(selected: HomeTab, onSelect: (HomeTab) -> Unit) {
   Surface(
     shape = CircleShape,
-    color = pillOr(MaterialTheme.colorScheme.surfaceContainer),
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
+    color = barColor(MaterialTheme.colorScheme.surfaceContainer),
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp).frosted(CircleShape),
   ) {
     Row(Modifier.padding(6.dp).selectableGroup()) {
       TabItem.entries.forEach { item ->

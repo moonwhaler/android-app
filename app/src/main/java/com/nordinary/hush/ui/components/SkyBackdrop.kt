@@ -11,6 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
@@ -60,19 +62,33 @@ fun Modifier.skyBackdrop(): Modifier {
     .drawBehind {
       drawRect(Brush.verticalGradient(listOf(sky.top, sky.bottom)))
       if (!sky.star.isSpecified) return@drawBehind
-      val seconds = time.floatValue
-      stars.forEach { star ->
-        val x = (star.x + seconds * DRIFT_PER_SECOND).mod(1F) * windowWidth - windowX
-        if (x < 0F || x > size.width) return@forEach
-        val twinkle = 0.55F + 0.45F * sin(seconds * star.pace + star.phase)
-        drawCircle(
-          color = sky.star,
-          radius = star.radius * density,
-          center = Offset(x, star.y * size.height),
-          alpha = twinkle * (1F - star.y) * STAR_ALPHA,
-        )
-      }
+      drawStars(stars, time.floatValue, windowX, windowWidth, sky.star)
     }
+}
+
+/**
+ * Draws [stars] at their place in a window [windowWidth] wide after [seconds] of twinkling and drifting, in a layer
+ * that starts at [windowX]. [alpha] scales their brightness.
+ */
+internal fun DrawScope.drawStars(
+  stars: List<Star>,
+  seconds: Float,
+  windowX: Float,
+  windowWidth: Int,
+  color: Color,
+  alpha: Float = 1F,
+) {
+  stars.forEach { star ->
+    val x = (star.x + seconds * DRIFT_PER_SECOND).mod(1F) * windowWidth - windowX
+    if (x < 0F || x > size.width) return@forEach
+    val twinkle = 0.55F + 0.45F * sin(seconds * star.pace + star.phase)
+    drawCircle(
+      color = color,
+      radius = star.radius * density,
+      center = Offset(x, star.y * size.height),
+      alpha = twinkle * (1F - star.y) * STAR_ALPHA * alpha,
+    )
+  }
 }
 
 private const val STAR_COUNT = 70

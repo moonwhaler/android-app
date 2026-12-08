@@ -3,6 +3,10 @@ package com.nordinary.hush.ui.player
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -87,6 +91,17 @@ class PlayerSheetTest {
         .fetchSemanticsNodes()
       assertTrue(sliders.isNotEmpty())
       sliders.forEach { assertTrue(it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().isNotEmpty()) }
+    }
+  }
+
+  @Test
+  fun moonSceneShowsTheMixAndPausesIt() {
+    launchHome(HomeTab.SOUNDS).use {
+      openSheet()
+      val inScene = hasAnyAncestor(hasTestTag(PLAYER_SCENE_TAG))
+      composeRule.onNode(hasText(string(R.string.unsaved_preset)) and inScene).assertExists()
+      composeRule.onNode(hasContentDescription(string(R.string.pause)) and inScene).performClick()
+      verify(timeout = 5000) { controller.pause() }
     }
   }
 

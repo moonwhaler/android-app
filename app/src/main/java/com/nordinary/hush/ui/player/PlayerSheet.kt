@@ -1,20 +1,26 @@
 package com.nordinary.hush.ui.player
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
@@ -37,13 +43,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -52,14 +62,21 @@ import com.nordinary.hush.engine.SoundPlayerManager
 import com.nordinary.hush.models.SoundInfo
 import com.nordinary.hush.models.getString
 import com.nordinary.hush.ui.components.ActionRow
+import com.nordinary.hush.ui.components.Moon
 import com.nordinary.hush.ui.components.RowGroup
 import com.nordinary.hush.ui.components.RowGroupDefaults
 import com.nordinary.hush.ui.components.TextInputDialog
 import com.nordinary.hush.ui.components.rememberExpandedSheetState
 import com.nordinary.hush.ui.components.rememberSliderState
+import com.nordinary.hush.ui.components.skyBackdrop
+import com.nordinary.hush.ui.components.windDown
 import com.nordinary.hush.ui.sounds.SoundInfoSheet
+import com.nordinary.hush.ui.theme.LocalSky
+import com.nordinary.hush.ui.theme.LocalSkyTime
+import com.nordinary.hush.ui.theme.glassOr
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import kotlin.math.sin
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 
@@ -68,17 +85,22 @@ import kotlin.time.Duration.Companion.minutes
  */
 @Composable
 internal fun PlayerSheet(viewModel: PlayerViewModel, remainingMillis: Long?, onDismiss: () -> Unit) {
+  val sky = LocalSky.current
   ModalBottomSheet(
     onDismissRequest = onDismiss,
     sheetState = rememberExpandedSheetState(),
+    containerColor = sky?.top ?: BottomSheetDefaults.ContainerColor,
+    contentWindowInsets = { WindowInsets.safeDrawing.only(WindowInsetsSides.Top) },
   ) {
-    PlayerContent(viewModel, remainingMillis, Modifier.navigationBarsPadding())
+    Box(if (sky == null) Modifier else Modifier.skyBackdrop().windDown(stars = false)) {
+      PlayerContent(viewModel, remainingMillis, Modifier.navigationBarsPadding())
+    }
   }
 }
 
 /**
- * The playing mix: playback controls, main volume, each sound's volume with mute and remove, the sleep timer, the
- * output device, a random mix and saving the mix as a preset.
+ * The playing mix: a moon with the mix's name and the playback controls, main volume, each sound's volume with mute
+ * and remove, the sleep timer, the output device, a random mix and saving the mix as a preset.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -88,6 +110,8 @@ internal fun PlayerContent(viewModel: PlayerViewModel, remainingMillis: Long?, m
   val sounds by viewModel.sounds.collectAsStateWithLifecycle()
   val presetName by viewModel.presetName.collectAsStateWithLifecycle()
   val editedPreset by viewModel.editedPreset.collectAsStateWithLifecycle()
+  val stopAt by viewModel.stopAtMillis.collectAsStateWithLifecycle()
+  val stopStart by viewModel.stopStartMillis.collectAsStateWithLifecycle()
   val context = LocalContext.current
   val haptics = LocalHapticFeedback.current
   val scope = rememberCoroutineScope()
@@ -96,48 +120,29 @@ internal fun PlayerContent(viewModel: PlayerViewModel, remainingMillis: Long?, m
   var customTimer by rememberSaveable { mutableStateOf(false) }
   var presetNames by remember { mutableStateOf<Set<String>?>(null) }
   var infoSound by remember { mutableStateOf<SoundInfo?>(null) }
+  val rowColor = glassOr(RowGroupDefaults.sheetRowColor)
 
   Column(
     modifier
       .verticalScroll(rememberScrollState())
       .padding(bottom = 16.dp),
   ) {
-    Row(Modifier.padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
-      Column(Modifier.weight(1F)) {
-        Text(
-          text = editedPreset?.name ?: presetName ?: stringResource(R.string.unsaved_preset),
-          style = MaterialTheme.typography.headlineSmall,
-          maxLines = 2,
-          overflow = TextOverflow.Ellipsis,
-        )
-
-        Text(
-          text = playerStatus(state, sounds.size, remainingMillis),
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-      }
-
-      FilledTonalIconButton(onClick = viewModel::stop) {
-        Icon(painterResource(R.drawable.sym_stop_fill), contentDescription = stringResource(R.string.stop))
-      }
-
-      Spacer(Modifier.width(8.dp))
-      FilledIconButton(
-        onClick = {
-          haptics.performHapticFeedback(if (playing) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
-          viewModel.togglePlayback()
-        },
-        shapes = IconButtonDefaults.shapes(),
-        modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()),
-      ) {
-        Icon(
-          painterResource(if (playing) R.drawable.sym_pause_fill else R.drawable.sym_play_arrow_fill),
-          contentDescription = stringResource(if (playing) R.string.pause else R.string.play),
-          modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
-        )
-      }
-    }
+    val stopAtMillis = stopAt
+    PlayerScene(
+      name = editedPreset?.name ?: presetName ?: stringResource(R.string.unsaved_preset),
+      status = playerStatus(state, sounds.size, remainingMillis),
+      playing = playing,
+      lit = if (remainingMillis != null && stopAtMillis != null) {
+        remainingShare(stopStart, stopAtMillis, remainingMillis)
+      } else {
+        1F
+      },
+      onStop = viewModel::stop,
+      onTogglePlayback = {
+        haptics.performHapticFeedback(if (playing) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
+        viewModel.togglePlayback()
+      },
+    )
 
     VolumeRow(
       label = stringResource(R.string.main_volume),
@@ -147,7 +152,7 @@ internal fun PlayerContent(viewModel: PlayerViewModel, remainingMillis: Long?, m
       modifier = Modifier.padding(start = 12.dp, end = 24.dp, top = 16.dp),
     )
 
-    RowGroup(title = stringResource(R.string.sounds), rowColor = RowGroupDefaults.sheetRowColor) {
+    RowGroup(title = stringResource(R.string.sounds), rowColor = rowColor) {
       sounds.forEach { sound ->
         row {
           val name = context.getString(sound.info.name)
@@ -175,7 +180,7 @@ internal fun PlayerContent(viewModel: PlayerViewModel, remainingMillis: Long?, m
       }
     }
 
-    RowGroup(title = stringResource(R.string.sleep_timer), rowColor = RowGroupDefaults.sheetRowColor) {
+    RowGroup(title = stringResource(R.string.sleep_timer), rowColor = rowColor) {
       row {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) {
           if (remainingMillis != null) {
@@ -209,7 +214,7 @@ internal fun PlayerContent(viewModel: PlayerViewModel, remainingMillis: Long?, m
       }
     }
 
-    RowGroup(title = stringResource(R.string.output), rowColor = RowGroupDefaults.sheetRowColor) {
+    RowGroup(title = stringResource(R.string.output), rowColor = rowColor) {
       row {
         ActionRow(
           title = output.name ?: stringResource(R.string.output_this_phone),
@@ -273,6 +278,100 @@ internal fun PlayerContent(viewModel: PlayerViewModel, remainingMillis: Long?, m
     )
   }
 }
+
+/**
+ * The moon above the mix's [name] and [status], with the stop and play buttons below. The [lit] share of the moon
+ * shows, and on the sky it glows while [playing].
+ */
+@Composable
+private fun PlayerScene(
+  name: String,
+  status: String,
+  playing: Boolean,
+  lit: Float,
+  onStop: () -> Unit,
+  onTogglePlayback: () -> Unit,
+) {
+  val moon = MaterialTheme.colorScheme.primary
+  val glows = playing && LocalSky.current != null
+  val skyTime = LocalSkyTime.current
+  Column(
+    horizontalAlignment = Alignment.CenterHorizontally,
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).testTag(PLAYER_SCENE_TAG),
+  ) {
+    Moon(
+      lit = lit,
+      color = moon.copy(alpha = if (playing) 1F else MOON_PAUSED_ALPHA),
+      modifier = Modifier
+        .padding(MOON_GLOW_SPACE)
+        .size(MOON_SIZE)
+        .drawBehind {
+          val radius = size.minDimension / 2
+          if (glows) {
+            val reach = radius * (MOON_GLOW_REACH + MOON_GLOW_BREATH * sin(skyTime.floatValue * MOON_GLOW_PACE))
+            drawCircle(
+              brush = Brush.radialGradient(
+                radius / reach to moon.copy(alpha = MOON_GLOW_ALPHA),
+                1F to moon.copy(alpha = 0F),
+                radius = reach,
+              ),
+              radius = reach,
+            )
+          }
+
+          drawCircle(moon.copy(alpha = MOON_SHADE_ALPHA), radius)
+        },
+    )
+
+    Text(
+      text = name,
+      style = MaterialTheme.typography.headlineSmall,
+      textAlign = TextAlign.Center,
+      maxLines = 2,
+      overflow = TextOverflow.Ellipsis,
+    )
+
+    Text(
+      text = status,
+      style = MaterialTheme.typography.bodyMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      textAlign = TextAlign.Center,
+    )
+
+    Row(
+      Modifier.padding(top = 16.dp),
+      horizontalArrangement = Arrangement.spacedBy(16.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      FilledTonalIconButton(onClick = onStop) {
+        Icon(painterResource(R.drawable.sym_stop_fill), contentDescription = stringResource(R.string.stop))
+      }
+
+      FilledIconButton(
+        onClick = onTogglePlayback,
+        shapes = IconButtonDefaults.shapes(),
+        modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()),
+      ) {
+        Icon(
+          painterResource(if (playing) R.drawable.sym_pause_fill else R.drawable.sym_play_arrow_fill),
+          contentDescription = stringResource(if (playing) R.string.pause else R.string.play),
+          modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
+        )
+      }
+    }
+  }
+}
+
+internal const val PLAYER_SCENE_TAG = "playerScene"
+
+private val MOON_SIZE = 120.dp
+private val MOON_GLOW_SPACE = 28.dp
+private const val MOON_PAUSED_ALPHA = 0.5F
+private const val MOON_SHADE_ALPHA = 0.12F
+private const val MOON_GLOW_ALPHA = 0.35F
+private const val MOON_GLOW_REACH = 1.4F
+private const val MOON_GLOW_BREATH = 0.06F
+private const val MOON_GLOW_PACE = 0.9F
 
 @Composable
 private fun VolumeRow(

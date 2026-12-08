@@ -10,12 +10,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -57,9 +55,11 @@ import com.nordinary.hush.ui.player.MiniPlayer
 import com.nordinary.hush.ui.player.PlayerPanel
 import com.nordinary.hush.ui.presets.PresetsTab
 import com.nordinary.hush.ui.sounds.SoundActions
+import com.nordinary.hush.ui.sounds.SoundsSearchAction
 import com.nordinary.hush.ui.sounds.SoundsTab
 import com.nordinary.hush.ui.theme.pillOr
 import com.nordinary.hush.ui.theme.skyTopAppBarColors
+import java.time.LocalTime
 
 private enum class TabItem(
   val tab: HomeTab,
@@ -114,8 +114,21 @@ fun HomeScreen(
       contentColor = MaterialTheme.colorScheme.onBackground,
       topBar = {
         TopAppBar(
-          title = { Text(stringResource(current.label)) },
+          title = {
+            Text(
+              stringResource(
+                if (tab ==
+                  HomeTab.SOUNDS
+                ) {
+                  greetingRes(LocalTime.now().hour)
+                } else {
+                  current.label
+                },
+              ),
+            )
+          },
           actions = {
+            if (tab == HomeTab.SOUNDS) SoundsSearchAction()
             IconButton(onClick = onOpenSettings) {
               Icon(painterResource(R.drawable.sym_settings), contentDescription = stringResource(R.string.settings))
             }
@@ -130,7 +143,7 @@ fun HomeScreen(
         )
       },
       bottomBar = {
-        Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))) {
+        Column(Modifier.windowInsetsPadding(WindowInsets.navigationBars)) {
           if (!wide) MiniPlayer()
           if (!rail) TabsPill(selected = tab, onSelect = onTabChange)
         }

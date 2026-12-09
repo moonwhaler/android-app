@@ -66,7 +66,7 @@
     <string name="alarms">Alarms</string>
     <string name="alarm_switch">Alarm at %1$s</string>
     <string name="add_alarm">Add alarm</string>
-    <string name="no_alarms">No alarms</string>
+    <string name="no_alarms">No alarms yet</string>
     <string name="alarm_permission_rationale_title">Allow Hush to schedule alarms</string>
     <string name="alarm_permission_rationale_description">Alarms ring at their set time only with the Alarms &amp; reminders permission. Turn it on for Hush in the system settings.</string>
     <string name="alarm_post_notifications_permission_denied">Alarms ring only when Hush may show notifications</string>
@@ -87,7 +87,7 @@
     <string name="notification_channel_missed_alarms__name">Missed alarms</string>
     <string name="notification_channel_missed_alarms__description">Notifications shown on silencing scheduled alarms after the reminder duration has elapsed.</string>
     <string name="alarm_missed">Alarm missed</string>
-    <string name="no_presets">No presets</string>
+    <string name="no_presets">No presets yet</string>
     <string name="main_volume">Main volume</string>
     <string name="alarm_gradually_increase_volume">Gradually increase alarm volume</string>
     <string name="search_preset">Search presets</string>

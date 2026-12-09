@@ -66,7 +66,7 @@
     <string name="alarms">Wecker</string>
     <string name="alarm_switch">Wecker um %1$s</string>
     <string name="add_alarm">Wecker hinzufügen</string>
-    <string name="no_alarms">Keine Wecker</string>
+    <string name="no_alarms">Noch keine Wecker</string>
     <string name="alarm_permission_rationale_title">Hush erlauben, Wecker zu planen</string>
     <string name="alarm_permission_rationale_description">Wecker klingeln nur mit der Berechtigung „Wecker und Erinnerungen“ zur eingestellten Zeit. Aktiviere sie für Hush in den Systemeinstellungen.</string>
     <string name="alarm_post_notifications_permission_denied">Wecker klingeln nur, wenn Hush Benachrichtigungen anzeigen darf</string>
@@ -87,7 +87,7 @@
     <string name="notification_channel_missed_alarms__name">Verpasste Wecker</string>
     <string name="notification_channel_missed_alarms__description">Benachrichtigungen, wenn ein geplanter Wecker nach Ablauf der Klingeldauer verstummt.</string>
     <string name="alarm_missed">Wecker verpasst</string>
-    <string name="no_presets">Keine Mixe</string>
+    <string name="no_presets">Noch keine Mixe</string>
     <string name="main_volume">Gesamtlautstärke</string>
     <string name="alarm_gradually_increase_volume">Weckerlautstärke langsam erhöhen</string>
     <string name="search_preset">Mixe durchsuchen</string>

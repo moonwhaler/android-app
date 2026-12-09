@@ -61,11 +61,11 @@ import com.nordinary.hush.R
 import com.nordinary.hush.engine.SoundPlayer
 import com.nordinary.hush.models.SoundInfo
 import com.nordinary.hush.models.getString
+import com.nordinary.hush.ui.components.drawGlow
 import com.nordinary.hush.ui.theme.LocalSky
 import com.nordinary.hush.ui.theme.LocalSkyTime
 import com.nordinary.hush.ui.theme.glassOr
 import kotlin.math.roundToInt
-import kotlin.math.sin
 
 fun SoundPlayer.State?.isActive(): Boolean {
   return this != null && this != SoundPlayer.State.STOPPED && this != SoundPlayer.State.STOPPING
@@ -185,8 +185,16 @@ fun SoundTile(
         .drawBehind {
           when {
             lit == 0F -> Unit
+
             sky == null -> drawVolumeRing(colors.primary, lit, shownVolume)
-            else -> drawGlow(colors.primaryContainer, lit, shownVolume, skyTime.floatValue)
+
+            else -> drawGlow(
+              color = colors.primaryContainer,
+              lit = lit,
+              reach = size.minDimension * (GLOW_MIN + GLOW_RANGE * shownVolume),
+              corner = TILE_CORNER.toPx(),
+              skySeconds = skyTime.floatValue,
+            )
           }
         }
         .padding(if (sky == null) RING_SPACE else 0.dp)
@@ -236,25 +244,6 @@ fun SoundTile(
 }
 
 /**
- * A glow that starts in the tile's [color] at its edge and fades out, reaching further the louder the sound is and
- * swelling slowly with [skySeconds].
- */
-private fun DrawScope.drawGlow(color: Color, lit: Float, volume: Float, skySeconds: Float) {
-  val breath = 1F + GLOW_BREATH * sin(skySeconds * GLOW_PACE)
-  val reach = size.minDimension * (GLOW_MIN + GLOW_RANGE * volume) * breath
-  val corner = TILE_CORNER.toPx()
-  for (step in GLOW_LAYERS downTo 1) {
-    val grow = reach * step / GLOW_LAYERS
-    drawRoundRect(
-      color = color.copy(alpha = GLOW_LAYER_ALPHA * lit * (GLOW_LAYERS - step + 1) / GLOW_LAYERS),
-      topLeft = Offset(-grow, -grow),
-      size = Size(size.width + 2 * grow, size.height + 2 * grow),
-      cornerRadius = CornerRadius(corner + grow),
-    )
-  }
-}
-
-/**
  * The volume as a line around the tile, for screens without a sky.
  */
 private fun DrawScope.drawVolumeRing(color: Color, lit: Float, volume: Float) {
@@ -286,10 +275,6 @@ private const val VOLUME_STEP = 0.1F
 private const val LIGHT_MILLIS = 500
 private const val GLOW_MIN = 0.08F
 private const val GLOW_RANGE = 0.22F
-private const val GLOW_BREATH = 0.08F
-private const val GLOW_PACE = 1.4F
-private const val GLOW_LAYERS = 12
-private const val GLOW_LAYER_ALPHA = 0.22F
 private val TILE_CORNER = 22.dp
 private val RING_WIDTH = 3.dp
 private val RING_SPACE = 6.dp

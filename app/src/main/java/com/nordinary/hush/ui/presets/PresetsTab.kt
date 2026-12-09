@@ -2,6 +2,8 @@ package com.nordinary.hush.ui.presets
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -36,6 +37,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -58,7 +62,12 @@ import com.nordinary.hush.models.SoundInfo
 import com.nordinary.hush.ui.components.ConfirmDialog
 import com.nordinary.hush.ui.components.LocalSnackbarHostState
 import com.nordinary.hush.ui.components.TextInputDialog
+import com.nordinary.hush.ui.components.drawGlow
+import com.nordinary.hush.ui.components.drawStars
+import com.nordinary.hush.ui.components.starField
 import com.nordinary.hush.ui.player.PlayerViewModel
+import com.nordinary.hush.ui.theme.LocalSky
+import com.nordinary.hush.ui.theme.LocalSkyTime
 import com.nordinary.hush.ui.theme.glassOr
 import kotlinx.coroutines.launch
 import sh.calvin.reorderable.ReorderableItem
@@ -122,7 +131,7 @@ fun PresetsTab(
       top = contentPadding.calculateTopPadding() + 8.dp,
       bottom = contentPadding.calculateBottomPadding() + 16.dp,
     ),
-    verticalArrangement = Arrangement.spacedBy(10.dp),
+    verticalArrangement = Arrangement.spacedBy(14.dp),
     modifier = modifier.fillMaxSize(),
   ) {
     items(items, key = { it.preset.id }) { item ->
@@ -137,6 +146,7 @@ fun PresetsTab(
             state == SoundPlayerManager.State.PLAYING -> stringResource(R.string.playing)
             else -> stringResource(R.string.paused)
           },
+          playing = active && state == SoundPlayerManager.State.PLAYING,
           dragging = dragging,
           hasAppShortcut = preset.id in appShortcutIds,
           onClick = {
@@ -237,10 +247,15 @@ private enum class PresetAction(@StringRes val label: Int, @DrawableRes val icon
   DELETE(R.string.delete, R.drawable.sym_delete),
 }
 
+/**
+ * A preset as a card. On a tinted sky the card shows a small sky of its own in the colours of [mixSkyColors], faint
+ * until the preset is [active], and glows while it is [playing].
+ */
 @Composable
 private fun PresetCard(
   item: PresetsViewModel.PresetItem,
   active: Boolean,
+  playing: Boolean,
   status: String?,
   dragging: Boolean,
   hasAppShortcut: Boolean,
@@ -251,21 +266,32 @@ private fun PresetCard(
 ) {
   val moveUp = stringResource(R.string.move_up)
   val moveDown = stringResource(R.string.move_down)
+  val colors = MaterialTheme.colorScheme
+  val sky = LocalSky.current?.takeIf { it.tinted && !dragging }
+  val mixSky = remember(item.sounds, sky?.dark) {
+    if (sky == null) emptyList() else mixSkyColors(item.sounds.map { it.group }, sky.dark)
+  }
+
+  val stars = remember(item.preset.id) { starField(MIX_STARS, item.preset.id.hashCode().toLong()) }
+  val skyTime = LocalSkyTime.current
+  val glow by animateFloatAsState(if (playing && sky != null) 1F else 0F, tween(GLOW_FADE_MILLIS))
   Card(
     onClick = onClick,
-    shape = RoundedCornerShape(24.dp),
-    colors = if (active) {
-      CardDefaults.cardColors(
-        containerColor = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-      )
-    } else {
-      val flat = MaterialTheme.colorScheme.surfaceContainerHigh
-      CardDefaults.cardColors(containerColor = if (dragging) flat else glassOr(flat))
+    shape = RoundedCornerShape(CARD_CORNER),
+    colors = when {
+      sky != null && active -> CardDefaults.cardColors(containerColor = sky.pill, contentColor = colors.onSurface)
+      active -> CardDefaults.cardColors(colors.primaryContainer, colors.onPrimaryContainer)
+      dragging -> CardDefaults.cardColors(containerColor = colors.surfaceContainerHigh)
+      else -> CardDefaults.cardColors(containerColor = glassOr(colors.surfaceContainerHigh))
     },
     elevation = CardDefaults.cardElevation(defaultElevation = if (dragging) 6.dp else 0.dp),
     modifier = Modifier
       .fillMaxWidth()
+      .drawBehind {
+        if (glow > 0F) {
+          drawGlow(colors.primaryContainer, glow, CARD_GLOW.toPx(), CARD_CORNER.toPx(), skyTime.floatValue)
+        }
+      }
       .semantics {
         customActions = listOf(
           CustomAccessibilityAction(moveUp) {
@@ -280,27 +306,28 @@ private fun PresetCard(
       },
   ) {
     Row(
-      Modifier.padding(start = 20.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
+      Modifier
+        .drawBehind {
+          if (mixSky.isEmpty() || sky == null) return@drawBehind
+          drawRect(Brush.horizontalGradient(mixSky), alpha = if (active) 1F else MIX_SKY_REST)
+          if (sky.dark) drawStars(stars, 0F, 0F, size.width.toInt(), Color.White, if (active) 1F else MIX_SKY_REST)
+        }
+        .padding(start = 20.dp, end = 4.dp, top = 16.dp, bottom = 16.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Column(Modifier.weight(1F)) {
         Text(
           text = item.preset.name,
-          style = MaterialTheme.typography.titleMedium,
+          style = MaterialTheme.typography.titleLarge,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
         )
 
-        Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-          SoundIcons(item.sounds, active)
-          if (status != null) {
-            Text(
-              text = status,
-              style = MaterialTheme.typography.labelLarge,
-              modifier = Modifier.padding(start = 12.dp),
-            )
-          }
+        if (status != null) {
+          Text(text = status, style = MaterialTheme.typography.labelLarge, color = colors.primary)
         }
+
+        SoundIcons(item.sounds, active, Modifier.padding(top = 10.dp))
       }
 
       PresetMenu(item.preset.name, hasAppShortcut, onAction)
@@ -310,12 +337,23 @@ private fun PresetCard(
 }
 
 @Composable
-private fun SoundIcons(sounds: List<SoundInfo>, active: Boolean) {
+private fun SoundIcons(sounds: List<SoundInfo>, active: Boolean, modifier: Modifier = Modifier) {
   val shown = if (sounds.size > MAX_ICONS) sounds.take(MAX_ICONS - 1) else sounds
-  val container = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer
-  Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+  val colors = MaterialTheme.colorScheme
+  val container = when {
+    LocalSky.current?.tinted == true -> colors.onSurface.copy(
+      alpha = if (active) ICON_ACTIVE_ALPHA else ICON_REST_ALPHA,
+    )
+
+    active -> colors.primary
+
+    else -> colors.secondaryContainer
+  }
+
+  val shape = RoundedCornerShape(8.dp)
+  Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
     shown.forEach { sound ->
-      Surface(shape = CircleShape, color = container, modifier = Modifier.size(32.dp)) {
+      Surface(shape = shape, color = container, modifier = Modifier.size(ICON_SIZE)) {
         Box(contentAlignment = Alignment.Center) {
           Icon(painterResource(sound.iconRes), contentDescription = null, modifier = Modifier.size(18.dp))
         }
@@ -323,7 +361,7 @@ private fun SoundIcons(sounds: List<SoundInfo>, active: Boolean) {
     }
 
     if (sounds.size > shown.size) {
-      Surface(shape = CircleShape, color = container, modifier = Modifier.size(32.dp)) {
+      Surface(shape = shape, color = container, modifier = Modifier.size(ICON_SIZE)) {
         Box(contentAlignment = Alignment.Center) {
           Text(
             stringResource(R.string.more_count, sounds.size - shown.size),
@@ -393,3 +431,11 @@ private fun EmptyPresets(modifier: Modifier = Modifier) {
 }
 
 private const val MAX_ICONS = 6
+private const val MIX_STARS = 14
+private const val MIX_SKY_REST = 0.55F
+private const val GLOW_FADE_MILLIS = 500
+private const val ICON_REST_ALPHA = 0.1F
+private const val ICON_ACTIVE_ALPHA = 0.18F
+private val ICON_SIZE = 30.dp
+private val CARD_CORNER = 24.dp
+private val CARD_GLOW = 8.dp

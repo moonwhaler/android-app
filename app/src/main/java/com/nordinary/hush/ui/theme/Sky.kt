@@ -21,7 +21,8 @@ import androidx.lifecycle.repeatOnLifecycle
 /**
  * The colours of the sky behind the screens and of the surfaces on it. [star] is [Color.Unspecified] for a sky
  * without stars. [glass] lets the sky shine through cards; [pill] is opaque and covers what scrolls below the
- * floating bars, which are milk glass tinted in it when [frosted].
+ * floating bars, which are milk glass tinted in it when [frosted]. [dark] tells a night sky from a dawn sky; cards
+ * may take colours of their own on a [tinted] sky.
  */
 data class SkyColors(
   val top: Color,
@@ -30,6 +31,8 @@ data class SkyColors(
   val glass: Color,
   val pill: Color,
   val frosted: Boolean,
+  val dark: Boolean,
+  val tinted: Boolean,
 )
 
 /**
@@ -104,6 +107,7 @@ internal fun skyColors(scheme: ColorScheme, dark: Boolean, pureBlack: Boolean, c
   val glass = scheme.surfaceContainerHigh.copy(alpha = glassAlpha)
   val pill = scheme.surfaceContainerHigh
   val frosted = contrast != Contrast.HIGH
+  val tinted = contrast != Contrast.HIGH
   return when {
     !dark -> SkyColors(
       top = lerp(scheme.surface, scheme.primaryContainer, 0.6F),
@@ -112,9 +116,11 @@ internal fun skyColors(scheme: ColorScheme, dark: Boolean, pureBlack: Boolean, c
       glass = glass,
       pill = pill,
       frosted = frosted,
+      dark = false,
+      tinted = tinted,
     )
 
-    pureBlack -> SkyColors(Color.Black, Color.Black, Color.White, glass, pill, frosted)
+    pureBlack -> SkyColors(Color.Black, Color.Black, Color.White, glass, pill, frosted, dark = true, tinted)
 
     else -> SkyColors(
       top = lerp(scheme.surface, Color.Black, 0.6F),
@@ -123,6 +129,8 @@ internal fun skyColors(scheme: ColorScheme, dark: Boolean, pureBlack: Boolean, c
       glass = glass,
       pill = pill,
       frosted = frosted,
+      dark = true,
+      tinted = tinted,
     )
   }
 }

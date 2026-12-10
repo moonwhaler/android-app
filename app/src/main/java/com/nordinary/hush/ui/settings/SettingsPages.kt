@@ -386,12 +386,5 @@ internal fun AboutPage(viewModel: SettingsViewModel, onOpenLicenses: () -> Unit)
 
   RowGroup(title = stringResource(R.string.third_party_attributions)) {
     row { ActionRow(stringResource(R.string.oss_licenses), icon = R.drawable.sym_code, onClick = onOpenLicenses) }
-    NOUN_PROJECT_ICONS.forEach { (title, url) ->
-      row { ActionRow(title, onClick = { openUrl(url) }) }
-    }
   }
 }
-
-private val NOUN_PROJECT_ICONS = listOf(
-  "white noise icon by Juraj Sedlák" to "https://thenounproject.com/term/white-noise/1287855/",
-)

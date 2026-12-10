@@ -268,8 +268,8 @@ private fun PresetCard(
   val moveDown = stringResource(R.string.move_down)
   val colors = MaterialTheme.colorScheme
   val sky = LocalSky.current?.takeIf { it.tinted && !dragging }
-  val mixSky = remember(item.sounds, sky?.dark) {
-    if (sky == null) emptyList() else mixSkyColors(item.sounds.map { it.group }, sky.dark)
+  val mixSky = remember(item.sounds, colors.primary, sky?.dark) {
+    if (sky == null) emptyList() else mixSkyColors(item.sounds.map { it.group }, colors.primary, sky.dark)
   }
 
   val stars = remember(item.preset.id) { starField(MIX_STARS, item.preset.id.hashCode().toLong()) }

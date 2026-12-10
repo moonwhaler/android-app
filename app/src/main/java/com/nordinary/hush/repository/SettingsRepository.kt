@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.annotation.StringRes
 import androidx.core.content.edit
 import com.nordinary.hush.R
+import com.nordinary.hush.backup.SettingValue
 import com.nordinary.hush.ext.defaultPreferences
 import com.nordinary.hush.ext.keyFlow
 import com.nordinary.hush.ext.keysFlow
@@ -319,6 +320,62 @@ class SettingsRepository @Inject constructor(
     prefs.edit { putStringSet(KEY_FAVOURITE_SOUNDS, if (favourite) current + soundId else current - soundId) }
   }
 
+  fun favourites(): Set<String> = prefs.getStringSet(KEY_FAVOURITE_SOUNDS, null).orEmpty().toSet()
+
+  fun setFavourites(soundIds: Set<String>) {
+    prefs.edit { putStringSet(KEY_FAVOURITE_SOUNDS, soundIds) }
+  }
+
+  /**
+   * The settings that a backup holds: appearance, start screen, intro, playback and alarms. Settings left at their
+   * defaults are left out.
+   */
+  fun exportSettings(): Map<String, SettingValue> = backupKeys()
+    .filterKeys(prefs::contains)
+    .mapValues { (key, type) ->
+      when (type) {
+        SettingType.INT -> SettingValue(int = prefs.getInt(key, 0))
+        SettingType.BOOLEAN -> SettingValue(bool = prefs.getBoolean(key, false))
+        SettingType.STRING -> SettingValue(string = prefs.getString(key, null))
+      }
+    }
+
+  /**
+   * Applies settings from a backup. Keys that [exportSettings] doesn't write and values of the wrong type are skipped.
+   */
+  fun importSettings(values: Map<String, SettingValue>) {
+    val types = backupKeys()
+    prefs.edit {
+      values.forEach { (key, value) ->
+        when (types[key]) {
+          SettingType.INT -> value.int?.let { putInt(key, it) }
+          SettingType.BOOLEAN -> value.bool?.let { putBoolean(key, it) }
+          SettingType.STRING -> value.string?.let { putString(key, it) }
+          null -> Unit
+        }
+      }
+    }
+  }
+
+  private fun backupKeys(): Map<String, SettingType> {
+    val resourceKeys = mapOf(
+      R.string.app_theme_key to SettingType.INT,
+      R.string.presets_as_home_screen_key to SettingType.BOOLEAN,
+      R.string.sound_fade_in_duration_key to SettingType.INT,
+      R.string.sound_fade_out_duration_key to SettingType.INT,
+      R.string.ignore_audio_focus_changes_key to SettingType.BOOLEAN,
+      R.string.should_display_sound_icons_key to SettingType.BOOLEAN,
+      R.string.enable_media_buttons_key to SettingType.BOOLEAN,
+      R.string.alarm_snooze_length_key to SettingType.INT,
+      R.string.alarm_ringer_max_duration_key to SettingType.INT,
+      R.string.alarm_gradually_increase_volume_key to SettingType.INT,
+    )
+
+    return resourceKeys.mapKeys { context.getString(it.key) } + BACKUP_KEYS
+  }
+
+  private enum class SettingType { INT, BOOLEAN, STRING }
+
   fun collapsedGroupsFlow(): Flow<Set<String>> {
     return prefs.keyFlow(KEY_COLLAPSED_GROUPS).map { prefs.getStringSet(KEY_COLLAPSED_GROUPS, null).orEmpty().toSet() }
   }
@@ -432,6 +489,23 @@ class SettingsRepository @Inject constructor(
     private const val KEY_FAVOURITE_SOUNDS = "favourite_sounds"
     private const val KEY_COLLAPSED_GROUPS = "collapsed_sound_groups"
     private const val KEY_SOUNDS_HINT_DISMISSED = "sounds_hint_dismissed"
+
+    private val BACKUP_KEYS = mapOf(
+      KEY_COLOR_SOURCE to SettingType.STRING,
+      KEY_PALETTE to SettingType.STRING,
+      KEY_CUSTOM_PRIMARY to SettingType.INT,
+      KEY_CUSTOM_SECONDARY to SettingType.INT,
+      KEY_PURE_BLACK to SettingType.BOOLEAN,
+      KEY_CONTRAST to SettingType.INT,
+      KEY_NIGHT_WINDOW to SettingType.BOOLEAN,
+      KEY_NIGHT_START to SettingType.INT,
+      KEY_NIGHT_END to SettingType.INT,
+      KEY_ATMOSPHERE to SettingType.BOOLEAN,
+      KEY_SKY_MOTION to SettingType.BOOLEAN,
+      KEY_SKY_FOLLOWS_TIME to SettingType.BOOLEAN,
+      KEY_START_TAB to SettingType.STRING,
+      KEY_INTRO to SettingType.BOOLEAN,
+    )
 
     private const val COLOR_SOURCE_WALLPAPER = "wallpaper"
     private const val COLOR_SOURCE_PALETTE = "palette"

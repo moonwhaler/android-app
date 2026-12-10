@@ -4,23 +4,14 @@ import android.net.Uri
 import androidx.core.net.toUri
 import androidx.room.withTransaction
 import com.google.gson.Gson
-import com.google.gson.JsonIOException
 import com.google.gson.JsonSyntaxException
-import com.nordinary.hush.AppDispatchers
 import com.nordinary.hush.data.AppDatabase
 import com.nordinary.hush.engine.SoundLibrary
 import com.nordinary.hush.models.Preset
-import com.nordinary.hush.models.PresetsExport
 import com.nordinary.hush.models.toDomainEntity
 import com.nordinary.hush.models.toRoomDto
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.withContext
-import java.io.InputStream
-import java.io.InputStreamReader
-import java.io.OutputStream
-import java.io.OutputStreamWriter
-import java.text.DateFormat
 import java.util.*
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -29,7 +20,6 @@ import javax.inject.Singleton
 class PresetRepository @Inject constructor(
   private val appDb: AppDatabase,
   private val gson: Gson,
-  private val appDispatchers: AppDispatchers,
   private val soundLibrary: SoundLibrary,
 ) {
 
@@ -130,43 +120,6 @@ class PresetRepository @Inject constructor(
    */
   suspend fun existsByName(name: String): Boolean {
     return appDb.presets().countByName(name) > 0
-  }
-
-  /**
-   * Writes all saved presets present in the storage to the given [OutputStream]. The output format
-   * is JSON.
-   */
-  @Throws(JsonIOException::class)
-  suspend fun exportTo(stream: OutputStream): Unit = withContext(appDispatchers.io) {
-    val export = appDb.presets()
-      .list()
-      .map { it.toDomainEntity(gson) }
-      .let { presets ->
-        PresetsExport(
-          presets = presets,
-          exportedAt = DateFormat.getDateTimeInstance().format(Date()),
-        )
-      }
-
-    val gson = gson.newBuilder().setPrettyPrinting().create()
-    OutputStreamWriter(stream).use { gson.toJson(export, it) }
-  }
-
-  /**
-   * Reads and saves the presets from an [InputStream] that has the data that was exported using
-   * [exportTo]. It replaces the saved presets and keeps the order of the export.
-   */
-  @Throws(JsonIOException::class, JsonSyntaxException::class, IllegalArgumentException::class)
-  suspend fun importFrom(stream: InputStream): Unit = withContext(appDispatchers.io) {
-    val export = InputStreamReader(stream).use { gson.fromJson(it, PresetsExport::class.java) }
-    require(export?.version == PresetsExport.VERSION_STRING) {
-      "unknown preset export version: ${export?.version}"
-    }
-
-    appDb.withTransaction {
-      appDb.presets().deleteAll()
-      export.presets.forEach { save(it) }
-    }
   }
 
   /**

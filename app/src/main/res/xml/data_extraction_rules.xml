@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Cloud backup is off (android:allowBackup="false"). A transfer to a new device carries all data except the state of
+  automatic backups, whose folder permission doesn't carry over, and unfinished restores.
+-->
+<data-extraction-rules>
+  <device-transfer>
+    <exclude
+      domain="sharedpref"
+      path="backup_state.xml" />
+    <exclude
+      domain="file"
+      path="backup_staging/" />
+  </device-transfer>
+</data-extraction-rules>

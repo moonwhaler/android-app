@@ -33,6 +33,7 @@ import com.nordinary.hush.ui.components.rememberWindDown
 import com.nordinary.hush.ui.components.windDown
 import com.nordinary.hush.ui.intro.Intro
 import com.nordinary.hush.ui.nav.LaunchRequest
+import com.nordinary.hush.ui.settings.SettingsPage
 import com.nordinary.hush.ui.theme.Contrast
 import com.nordinary.hush.ui.theme.HushTheme
 import com.nordinary.hush.ui.theme.LocalSky
@@ -118,6 +119,10 @@ class MainActivity : ComponentActivity() {
         alarmId = intent.getIntExtra(EXTRA_ALARM_ID, -1).takeIf { it >= 0 },
       )
 
+      intent.hasExtra(EXTRA_SETTINGS_PAGE) -> LaunchRequest.OpenSettingsPage(
+        SettingsPage.valueOf(requireNotNull(intent.getStringExtra(EXTRA_SETTINGS_PAGE))),
+      )
+
       Intent.ACTION_APPLICATION_PREFERENCES == intent.action -> LaunchRequest.OpenSettings
 
       AlarmClock.ACTION_SHOW_ALARMS == intent.action -> LaunchRequest.OpenTab(HomeTab.ALARMS)
@@ -142,6 +147,7 @@ class MainActivity : ComponentActivity() {
   companion object {
     internal const val EXTRA_TAB = "tab"
     internal const val EXTRA_ALARM_ID = "alarmId"
+    private const val EXTRA_SETTINGS_PAGE = "settingsPage"
 
     /**
      * An intent that opens [tab] of the main screen; [alarmId] expands that alarm on the alarms tab.
@@ -150,6 +156,15 @@ class MainActivity : ComponentActivity() {
       return Intent(context, MainActivity::class.java)
         .putExtra(EXTRA_TAB, tab.name)
         .apply { if (alarmId != null) putExtra(EXTRA_ALARM_ID, alarmId) }
+    }
+
+    /**
+     * An intent that opens the backup settings.
+     */
+    fun backupIntent(context: Context): Intent {
+      return Intent(context, MainActivity::class.java)
+        .putExtra(EXTRA_SETTINGS_PAGE, SettingsPage.BACKUP.name)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
   }
 }

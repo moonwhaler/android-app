@@ -180,7 +180,7 @@ fun PacksScreen(onBack: () -> Unit, viewModel: PacksViewModel = hiltViewModel())
         stringResource(R.string.packs_repo_no_checksum).takeIf { pack.sha256 == null },
       ).joinToString("\n\n"),
       confirmLabel = stringResource(R.string.packs_install),
-      onConfirm = { install(viewModel.download(pack)) },
+      onConfirm = { install(PackDownload.of(pack)) },
       onDismiss = { repoPack = null },
     )
   }

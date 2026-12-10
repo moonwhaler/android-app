@@ -337,6 +337,12 @@ internal fun AboutPage(viewModel: SettingsViewModel, onOpenLicenses: () -> Unit)
     Spacer(Modifier.height(12.dp))
     Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
     Text(
+      text = stringResource(R.string.app_tagline),
+      style = MaterialTheme.typography.titleMedium,
+      color = MaterialTheme.colorScheme.primary,
+    )
+
+    Text(
       text = stringResource(R.string.version_summary, BuildConfig.VERSION_NAME),
       style = MaterialTheme.typography.bodyMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant,

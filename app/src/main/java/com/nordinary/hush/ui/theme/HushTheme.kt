@@ -48,7 +48,10 @@ fun HushTheme(appearance: Appearance, content: @Composable () -> Unit) {
   }
 }
 
-private val Fraunces = FontFamily(
+/**
+ * The serif of the night-sky look's headings and of the app's name in the intro.
+ */
+internal val Fraunces = FontFamily(
   listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold).map { weight ->
     Font(
       R.font.fraunces,

@@ -23,7 +23,8 @@
     <string name="app_theme_light">Light</string>
     <string name="app_theme_dark">Dark</string>
     <string name="app_theme_system_default">System default</string>
-    <string name="app_description">Focus, meditate and relax with natural calming noise.</string>
+    <string name="app_description">Mix ambient sounds into calm sound environments for sleep, focus and relaxation.</string>
+    <string name="app_tagline">Stories on their way</string>
     <string name="notification_channel_default__description">Sound playback controls</string>
     <string name="notification_channel_default__name">Sound playback</string>
     <string name="add_to_app_shortcuts">Add to app shortcuts</string>

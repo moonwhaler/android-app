@@ -6,15 +6,23 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
+import androidx.compose.ui.test.swipeLeft
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -30,6 +38,7 @@ import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -93,10 +102,48 @@ class EditorScreenTest {
     composeRule.onNodeWithText("0:02.0 to 0:07.0", substring = true).assertExists()
   }
 
+  @Test
+  fun draggingTheEndShortensTheLoop() {
+    openEditor()
+    composeRule.onNodeWithContentDescription(string(R.string.user_sound_loop_end))
+      .performTouchInput { swipeLeft(startX = centerX, endX = centerX - 200F) }
+    composeRule.onNodeWithText("0:00.0 to 0:10.0", substring = true).assertDoesNotExist()
+    composeRule.onNodeWithText("0:00.0 to 0:0", substring = true).assertExists()
+  }
+
+  @Test
+  fun aNewSoundStartsAfterItsLeadingSilence() {
+    openEditor(seconds = 90, silentSeconds = 3)
+    composeRule.onNodeWithText("0:03.0 to 1:28.0", substring = true).assertExists()
+  }
+
+  @Test
+  fun pinchingZoomsIntoTheWaveform() {
+    openEditor(seconds = 90)
+    val end = composeRule.onNodeWithContentDescription(string(R.string.user_sound_loop_end))
+    val before = end.getBoundsInRoot().left
+    composeRule.onNodeWithContentDescription(string(R.string.user_sound_waveform)).performTouchInput {
+      pinch(center - Offset(40F, 0F), center + Offset(40F, 0F), center - Offset(300F, 0F), center + Offset(300F, 0F))
+    }
+
+    composeRule.waitForIdle()
+    assertNotEquals(before, end.getBoundsInRoot().left)
+  }
+
+  @Test
+  fun smoothingAnEvenSoundKeepsItsLoop() {
+    openEditor()
+    composeRule.onNodeWithText(string(R.string.user_sound_smooth_loop)).performScrollTo().performClick()
+    composeRule.onNodeWithText(string(R.string.user_sound_smooth_loop_none)).assertExists()
+    composeRule.onNodeWithText("0:00.0 to 0:10.0", substring = true).assertExists()
+  }
+
   private fun openEditor(
+    seconds: Int = 12,
+    silentSeconds: Int = 0,
     route: (sourceUri: String) -> EditorRoute = { EditorRoute(SESSION_ID, UserSoundDto.Kind.IMPORT, it, "Sine") },
   ) {
-    writeSine(input, seconds = 12)
+    writeSine(input, seconds, silentSeconds)
     val route = route(Uri.fromFile(input).toString())
     composeRule.setContent {
       MaterialTheme {
@@ -114,12 +161,16 @@ class EditorScreenTest {
   }
 
   /**
-   * Writes [seconds] of a mono 16-bit 220 Hz sine at 48 kHz as a WAV file.
+   * Writes [seconds] of a mono 16-bit 220 Hz sine at 48 kHz as a WAV file, silent for its first [silentSeconds].
    */
-  private fun writeSine(file: File, seconds: Int) {
+  private fun writeSine(file: File, seconds: Int, silentSeconds: Int) {
     val frames = seconds * SAMPLE_RATE
+    val silent = silentSeconds * SAMPLE_RATE
     val samples = ByteBuffer.allocate(frames * 2).order(ByteOrder.LITTLE_ENDIAN)
-    repeat(frames) { samples.putShort((sin(2 * PI * 220 * it / SAMPLE_RATE) * 8000).toInt().toShort()) }
+    repeat(frames) {
+      val level = if (it < silent) 0.0 else sin(2 * PI * 220 * it / SAMPLE_RATE) * 8000
+      samples.putShort(level.toInt().toShort())
+    }
 
     val header = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN)
       .put("RIFF".toByteArray()).putInt(36 + frames * 2).put("WAVE".toByteArray())

@@ -15,6 +15,7 @@ import com.nordinary.hush.repository.UserSoundRepository
 import com.nordinary.hush.ui.nav.EditorRoute
 import com.nordinary.hush.useraudio.AudioScan
 import com.nordinary.hush.useraudio.AudioScanner
+import com.nordinary.hush.useraudio.LoopFinder
 import com.nordinary.hush.useraudio.LoopPreview
 import com.nordinary.hush.useraudio.LoopRange
 import com.nordinary.hush.useraudio.OpusFileWriter
@@ -37,7 +38,9 @@ import java.io.IOException
 import java.text.DateFormat
 import java.util.*
 import javax.inject.Inject
+import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.seconds
 
 @HiltViewModel
 class EditorViewModel @Inject constructor(
@@ -57,6 +60,11 @@ class EditorViewModel @Inject constructor(
    * The loop of the sound being edited as it was saved, or null for a new sound.
    */
   private var loadedRange: LoopRange? = null
+
+  /**
+   * The crossfade the user chose, which a short loop may shorten for as long as it is short.
+   */
+  private var crossfade = LoopRange.DEFAULT_CROSSFADE
 
   private val stateFlow = MutableStateFlow<State>(State.Loading(R.string.user_sound_reading))
   val state: StateFlow<State> = stateFlow
@@ -90,9 +98,27 @@ class EditorViewModel @Inject constructor(
    */
   fun previewProgress(): Float? = preview.progress()
 
-  fun setLoop(start: Double, end: Double) = updateRange { it.copy(start = start, end = end) }
+  fun setLoop(start: Double, end: Double) = updateRange { LoopRange(start, end, crossfade) }
 
-  fun setCrossfade(seconds: Double) = updateRange { it.copy(crossfade = seconds) }
+  fun setCrossfade(seconds: Double) {
+    crossfade = seconds
+    updateRange { it.copy(crossfade = seconds) }
+  }
+
+  /**
+   * Moves the loop end to where the crossfade blends most smoothly into the loop's start, or tells the user that the
+   * current end already is that point.
+   */
+  fun smoothLoop() {
+    val scan = scan ?: return
+    val range = rangeFlow.value ?: return
+    val end = LoopFinder.smoothLoopEnd(scan.peaks, range, scan.durationSeconds)
+    if (abs(end - range.end) < LoopRange.STEP / 2) {
+      messagesFlow.tryEmit(R.string.user_sound_smooth_loop_none)
+    } else {
+      setLoop(range.start, end)
+    }
+  }
 
   fun togglePreview() {
     if (isPreviewingFlow.value) {
@@ -104,7 +130,7 @@ class EditorViewModel @Inject constructor(
     isPreviewingFlow.value = true
     previewJob = viewModelScope.launch {
       try {
-        preview.play(decode(range), frames(range.crossfade)) { isPreviewingFlow.value = false }
+        preview.play(decode(range), frames(range.crossfade), PREVIEW_LEAD_IN) { isPreviewingFlow.value = false }
       } catch (e: CancellationException) {
         throw e
       } catch (e: Exception) {
@@ -182,7 +208,9 @@ class EditorViewModel @Inject constructor(
 
     this.scan = scan
     loadedRange = args.loop?.constrainedTo(scan.durationSeconds)
-    rangeFlow.value = loadedRange ?: LoopRange.default(scan.durationSeconds)
+    val range = loadedRange ?: LoopFinder.initialRange(scan, recording = args.kind == UserSoundDto.Kind.RECORDING)
+    crossfade = range.crossfade
+    rangeFlow.value = range
     stateFlow.value = State.Ready(scan)
   }
 
@@ -226,5 +254,6 @@ class EditorViewModel @Inject constructor(
 
   private companion object {
     const val LOG_TAG = "UserSoundEditor"
+    val PREVIEW_LEAD_IN = 3.seconds
   }
 }

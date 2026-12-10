@@ -39,12 +39,20 @@ class AudioMixer(
 
   private var outputAttrs = SoundPlayerManager.DEFAULT_AUDIO_ATTRIBUTES
 
+  @Volatile
+  private var openSink: AudioSink? = null
+
   // Caller thread state.
   private var nextVoiceId = 1
   private var nextSeq = 1
   private var audioAttrs = SoundPlayerManager.DEFAULT_AUDIO_ATTRIBUTES
   private val pendingFades = HashMap<Int, PendingFade>()
   private val failureCallbacks = HashMap<Int, () -> Unit>()
+
+  /**
+   * Number of rendered frames that have not reached the listener yet, or 0 while no output is open.
+   */
+  fun pendingFrames(): Int = openSink?.pendingFrames() ?: 0
 
   override fun addVoice(source: SoundSource, gain: Float, onFailure: () -> Unit): Int {
     val voiceId = nextVoiceId++
@@ -170,6 +178,7 @@ class AudioMixer(
       }
 
       sink = output
+      openSink = output
       engine.render(buffer, BLOCK_FRAMES)
       if (!output.write(buffer, BLOCK_FRAMES)) {
         Log.w(LOG_TAG, "render: audio output failed")
@@ -233,6 +242,7 @@ class AudioMixer(
   }
 
   private fun close(sink: AudioSink) {
+    openSink = null
     val underruns = sink.underrunCount
     if (underruns > 0) Log.i(LOG_TAG, "close: audio output had $underruns underruns")
     sink.release()

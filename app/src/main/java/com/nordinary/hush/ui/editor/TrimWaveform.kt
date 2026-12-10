@@ -60,18 +60,21 @@ import com.nordinary.hush.useraudio.LoopFinder
 import com.nordinary.hush.useraudio.LoopRange
 import com.nordinary.hush.useraudio.bucketPeaks
 import java.util.Locale
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.ceil
+import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /**
  * The recording's waveform with the loop marked on it. Dragging an edge of the loop trims it, dragging inside the
  * loop slides it, two fingers zoom and a double tap switches between the whole file and the loop; while zoomed, a
  * drag outside the loop scrolls. A released edge moves to a clearly quieter moment close by. While the preview
- * plays, a line marks its position; it fades out over the crossfade at the loop end and back in at the loop start.
+ * plays, a line marks what is heard.
  */
 @Composable
 internal fun TrimWaveform(
@@ -447,6 +450,10 @@ private fun DrawScope.drawHandle(x: Float, color: Color, onColor: Color) {
   drawRect(onColor, Offset(x - notch.width / 2, top + (grip.height - notch.height) / 2), notch)
 }
 
+/**
+ * Marks what the preview plays at [position] in the loop. Right after the loop point the crossfade plays the audio
+ * after the loop end fading out under the loop start fading in, so a second line follows that tail while it fades.
+ */
 private fun DrawScope.drawPlayhead(
   position: Float,
   loop: LoopRange,
@@ -455,15 +462,15 @@ private fun DrawScope.drawPlayhead(
   inset: Float,
   color: Color,
 ) {
-  val fade = (loop.crossfade / loop.loopSeconds).toFloat()
-  val alpha = when {
-    fade <= 0F -> 1F
-    position > 1F - fade -> (1F - position) / fade
-    position < fade -> position / fade
-    else -> 1F
-  }.coerceIn(0F, 1F)
+  val elapsed = position * loop.loopSeconds
+  val blend = if (loop.crossfade > 0) (elapsed / loop.crossfade).coerceAtMost(1.0) else 1.0
+  drawPlayheadLine(inset + viewport.xOf(loop.start + elapsed, width), color, sin(blend * PI / 2).toFloat())
+  if (blend < 1.0) {
+    drawPlayheadLine(inset + viewport.xOf(loop.end + elapsed, width), color, cos(blend * PI / 2).toFloat())
+  }
+}
 
-  val x = inset + viewport.xOf(loop.start + position * loop.loopSeconds, width)
+private fun DrawScope.drawPlayheadLine(x: Float, color: Color, alpha: Float) {
   drawRect(color.copy(alpha = alpha), Offset(x - 1.dp.toPx(), 0F), Size(2.dp.toPx(), size.height))
 }
 

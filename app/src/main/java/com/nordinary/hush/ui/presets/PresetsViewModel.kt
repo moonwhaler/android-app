@@ -77,6 +77,8 @@ class PresetsViewModel @Inject constructor(
 
   fun stop() = controller.stop()
 
+  fun resume() = controller.resume()
+
   fun move(presetIds: List<String>) = viewModelScope.launch { presetRepository.move(presetIds) }
 
   suspend fun presetNames(): Set<String> = presetRepository.names()

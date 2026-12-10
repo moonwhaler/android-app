@@ -17,6 +17,7 @@ class FakePlayback {
 
   private val state = MutableStateFlow(SoundPlayerManager.State.STOPPED)
   private val soundStates = MutableStateFlow<Map<String, SoundPlayer.State>>(emptyMap())
+  val currentPreset = MutableStateFlow<Preset?>(null)
 
   val controller: SoundPlaybackService.Controller = mockk(relaxed = true) {
     every { getState() } returns state
@@ -25,11 +26,13 @@ class FakePlayback {
     every { getSoundVolumes() } returns soundStates.map { states -> states.mapValues { VOLUME } }
     every { getMutedSounds() } returns MutableStateFlow(emptySet())
     every { getCurrentMix() } returns soundStates.map { states -> states.mapValues { VOLUME }.toSortedMap() }
-    every { getCurrentPreset() } returns MutableStateFlow<Preset?>(null)
+    every { getCurrentPreset() } returns currentPreset
     every { getStopScheduleMillis() } returns MutableStateFlow<Long?>(null)
     every { playSound(any()) } answers { play(firstArg()) }
     every { stopSound(any()) } answers { stop(firstArg()) }
     every { playPreset(any()) } answers { firstArg<Preset>().soundStates.keys.forEach(::play) }
+    every { pause(any()) } answers { state.value = SoundPlayerManager.State.PAUSED }
+    every { resume() } answers { state.value = SoundPlayerManager.State.PLAYING }
   }
 
   fun play(soundId: String) {

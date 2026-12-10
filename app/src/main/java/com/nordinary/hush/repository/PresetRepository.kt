@@ -76,6 +76,15 @@ class PresetRepository @Inject constructor(
   }
 
   /**
+   * @return a [Flow] that emits the preset with given id, or `null` while no such preset exists.
+   */
+  fun getByIdFlow(id: String): Flow<Preset?> {
+    return appDb.presets()
+      .getByIdFlow(id)
+      .map { it?.toDomainEntity(gson) }
+  }
+
+  /**
    * @return a [Flow] that emits the first preset that only contains the given [soundStates].
    */
   fun getBySoundStatesFlow(soundStates: SortedMap<String, Float>): Flow<Preset?> {

@@ -73,6 +73,7 @@ class SoundPlaybackServiceTest {
 
     presetRepositoryMock = mockk(relaxed = true)
     settingsRepositoryMock = mockk(relaxed = true)
+    every { presetRepositoryMock.getByIdFlow(any()) } returns flowOf(null)
   }
 
   @After
@@ -146,6 +147,7 @@ class SoundPlaybackServiceTest {
     every { anyConstructed<SoundPlayerManager>().getCurrentPreset() } returns currentPreset.soundStates
     coEvery { presetRepositoryMock.getBySoundStatesFlow(any()) } returns flowOf(currentPreset)
     service.onCurrentPresetChange()
+    ShadowLooper.idleMainLooper()
 
     val nextPreset = Preset("next-preset", sortedMapOf("sound-2" to 1F))
     coEvery { presetRepositoryMock.getNextPreset(any()) } returns nextPreset
@@ -196,6 +198,7 @@ class SoundPlaybackServiceTest {
       } answers { flowOf(if (isSaved) preset else null) }
 
       service.onCurrentPresetChange()
+      ShadowLooper.idleMainLooper()
       verify(atLeast = 1) {
         anyConstructed<SoundPlaybackMediaSession>()
           .setPresetName(if (isSaved) preset.name else null)
@@ -218,6 +221,7 @@ class SoundPlaybackServiceTest {
       } answers { flowOf(if (isSaved) preset else null) }
 
       service.onCurrentPresetChange()
+      ShadowLooper.idleMainLooper()
       verify(atLeast = 1) {
         anyConstructed<SoundPlaybackNotificationManager>().setPresetName(if (isSaved) preset.name else null)
       }
@@ -517,8 +521,113 @@ class SoundPlaybackServiceTest {
       } returns flowOf(if (isSaved) preset else null)
 
       service.onCurrentPresetChange()
+      ShadowLooper.idleMainLooper()
       assertEquals(if (isSaved) preset else null, controller.getCurrentPreset().firstOrNull())
     }
+  }
+
+  @Test
+  fun controller_getCurrentPreset_followsThePlayedPreset() = runTest {
+    val preset = Preset("preset", sortedMapOf("noise.pink" to 0.5F))
+    setUpPlayedPreset(preset, match = null)
+
+    playMix(preset.soundStates)
+    assertEquals(preset, controller.getCurrentPreset().firstOrNull())
+    assertFalse(controller.isPresetChanged().first())
+
+    playMix(sortedMapOf("noise.pink" to 0.3F, "noise.white" to 1F))
+    assertEquals(preset, controller.getCurrentPreset().firstOrNull())
+    assertTrue(controller.isPresetChanged().first())
+  }
+
+  @Test
+  fun controller_getCurrentPreset_keepsAPlayedDuplicate() = runTest {
+    val original = Preset("original", sortedMapOf("noise.pink" to 0.5F))
+    val copy = Preset("copy", original.soundStates)
+    setUpPlayedPreset(copy, match = original)
+
+    playMix(copy.soundStates)
+    assertEquals(copy, controller.getCurrentPreset().firstOrNull())
+    assertFalse(controller.isPresetChanged().first())
+  }
+
+  @Test
+  fun controller_getCurrentPreset_prefersAnExactMatchOverAChangedPreset() = runTest {
+    val played = Preset("played", sortedMapOf("noise.pink" to 0.5F))
+    val other = Preset("other", sortedMapOf("noise.white" to 0.5F))
+    setUpPlayedPreset(played, match = null)
+    every { presetRepositoryMock.getBySoundStatesFlow(other.soundStates) } returns flowOf(other)
+
+    playMix(other.soundStates)
+    assertEquals(other, controller.getCurrentPreset().firstOrNull())
+    assertFalse(controller.isPresetChanged().first())
+
+    playMix(sortedMapOf("noise.white" to 0.4F))
+    assertEquals(played, controller.getCurrentPreset().firstOrNull())
+    assertTrue(controller.isPresetChanged().first())
+  }
+
+  @Test
+  fun controller_getCurrentPreset_forgetsThePlayedPresetOnStop() = runTest {
+    val preset = Preset("preset", sortedMapOf("noise.pink" to 0.5F))
+    setUpPlayedPreset(preset, match = null)
+    service.onSoundPlayerManagerStateChange(SoundPlayerManager.State.PLAYING)
+    playMix(sortedMapOf("noise.pink" to 0.3F))
+
+    service.onSoundPlayerManagerStateChange(SoundPlayerManager.State.STOPPED)
+    ShadowLooper.idleMainLooper()
+    assertNull(controller.getCurrentPreset().firstOrNull())
+    assertFalse(controller.isPresetChanged().first())
+  }
+
+  @Test
+  fun controller_playSound_forgetsThePlayedPresetOnlyWhileStopping() = runTest {
+    every { anyConstructed<SoundPlayerManager>().playSound(any()) } returns Unit
+    val preset = Preset("preset", sortedMapOf("noise.pink" to 0.5F))
+    setUpPlayedPreset(preset, match = null)
+    service.onSoundPlayerManagerStateChange(SoundPlayerManager.State.PLAYING)
+
+    controller.playSound("noise.white")
+    playMix(sortedMapOf("noise.pink" to 0.5F, "noise.white" to 1F))
+    assertEquals(preset, controller.getCurrentPreset().firstOrNull())
+
+    service.onSoundPlayerManagerStateChange(SoundPlayerManager.State.STOPPING)
+    controller.playSound("noise.white")
+    playMix(sortedMapOf("noise.white" to 1F))
+    assertNull(controller.getCurrentPreset().firstOrNull())
+  }
+
+  @Test
+  fun service_skipFromAChangedPreset() {
+    every { settingsRepositoryMock.isMediaButtonsEnabledAsFlow() } returns flowOf(true)
+    var sessionCallback: SoundPlaybackMediaSession.Callback? = null
+    every { anyConstructed<SoundPlaybackMediaSession>().setCallback(any()) } answers { sessionCallback = firstArg() }
+    val preset = Preset("preset", sortedMapOf("noise.pink" to 0.5F))
+    val next = Preset("next", sortedMapOf("noise.white" to 1F))
+    coEvery { presetRepositoryMock.getNextPreset(preset) } returns next
+    setUpPlayedPreset(preset, match = null)
+    playMix(sortedMapOf("noise.pink" to 0.3F))
+
+    sessionCallback?.onSkipToNext()
+    verify(exactly = 1) { anyConstructed<SoundPlayerManager>().playPreset(next.soundStates) }
+  }
+
+  /**
+   * Plays [preset] through the controller, with [match] as the saved preset that has exactly its sounds.
+   */
+  private fun setUpPlayedPreset(preset: Preset, match: Preset?) {
+    every { anyConstructed<SoundPlayerManager>().playPreset(any()) } returns Unit
+    every { presetRepositoryMock.getByIdFlow(preset.id) } returns flowOf(preset)
+    every { presetRepositoryMock.getBySoundStatesFlow(any()) } returns flowOf(null)
+    every { presetRepositoryMock.getBySoundStatesFlow(preset.soundStates) } returns flowOf(match)
+    setUpServiceAndController()
+    controller.playPreset(preset)
+  }
+
+  private fun playMix(soundStates: SortedMap<String, Float>) {
+    every { anyConstructed<SoundPlayerManager>().getCurrentPreset() } returns soundStates
+    service.onCurrentPresetChange()
+    ShadowLooper.idleMainLooper()
   }
 
   private fun setUpServiceAndController() {

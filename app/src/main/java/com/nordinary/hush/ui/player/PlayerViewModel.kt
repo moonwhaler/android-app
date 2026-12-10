@@ -19,9 +19,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -43,21 +41,23 @@ class PlayerViewModel @Inject constructor(
 
   val isSheetOpen: StateFlow<Boolean> = savedState.getStateFlow(KEY_SHEET_OPEN, false)
 
-  /**
-   * The saved preset whose mix the player edits, or null. Editing lasts while the sheet is closed, so sounds can be
-   * added from the sounds tab, and ends on saving or discarding, when the mix stops or when another saved preset
-   * plays.
-   */
-  val editedPreset: StateFlow<Preset?> = savedState.getStateFlow(KEY_EDITED_PRESET, null)
-
   val state: StateFlow<SoundPlayerManager.State> = controller.getState()
     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), SoundPlayerManager.State.STOPPED)
 
   val volume: StateFlow<Float> = controller.getVolume()
     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), 1F)
 
-  val presetName: StateFlow<String?> = controller.getCurrentPreset().map { it?.name }
+  /**
+   * The saved preset the playing mix belongs to, or null; see [SoundPlaybackService.Controller.getCurrentPreset].
+   */
+  val preset: StateFlow<Preset?> = controller.getCurrentPreset()
     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
+
+  /**
+   * Whether the playing mix differs from [preset].
+   */
+  val changed: StateFlow<Boolean> = controller.isPresetChanged()
+    .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), false)
 
   val stopAtMillis: StateFlow<Long?> = controller.getStopScheduleMillis()
     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
@@ -85,22 +85,6 @@ class PlayerViewModel @Inject constructor(
   private val _messages = Channel<String>(Channel.BUFFERED)
   val messages = _messages.receiveAsFlow()
 
-  init {
-    viewModelScope.launch {
-      editedPreset.collectLatest { edited ->
-        if (edited == null) return@collectLatest
-        // The edited preset starts playing after edit(); until then the previous mix may still show.
-        var started = false
-        combine(controller.getCurrentPreset(), controller.getState(), ::Pair).collect { (current, state) ->
-          if (state.isShown && current?.id == edited.id) started = true
-          if (started && (!state.isShown || (current != null && current.id != edited.id))) {
-            savedState[KEY_EDITED_PRESET] = null
-          }
-        }
-      }
-    }
-  }
-
   fun openSheet() {
     savedState[KEY_SHEET_OPEN] = true
   }
@@ -110,37 +94,33 @@ class PlayerViewModel @Inject constructor(
   }
 
   /**
-   * Plays [preset] and opens the sheet to change its mix and save it back.
+   * Plays [preset] and opens the sheet to change its mix.
    */
   fun edit(preset: Preset) {
     controller.playPreset(preset)
-    savedState[KEY_EDITED_PRESET] = preset
     openSheet()
   }
 
   /**
-   * Saves the playing mix to the edited preset. The preset keeps its sounds that are not in the library, such as
-   * sounds of a pack that is not installed, since they cannot play and so cannot be part of the mix.
+   * Saves the playing mix to [preset]. The preset keeps its sounds that are not in the library, such as sounds of a
+   * pack that is not installed, since they cannot play and so cannot be part of the mix.
    */
-  fun saveEditedPreset() = viewModelScope.launch {
-    val preset = editedPreset.value ?: return@launch
+  fun saveChanges() = viewModelScope.launch {
+    val preset = preset.value ?: return@launch
     val mix = currentMix()
     if (mix.isEmpty()) return@launch
 
     val libraryIds = library.value.mapTo(HashSet()) { it.id }
     val unavailable = preset.soundStates.filterKeys { it !in libraryIds }
     presetRepository.save(preset.copy(soundStates = (unavailable + mix).toSortedMap()))
-    savedState[KEY_EDITED_PRESET] = null
     _messages.send(context.getString(R.string.preset_changes_saved, preset.name))
   }
 
   /**
-   * Ends editing without saving; a changed mix goes back to the edited preset's.
+   * Plays [preset]'s saved mix again.
    */
-  fun discardEdits() {
-    val preset = editedPreset.value ?: return
-    savedState[KEY_EDITED_PRESET] = null
-    if (presetName.value != preset.name) controller.playPreset(preset)
+  fun revert() {
+    preset.value?.let(controller::playPreset)
   }
 
   fun togglePlayback() {
@@ -186,11 +166,13 @@ class PlayerViewModel @Inject constructor(
 
   suspend fun presetNames(): Set<String> = presetRepository.names()
 
+  /**
+   * Saves the playing mix as a new preset named [name], which the mix then belongs to.
+   */
   fun saveAsPreset(name: String) = viewModelScope.launch {
-    val mix = currentMix()
-    if (mix.isEmpty()) return@launch
+    if (currentMix().isEmpty()) return@launch
 
-    presetRepository.save(Preset(name, mix))
+    controller.saveCurrentPreset(name)
     _messages.send(context.getString(R.string.preset_saved_as, name))
   }
 
@@ -203,6 +185,5 @@ class PlayerViewModel @Inject constructor(
     val TIMER_EXTENSION = 5.minutes
     private const val STOP_TIMEOUT_MILLIS = 5000L
     private const val KEY_SHEET_OPEN = "sheetOpen"
-    private const val KEY_EDITED_PRESET = "editedPreset"
   }
 }

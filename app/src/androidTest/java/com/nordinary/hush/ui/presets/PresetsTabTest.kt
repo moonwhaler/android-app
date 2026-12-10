@@ -88,25 +88,43 @@ class PresetsTabTest {
     launchHome(HomeTab.PRESETS).use {
       composeRule.onNodeWithContentDescription(string(R.string.preset_options, "Gamma")).performClick()
       composeRule.onNodeWithText(string(R.string.edit_mix)).performClick()
-      composeRule.onNodeWithText(string(R.string.save)).performClick()
+      verify(timeout = 5000) { controller.playPreset(match { it.id == gamma.id }) }
+      playback.currentPreset.value = gamma
+      playback.presetChanged.value = true
+      composeRule.onNodeWithText(string(R.string.save)).performScrollTo().performClick()
       composeRule.waitUntil(5000) { soundsOf("Gamma") == setOf("noise.white", UNAVAILABLE) }
     }
   }
 
   @Test
-  fun editingLastsWhileASoundIsAddedFromTheSoundsTab() {
-    runBlocking { presetRepository.save(Preset("Delta", sortedMapOf("noise.white" to 0.5F))) }
+  fun aSoundAddedFromTheSoundsTabCanBeSavedToTheMix() {
+    val delta = Preset("Delta", sortedMapOf("noise.white" to 0.5F))
+    runBlocking { presetRepository.save(delta) }
     launchHome(HomeTab.PRESETS).use {
       composeRule.onNodeWithContentDescription(string(R.string.preset_options, "Delta")).performClick()
       composeRule.onNodeWithText(string(R.string.edit_mix)).performClick()
+      playback.currentPreset.value = delta
       composeRule.onNodeWithText(string(R.string.add_sound_to_mix)).performClick()
 
       composeRule.onNode(hasText(string(R.string.sound_noise_pink)) and hasClickAction()).performClick()
       verify(timeout = 5000) { controller.playSound("noise.pink") }
+      playback.presetChanged.value = true
       composeRule.onNode(hasText("Delta") and hasClickAction()).performClick()
-      composeRule.onAllNodesWithText(string(R.string.editing_mix), substring = true).onFirst().assertExists()
+      composeRule.onAllNodesWithText(string(R.string.mix_changed), substring = true).onFirst().assertExists()
       composeRule.onNodeWithText(string(R.string.save)).performScrollTo().assertIsEnabled().performClick()
       composeRule.waitUntil(5000) { soundsOf("Delta") == setOf("noise.white", "noise.pink") }
+    }
+  }
+
+  @Test
+  fun undoAfterReplacingAChangedMixKeepsItsPreset() {
+    playback.play("noise.pink")
+    playback.currentPreset.value = beta
+    playback.presetChanged.value = true
+    launchHome(HomeTab.PRESETS).use {
+      composeRule.onNode(card("Alpha")).performClick()
+      composeRule.onNodeWithText(string(R.string.undo)).performClick()
+      verify(timeout = 5000) { controller.playPreset(match { it.id == beta.id && "noise.pink" in it.soundStates }) }
     }
   }
 

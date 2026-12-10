@@ -124,8 +124,8 @@ internal fun PlayerContent(
   val state by viewModel.state.collectAsStateWithLifecycle()
   val volume by viewModel.volume.collectAsStateWithLifecycle()
   val sounds by viewModel.sounds.collectAsStateWithLifecycle()
-  val presetName by viewModel.presetName.collectAsStateWithLifecycle()
-  val editedPreset by viewModel.editedPreset.collectAsStateWithLifecycle()
+  val preset by viewModel.preset.collectAsStateWithLifecycle()
+  val changed by viewModel.changed.collectAsStateWithLifecycle()
   val stopAt by viewModel.stopAtMillis.collectAsStateWithLifecycle()
   val stopStart by viewModel.stopStartMillis.collectAsStateWithLifecycle()
   val context = LocalContext.current
@@ -135,6 +135,7 @@ internal fun PlayerContent(
   val playing = state == SoundPlayerManager.State.PLAYING
   var customTimer by rememberSaveable { mutableStateOf(false) }
   var presetNames by remember { mutableStateOf<Set<String>?>(null) }
+  val askName: () -> Unit = { scope.launch { presetNames = viewModel.presetNames() } }
   var infoSound by remember { mutableStateOf<SoundInfo?>(null) }
   val rowColor = glassOr(RowGroupDefaults.sheetRowColor)
   val scroll = rememberScrollState()
@@ -147,8 +148,8 @@ internal fun PlayerContent(
   ) {
     val stopAtMillis = stopAt
     PlayerScene(
-      name = editedPreset?.name ?: presetName ?: stringResource(R.string.unsaved_preset),
-      status = playerStatus(state, sounds.size, remainingMillis, editing = editedPreset != null),
+      name = preset?.name ?: stringResource(R.string.unsaved_preset),
+      status = playerStatus(state, sounds.size, remainingMillis, changed),
       playing = playing,
       lit = if (remainingMillis != null && stopAtMillis != null) {
         remainingShare(stopStart, stopAtMillis, remainingMillis)
@@ -252,15 +253,22 @@ internal fun PlayerContent(
       horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       val half = Modifier.weight(1F)
-      val edited = editedPreset
-      if (edited == null) {
+      if (changed) {
+        OutlinedButton(onClick = viewModel::revert, modifier = half) {
+          Text(stringResource(R.string.revert), maxLines = 1)
+        }
+
+        Button(onClick = { viewModel.saveChanges() }, enabled = sounds.isNotEmpty(), modifier = half) {
+          ButtonLabel(R.drawable.sym_check, stringResource(R.string.save))
+        }
+      } else {
         FilledTonalButton(onClick = viewModel::playRandomMix, modifier = half) {
           ButtonLabel(R.drawable.sym_shuffle, stringResource(R.string.random_mix))
         }
 
-        if (presetName == null) {
+        if (preset == null) {
           Button(
-            onClick = { scope.launch { presetNames = viewModel.presetNames() } },
+            onClick = askName,
             enabled = sounds.isNotEmpty(),
             modifier = half,
           ) { ButtonLabel(R.drawable.sym_playlist_add, stringResource(R.string.save_as_preset)) }
@@ -269,16 +277,15 @@ internal fun PlayerContent(
             ButtonLabel(R.drawable.sym_check, stringResource(R.string.mix_saved))
           }
         }
-      } else {
-        val changed = presetName != edited.name
-        OutlinedButton(onClick = viewModel::discardEdits, modifier = half) {
-          Text(stringResource(if (changed) R.string.discard else R.string.done), maxLines = 1)
-        }
-
-        Button(onClick = { viewModel.saveEditedPreset() }, enabled = changed && sounds.isNotEmpty(), modifier = half) {
-          ButtonLabel(R.drawable.sym_check, stringResource(R.string.save))
-        }
       }
+    }
+
+    if (changed) {
+      TextButton(
+        onClick = askName,
+        enabled = sounds.isNotEmpty(),
+        modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp),
+      ) { Text(stringResource(R.string.save_as_new_preset)) }
     }
   }
 
@@ -294,7 +301,7 @@ internal fun PlayerContent(
   presetNames?.let { names ->
     val taken = stringResource(R.string.preset_name_taken)
     TextInputDialog(
-      title = stringResource(R.string.save_as_preset),
+      title = stringResource(if (changed) R.string.save_as_new_preset else R.string.save_as_preset),
       label = stringResource(R.string.name),
       initial = "",
       confirmLabel = stringResource(R.string.save),

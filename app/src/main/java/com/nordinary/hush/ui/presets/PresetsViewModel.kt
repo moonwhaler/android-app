@@ -65,15 +65,18 @@ class PresetsViewModel @Inject constructor(
   /**
    * Replaces the playing mix with [preset].
    *
-   * @return the replaced mix, or null when nothing else was playing.
+   * @return the replaced mix under the id of the preset it belonged to, for [restore], or null when nothing else was
+   * playing.
    */
-  fun play(preset: Preset): SortedMap<String, Float>? {
-    val previous = mix.value.takeIf { it.isNotEmpty() && it != preset.soundStates }
+  fun play(preset: Preset): Preset? {
+    val replaced = mix.value.takeIf { it.isNotEmpty() && it != preset.soundStates }?.let { previous ->
+      activePresetId.value?.let { Preset(it, "", previous) } ?: Preset("", previous)
+    }
     controller.playPreset(preset)
-    return previous
+    return replaced
   }
 
-  fun restore(mix: SortedMap<String, Float>) = controller.playPreset(Preset("", mix))
+  fun restore(replaced: Preset) = controller.playPreset(replaced)
 
   fun stop() = controller.stop()
 

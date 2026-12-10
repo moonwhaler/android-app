@@ -43,7 +43,9 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -76,8 +78,15 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
   private val soundPlayerVolumesFlow = MutableStateFlow(soundPlayerVolumes.toMap())
   private val mutedSoundsFlow = MutableStateFlow(emptySet<String>())
   private val currentSoundStatesFlow = MutableStateFlow(sortedMapOf<String, Float>())
-  private val currentPresetFlow = currentSoundStatesFlow
-    .flatMapLatest { presetRepository.getBySoundStatesFlow(it) }
+  private val originIdFlow = MutableStateFlow<String?>(null)
+  private val playingPresetFlow = combine(currentSoundStatesFlow, originIdFlow, ::Pair)
+    .flatMapLatest { (soundStates, originId) ->
+      combine(
+        originId?.let(presetRepository::getByIdFlow) ?: flowOf(null),
+        presetRepository.getBySoundStatesFlow(soundStates),
+        soundLibrary.entries,
+      ) { origin, match, _ -> resolvePlayingPreset(soundStates, origin, match) }
+    }
     .stateIn(lifecycleScope, SharingStarted.WhileSubscribed(), null)
 
   private val serviceBinder = Binder(
@@ -87,7 +96,7 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
     soundPlayerVolumesFlow = soundPlayerVolumesFlow,
     mutedSoundsFlow = mutedSoundsFlow,
     currentSoundStatesFlow = currentSoundStatesFlow,
-    currentPresetFlow = currentPresetFlow,
+    playingPresetFlow = playingPresetFlow,
   )
 
   private val mainActivityPi: PendingIntent by lazy {
@@ -168,9 +177,9 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
     if (stopAtMillis > System.currentTimeMillis()) scheduleStop(stopAtMillis)
 
     lifecycleScope.launch {
-      currentPresetFlow.collect { preset ->
-        notificationManager.setPresetName(preset?.name)
-        mediaSession.setPresetName(preset?.name)
+      playingPresetFlow.collect { playing ->
+        notificationManager.setPresetName(playing?.preset?.name)
+        mediaSession.setPresetName(playing?.preset?.name)
       }
     }
 
@@ -199,7 +208,13 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
     when (intent?.action) {
-      ACTION_PLAY_SOUND -> soundPlayerManager.playSound(getSoundIdExtra(intent))
+      ACTION_PLAY_SOUND -> {
+        val state = soundPlayerManagerStateFlow.value
+        if (state == SoundPlayerManager.State.STOPPED || state == SoundPlayerManager.State.STOPPING) {
+          originIdFlow.value = null
+        }
+        soundPlayerManager.playSound(getSoundIdExtra(intent))
+      }
 
       ACTION_STOP_SOUND -> soundPlayerManager.stopSound(getSoundIdExtra(intent))
 
@@ -231,6 +246,7 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
         requireNotNull(preset) {
           "intent extra '${INTENT_EXTRA_PRESET}' is required to send '${ACTION_PLAY_PRESET}' command"
         }
+        originIdFlow.value = preset.id
         soundPlayerManager.playPreset(preset.soundStates)
       }
 
@@ -276,6 +292,7 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
         lifecycleScope.launch {
           require(!presetRepository.existsByName(preset.name)) { "preset with this name already exists" }
           presetRepository.save(preset)
+          originIdFlow.value = preset.id
         }
       }
     }
@@ -319,6 +336,7 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
 
     if (state == SoundPlayerManager.State.STOPPED) {
       Log.d(LOG_TAG, "onSoundPlayerManagerStateChange: playback stopped, releasing resources")
+      originIdFlow.value = null
       wakeLock.release()
     } else {
       Log.d(LOG_TAG, "onSoundPlayerManagerStateChange: playback ongoing, ensuring resources")
@@ -347,6 +365,17 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
     mutedSoundsFlow.value = soundIds
   }
 
+  /**
+   * Resolves the playing [soundStates] as [Controller.getCurrentPreset] describes; [origin] is the preset the mix was
+   * last started from, [match] a saved preset with exactly these sounds and volumes.
+   */
+  private fun resolvePlayingPreset(soundStates: SortedMap<String, Float>, origin: Preset?, match: Preset?) = when {
+    origin != null && soundLibrary.mayPlay(origin)?.soundStates == soundStates -> PlayingPreset(origin, false)
+    match != null -> PlayingPreset(match, false)
+    origin != null -> PlayingPreset(origin, true)
+    else -> null
+  }
+
   @VisibleForTesting
   fun onCurrentPresetChange() {
     currentSoundStatesFlow.value = soundPlayerManager.getCurrentPreset()
@@ -359,7 +388,7 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
   }
 
   private fun skipPreset(direction: Int) {
-    val current = currentPresetFlow.value ?: return
+    val current = playingPresetFlow.value?.preset ?: return
     lifecycleScope.launch {
       val nextPreset = if (direction < 0) {
         presetRepository.getPreviousPreset(current)
@@ -371,6 +400,7 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
         return@launch
       }
 
+      originIdFlow.value = nextPreset.id
       soundPlayerManager.playPreset(nextPreset.soundStates)
     }
   }
@@ -487,8 +517,13 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
     val soundPlayerVolumesFlow: Flow<Map<String, Float>>,
     val mutedSoundsFlow: Flow<Set<String>>,
     val currentSoundStatesFlow: Flow<SortedMap<String, Float>>,
-    val currentPresetFlow: Flow<Preset?>,
+    val playingPresetFlow: Flow<PlayingPreset?>,
   ) : android.os.Binder()
+
+  /**
+   * The saved [preset] a playing mix belongs to, and whether the mix differs from it.
+   */
+  private data class PlayingPreset(val preset: Preset, val changed: Boolean)
 
   @Singleton
   class Controller @Inject constructor(
@@ -725,13 +760,24 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener {
       }
 
     /**
-     * @return a [Flow] that emits the currently playing saved preset in the [SoundPlayerManager]
-     * instance being used by the [SoundPlaybackService]. If the currently playing preset is not
-     * saved, it emit `null`.
+     * @return a [Flow] that emits the saved preset the playing mix belongs to, or `null`. The mix
+     * belongs to the preset it was last started from (played, skipped to or saved as) while it has
+     * that preset's playable sounds and volumes; otherwise to a saved preset with exactly its sounds
+     * and volumes; otherwise, changed, to the preset it was started from. Stopping the playback
+     * forgets that preset.
      */
     fun getCurrentPreset(): Flow<Preset?> =
       context.bindServiceCallbackFlow<SoundPlaybackService, Binder, Preset?> { binder ->
-        binder.currentPresetFlow
+        binder.playingPresetFlow.map { it?.preset }
+      }
+
+    /**
+     * @return a [Flow] that emits whether the playing mix differs from the preset that
+     * [getCurrentPreset] emits. The main volume and muted sounds are not part of a mix.
+     */
+    fun isPresetChanged(): Flow<Boolean> =
+      context.bindServiceCallbackFlow<SoundPlaybackService, Binder, Boolean> { binder ->
+        binder.playingPresetFlow.map { it?.changed == true }
       }
 
     private inline fun commandSoundPlaybackService(

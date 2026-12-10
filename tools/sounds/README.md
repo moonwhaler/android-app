@@ -119,6 +119,6 @@ name = "Grillen"
 description = "Grillen in einer warmen Nacht."
 ```
 
-Pack sounds can use these icons: `airplane`, `cafe`, `campfire`, `cat`, `clock`, `crickets`, `fan`, `forest`, `frogs`, `laundry`, `noise`, `ocean`, `rain`, `rain_heavy`, `rain_light`, `rain_window`, `rumble`, `stream`, `surf`, `thunder`, `traffic`, `train`, `trees`, `waterfall`, `wind`.
+Pack sounds can use these icons: `airplane`, `alarm_clock`, `cafe`, `campfire`, `cat`, `city`, `clock`, `crickets`, `fan`, `forest`, `frogs`, `heart`, `home`, `ice`, `laundry`, `noise`, `ocean`, `pencil`, `rain`, `rain_heavy`, `rain_light`, `rain_window`, `rumble`, `shower`, `stream`, `surf`, `thunder`, `traffic`, `train`, `trees`, `waterfall`, `wind`.
 
 A sound dropped in a new version is removed from presets when the update is installed.

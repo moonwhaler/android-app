@@ -166,7 +166,7 @@ class AlarmRingerService : LifecycleService(), AudioFocusManager.Listener {
       .also { notificationManager.createNotificationChannel(it) }
   }
 
-  @SuppressLint("ForegroundServiceType") // TODO: lint error even when foregroundServiceType is present in the manifest.
+  @SuppressLint("ForegroundServiceType") // Lint reports the type as missing although the manifest declares it.
   private suspend fun startRinger(alarmId: Int) {
     val alarm = alarmRepository.get(alarmId)
     if (alarm == null) {

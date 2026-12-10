@@ -182,8 +182,7 @@ class SoundPlayerManager(
     shouldResumeOnFocusGain = false
     val isManagerStopping = this.state == State.STOPPING
     soundPlayers.values.forEach { player ->
-      // If all sounds are stopping, we should transition to pausing state. If only some sounds are
-      // stopping, we should exempt them from pausing.
+      // When the manager is stopping, every sound pauses. Otherwise the sounds that are stopping keep stopping.
       if (player.state != SoundPlayer.State.STOPPING || isManagerStopping) {
         player.pause(immediate)
       }

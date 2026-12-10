@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.espresso.Espresso
 import androidx.test.espresso.intent.Intents
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
 import com.nordinary.hush.R
@@ -90,6 +91,15 @@ class BackupPageTest {
       val contents = string(R.string.backup_settings).replaceFirstChar { it.titlecase() }
       composeRule.waitUntil(5000) { composeRule.onAllNodes(hasText(contents)).fetchSemanticsNodes().isNotEmpty() }
       composeRule.onNodeWithText(string(R.string.save)).assertExists()
+    }
+  }
+
+  @Test
+  fun backFromOpenedPage_leadsToSettings() {
+    launchBackupPage().use {
+      Espresso.pressBack()
+      composeRule.onNodeWithText(string(R.string.backup_and_restore)).assertExists()
+      composeRule.onNodeWithText(string(R.string.create_backup)).assertDoesNotExist()
     }
   }
 

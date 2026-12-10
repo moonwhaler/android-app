@@ -14,6 +14,7 @@ import com.nordinary.hush.repository.PresetSoundRemover
 import com.nordinary.hush.repository.SettingsRepository
 import com.nordinary.hush.repository.SoundRepository
 import com.nordinary.hush.repository.UserSoundRepository
+import com.nordinary.hush.repository.UserSoundSource
 import com.nordinary.hush.service.SoundPlaybackService
 import com.nordinary.hush.ui.nav.EditorRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -63,6 +64,14 @@ class SoundsViewModel @Inject constructor(
     settings.favouriteSoundsFlow(),
     settings.collapsedGroupsFlow(),
   ) { sounds, favourites, collapsed -> Triple(sounds, favourites, collapsed) }
+
+  /**
+   * The sounds the user recorded, imported or found on Freesound, by where they come from.
+   */
+  val userSounds: StateFlow<Map<UserSoundSource, List<SoundInfo>>> =
+    combine(soundRepository.listInfo(), userSoundRepository.idsBySource()) { sounds, idsBySource ->
+      idsBySource.mapValues { (_, ids) -> sounds.filter { it.id in ids } }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
   val sections: StateFlow<List<Section>?> = combine(library, query, source) { (sounds, favourites, collapsed), q, s ->
     buildSections(sounds, favourites, collapsed, q.trim(), s)
@@ -150,10 +159,12 @@ class SoundsViewModel @Inject constructor(
     }
 
     val favouriteSounds = visible.filter { it.id in favourites }
-    val favouriteSection = Section(FAVOURITES_KEY, R.string.favourites, favouriteSounds, FAVOURITES_KEY in collapsed)
+    // A query shows its matches in every group, collapsed or not.
+    val isCollapsed = { key: String -> query.isEmpty() && key in collapsed }
+    val favouriteSection = Section(FAVOURITES_KEY, R.string.favourites, favouriteSounds, isCollapsed(FAVOURITES_KEY))
     val groups = visible.groupBy { it.group }
     val groupSections = GROUP_ORDER.mapNotNull { group ->
-      groups[group]?.let { Section(group.name, group.titleRes, it, group.name in collapsed) }
+      groups[group]?.let { Section(group.name, group.titleRes, it, isCollapsed(group.name)) }
     }
 
     return if (favouriteSounds.isEmpty()) groupSections else listOf(favouriteSection) + groupSections

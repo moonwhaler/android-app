@@ -46,6 +46,13 @@ class UserSoundRepository @Inject constructor(
   fun entries(): Flow<List<SoundCatalog.Entry>> = appDb.userSounds().listFlow().map { sounds -> sounds.map(::toEntry) }
 
   /**
+   * Emits the ids of all user sounds by where they come from.
+   */
+  fun idsBySource(): Flow<Map<UserSoundSource, Set<String>>> = appDb.userSounds().listFlow().map { sounds ->
+    sounds.groupBy(UserSoundDto::source).mapValues { (_, group) -> group.map { it.id }.toSet() }
+  }
+
+  /**
    * Adds a sound to the library. [write] writes its Opus file at 48 kHz to the given file and returns
    * its frame count: the loop followed by a tail of [crossfadeFrames]. [original], if given, stores the
    * audio the loop was cut from. The files are deleted if writing fails. Files left without a sound by
@@ -215,3 +222,15 @@ class UserSoundRepository @Inject constructor(
     const val ORIGINAL_SUFFIX = ".original"
   }
 }
+
+/**
+ * Where a user sound comes from: the microphone, a file, or Freesound.
+ */
+enum class UserSoundSource { RECORDING, IMPORT, FREESOUND }
+
+val UserSoundDto.source: UserSoundSource
+  get() = when {
+    credit != null -> UserSoundSource.FREESOUND
+    kind == UserSoundDto.Kind.RECORDING -> UserSoundSource.RECORDING
+    else -> UserSoundSource.IMPORT
+  }

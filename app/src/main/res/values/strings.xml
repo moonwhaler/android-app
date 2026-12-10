@@ -198,6 +198,13 @@
       <item quantity="one">%1$d sound</item>
       <item quantity="other">%1$d sounds</item>
     </plurals>
+    <string name="sounds_settings_summary">Packs and your own sounds</string>
+    <string name="manage_packs_summary">Add and remove packs</string>
+    <string name="manage_sounds">Manage sounds</string>
+    <string name="recordings">Recordings</string>
+    <string name="imported_sounds">Imported</string>
+    <string name="from_freesound">From Freesound</string>
+    <string name="none">None</string>
     <string name="online_sources">Online sources</string>
     <string name="freesound_api_key">Freesound API key</string>
     <string name="freesound_api_key_dialog_message">Hush sends this key only to Freesound, with searches you start. It stays on this device.</string>

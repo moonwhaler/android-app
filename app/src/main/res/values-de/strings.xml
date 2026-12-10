@@ -198,6 +198,13 @@
         <item quantity="one">%1$d Klang</item>
         <item quantity="other">%1$d Klänge</item>
     </plurals>
+    <string name="sounds_settings_summary">Pakete und eigene Klänge</string>
+    <string name="manage_packs_summary">Hinzufügen und entfernen</string>
+    <string name="manage_sounds">Klänge verwalten</string>
+    <string name="recordings">Aufnahmen</string>
+    <string name="imported_sounds">Importiert</string>
+    <string name="from_freesound">Von Freesound</string>
+    <string name="none">Keine</string>
     <string name="online_sources">Onlinequellen</string>
     <string name="freesound_api_key">Freesound-API-Schlüssel</string>
     <string name="freesound_api_key_dialog_message">Hush sendet diesen Schlüssel nur an Freesound, zusammen mit Suchen, die du startest. Er bleibt auf diesem Gerät.</string>

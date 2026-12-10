@@ -63,6 +63,7 @@ import com.nordinary.hush.ui.components.LocalSnackbarHostState
 import com.nordinary.hush.ui.components.TextInputDialog
 import com.nordinary.hush.ui.components.drawGlow
 import com.nordinary.hush.ui.components.drawStars
+import com.nordinary.hush.ui.components.softEdge
 import com.nordinary.hush.ui.components.starField
 import com.nordinary.hush.ui.player.PlayerViewModel
 import com.nordinary.hush.ui.theme.LocalSky
@@ -274,16 +275,18 @@ private fun PresetCard(
   val stars = remember(item.preset.id) { starField(MIX_STARS, item.preset.id.hashCode().toLong()) }
   val skyTime = LocalSkyTime.current
   val glow by animateFloatAsState(if (playing && sky != null) 1F else 0F, tween(GLOW_FADE_MILLIS))
+  val cardColors = when {
+    sky != null && active -> CardDefaults.cardColors(containerColor = sky.pill, contentColor = colors.onSurface)
+    active -> CardDefaults.cardColors(colors.primaryContainer, colors.onPrimaryContainer)
+    dragging -> CardDefaults.cardColors(containerColor = colors.surfaceContainerHigh)
+    else -> CardDefaults.cardColors(containerColor = glassOr(colors.surfaceContainerHigh))
+  }
   Card(
     onClick = onClick,
     shape = RoundedCornerShape(CARD_CORNER),
-    colors = when {
-      sky != null && active -> CardDefaults.cardColors(containerColor = sky.pill, contentColor = colors.onSurface)
-      active -> CardDefaults.cardColors(colors.primaryContainer, colors.onPrimaryContainer)
-      dragging -> CardDefaults.cardColors(containerColor = colors.surfaceContainerHigh)
-      else -> CardDefaults.cardColors(containerColor = glassOr(colors.surfaceContainerHigh))
-    },
+    colors = cardColors,
     elevation = CardDefaults.cardElevation(defaultElevation = if (dragging) 6.dp else 0.dp),
+    border = softEdge(cardColors.contentColor),
     modifier = Modifier
       .fillMaxWidth()
       .drawBehind {

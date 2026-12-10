@@ -26,10 +26,12 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nordinary.hush.BuildConfig
 import com.nordinary.hush.R
+import com.nordinary.hush.repository.UserSoundSource
 import com.nordinary.hush.ui.components.ActionRow
 import com.nordinary.hush.ui.components.DetailScaffold
 import com.nordinary.hush.ui.components.LocalSnackbarHostState
 import com.nordinary.hush.ui.components.RowGroup
+import com.nordinary.hush.ui.sounds.SoundActions
 import com.nordinary.hush.ui.theme.ColorSource
 import com.nordinary.hush.ui.theme.ThemeMode
 import kotlinx.serialization.Serializable
@@ -43,13 +45,13 @@ enum class SettingsPage(@StringRes val title: Int, @DrawableRes val icon: Int, v
   APPEARANCE(R.string.appearance, R.drawable.sym_palette),
   PLAYBACK(R.string.playback, R.drawable.sym_tune),
   PRESETS(R.string.presets, R.drawable.sym_library_music),
-  ONLINE(R.string.online_sources, R.drawable.sym_cloud),
+  SOUNDS(R.string.sounds, R.drawable.sym_graphic_eq),
   ALARMS(R.string.alarms, R.drawable.sym_alarm),
   ABOUT(R.string.about, R.drawable.sym_info),
-  FREESOUND(R.string.freesound, R.drawable.sym_travel_explore, parent = ONLINE),
-  ;
-
-  val children: List<SettingsPage> get() = entries.filter { it.parent == this }
+  RECORDINGS(R.string.recordings, R.drawable.sym_mic, parent = SOUNDS),
+  IMPORTS(R.string.imported_sounds, R.drawable.sym_upload_file, parent = SOUNDS),
+  FREESOUND_SOUNDS(R.string.from_freesound, R.drawable.sym_cloud, parent = SOUNDS),
+  FREESOUND(R.string.freesound, R.drawable.sym_travel_explore, parent = SOUNDS),
 }
 
 @Composable
@@ -103,7 +105,7 @@ internal fun pageSummaries(viewModel: SettingsViewModel): Map<SettingsPage, Stri
       )
     },
     SettingsPage.PRESETS to stringResource(R.string.presets_settings_summary),
-    SettingsPage.ONLINE to SettingsPage.ONLINE.children.map { stringResource(it.title) }.joinToString(),
+    SettingsPage.SOUNDS to stringResource(R.string.sounds_settings_summary),
     SettingsPage.FREESOUND to stringResource(
       if (freesoundKey == null) R.string.freesound_api_key_not_set else R.string.freesound_api_key_set,
     ),
@@ -120,16 +122,34 @@ internal fun pageSummaries(viewModel: SettingsViewModel): Map<SettingsPage, Stri
 
 @Composable
 internal fun HubRow(page: SettingsPage, summary: String?, onOpen: (SettingsPage) -> Unit) {
+  NavRow(stringResource(page.title), summary, page.icon, onClick = { onOpen(page) })
+}
+
+/**
+ * A row with its [icon] on a tinted circle; [chevron] marks a row that opens a screen rather than a sheet.
+ */
+@Composable
+internal fun NavRow(
+  title: String,
+  summary: String?,
+  @DrawableRes icon: Int,
+  onClick: () -> Unit,
+  chevron: Boolean = true,
+) {
   ActionRow(
-    title = stringResource(page.title),
+    title = title,
     summary = summary,
-    onClick = { onOpen(page) },
-    trailing = {
-      Icon(
-        painterResource(R.drawable.sym_chevron_right),
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
+    onClick = onClick,
+    trailing = if (chevron) {
+      {
+        Icon(
+          painterResource(R.drawable.sym_chevron_right),
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+    } else {
+      null
     },
     modifier = Modifier.padding(vertical = 4.dp),
     leading = {
@@ -138,7 +158,7 @@ internal fun HubRow(page: SettingsPage, summary: String?, onOpen: (SettingsPage)
         contentAlignment = Alignment.Center,
       ) {
         Icon(
-          painterResource(page.icon),
+          painterResource(icon),
           contentDescription = null,
           tint = MaterialTheme.colorScheme.onPrimaryContainer,
           modifier = Modifier.size(22.dp),
@@ -154,6 +174,7 @@ fun SettingsPageScreen(
   onBack: () -> Unit,
   onOpen: (SettingsPage) -> Unit,
   onOpenLicenses: () -> Unit,
+  soundActions: SoundActions,
   viewModel: SettingsViewModel = hiltViewModel(),
 ) {
   val snackbar = LocalSnackbarHostState.current
@@ -169,7 +190,10 @@ fun SettingsPageScreen(
           SettingsPage.APPEARANCE -> AppearancePage(viewModel)
           SettingsPage.PLAYBACK -> PlaybackPage(viewModel)
           SettingsPage.PRESETS -> PresetsPage(viewModel)
-          SettingsPage.ONLINE -> OnlineSourcesPage(viewModel, onOpen)
+          SettingsPage.SOUNDS -> SoundsPage(viewModel, onOpen, soundActions.browsePacks)
+          SettingsPage.RECORDINGS -> UserSoundsPage(UserSoundSource.RECORDING, soundActions)
+          SettingsPage.IMPORTS -> UserSoundsPage(UserSoundSource.IMPORT, soundActions)
+          SettingsPage.FREESOUND_SOUNDS -> UserSoundsPage(UserSoundSource.FREESOUND, soundActions)
           SettingsPage.FREESOUND -> FreesoundPage(viewModel)
           SettingsPage.ALARMS -> AlarmsPage(viewModel)
           SettingsPage.ABOUT -> AboutPage(viewModel, onOpenLicenses)

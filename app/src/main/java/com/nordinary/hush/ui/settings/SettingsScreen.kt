@@ -110,11 +110,7 @@ internal fun pageSummaries(viewModel: SettingsViewModel): Map<SettingsPage, Stri
       if (freesoundKey == null) R.string.freesound_api_key_not_set else R.string.freesound_api_key_set,
     ),
     SettingsPage.ALARMS to alarms?.let {
-      stringResource(
-        R.string.summary_pair,
-        stringResource(R.string.snooze_summary, it.snoozeMinutes),
-        stringResource(R.string.ring_up_to_summary, it.ringerMaxMinutes),
-      )
+      stringResource(R.string.alarms_settings_summary, it.snoozeMinutes, it.ringerMaxMinutes)
     },
     SettingsPage.ABOUT to stringResource(R.string.version_summary, BuildConfig.VERSION_NAME),
   )

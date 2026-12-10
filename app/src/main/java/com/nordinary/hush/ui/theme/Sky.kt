@@ -63,12 +63,15 @@ fun glassOr(flat: Color): Color = LocalSky.current?.glass ?: flat
 fun pillOr(flat: Color): Color = LocalSky.current?.pill ?: flat
 
 /**
- * The top app bar colours of a screen on the sky: clear at rest and the sky's top colour once content scrolls below.
+ * The top app bar colours of a screen on the sky: clear, also while content scrolls below it.
  */
 @Composable
 fun skyTopAppBarColors(): TopAppBarColors {
-  val sky = LocalSky.current ?: return TopAppBarDefaults.topAppBarColors()
-  return TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, scrolledContainerColor = sky.top)
+  if (LocalSky.current == null) return TopAppBarDefaults.topAppBarColors()
+  return TopAppBarDefaults.topAppBarColors(
+    containerColor = Color.Transparent,
+    scrolledContainerColor = Color.Transparent,
+  )
 }
 
 /**

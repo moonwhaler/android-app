@@ -13,7 +13,7 @@ import com.nordinary.hush.R
 import com.nordinary.hush.engine.SoundCatalog
 import com.nordinary.hush.engine.SoundLibrary
 import com.nordinary.hush.engine.SoundPlayerManager
-import com.nordinary.hush.models.Credit
+import com.nordinary.hush.models.SoundInfo
 import com.nordinary.hush.net.HttpStatusException
 import com.nordinary.hush.online.FreesoundProvider
 import com.nordinary.hush.repository.PresetRepository
@@ -55,8 +55,11 @@ class SettingsViewModel @Inject constructor(
   soundLibrary: SoundLibrary,
 ) : ViewModel() {
 
-  val credits: StateFlow<List<Credit>> = soundLibrary.entries
-    .map { entries -> (entries ?: SoundCatalog.entries).flatMap { it.info.credits }.distinctBy { it.url } }
+  /**
+   * The sounds made from recordings, whose credits the about page lists.
+   */
+  val creditedSounds: StateFlow<List<SoundInfo>> = soundLibrary.entries
+    .map { entries -> (entries ?: SoundCatalog.entries).map { it.info }.filter { it.credits.isNotEmpty() } }
     .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
   val appearance = settings.appearanceFlow().stateIn(viewModelScope, SharingStarted.Eagerly, settings.appearance())

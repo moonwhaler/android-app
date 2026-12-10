@@ -249,7 +249,9 @@
     <string name="night_sky">Nachthimmel</string>
     <string name="night_sky_summary">Ein Himmel hinter den Seiten, weiche Karten und Serifen-Überschriften</string>
     <string name="moving_stars">Bewegte Sterne</string>
-    <string name="moving_stars_summary">Sterne funkeln und ziehen langsam</string>
+    <string name="moving_stars_summary">Sterne funkeln, Sterne und Dunst ziehen langsam</string>
+    <string name="sky_follows_time">Himmel folgt der Tageszeit</string>
+    <string name="sky_follows_time_summary">Morgen, Mittag, Abenddämmerung und Nacht</string>
     <string name="key_works">Freesound hat den Schlüssel akzeptiert</string>
     <string name="language">Sprache</string>
     <string name="language_system">System</string>

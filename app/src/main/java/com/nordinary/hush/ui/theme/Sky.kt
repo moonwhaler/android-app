@@ -13,27 +13,30 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 
 /**
- * The colours of the sky behind the screens and of the surfaces on it. [star] is [Color.Unspecified] for a sky
- * without stars. [glass] lets the sky shine through cards; [pill] is opaque and covers what scrolls below the
- * floating bars, which are milk glass tinted in it when [frosted]. [dark] tells a night sky from a dawn sky; cards
- * may take colours of their own on a [tinted] sky.
+ * The colours of the sky behind the screens and of the surfaces on it. [look] is what the sky shows at this time of
+ * day; [top] and [bottom] are its gradient. [star] is [Color.Unspecified] for a sky without stars. [glass] lets the
+ * sky shine through cards; [pill] is opaque and covers what scrolls below the floating bars, which are milk glass
+ * tinted in it when [frosted]. [dark] tells a dark sky from a light one; cards may take colours of their own on a
+ * [tinted] sky. A sun stands in a [daylight] sky.
  */
 data class SkyColors(
-  val top: Color,
-  val bottom: Color,
+  val look: SkyLook,
   val star: Color,
   val glass: Color,
   val pill: Color,
   val frosted: Boolean,
   val dark: Boolean,
   val tinted: Boolean,
-)
+  val daylight: Boolean,
+) {
+  val top: Color get() = look.top
+  val bottom: Color get() = look.bottom
+}
 
 /**
  * The sky of the current theme, or null when the atmosphere is off and screens are flat.
@@ -97,40 +100,30 @@ internal fun rememberSkyTime(running: Boolean): FloatState {
 
 private const val SKY_FRAMES_PER_SECOND = 15
 
-internal fun skyColors(scheme: ColorScheme, dark: Boolean, pureBlack: Boolean, contrast: Contrast): SkyColors {
+/**
+ * The sky of [scheme] at [moment], or today's night sky all day without one.
+ */
+internal fun skyColors(
+  scheme: ColorScheme,
+  dark: Boolean,
+  pureBlack: Boolean,
+  contrast: Contrast,
+  moment: SkyMoment? = null,
+): SkyColors {
   val glassAlpha = when (contrast) {
     Contrast.STANDARD -> 0.56F
     Contrast.MEDIUM -> 0.8F
     Contrast.HIGH -> 1F
   }
 
-  val glass = scheme.surfaceContainerHigh.copy(alpha = glassAlpha)
-  val pill = scheme.surfaceContainerHigh
-  val frosted = contrast != Contrast.HIGH
-  val tinted = contrast != Contrast.HIGH
-  return when {
-    !dark -> SkyColors(
-      top = lerp(scheme.surface, scheme.primaryContainer, 0.6F),
-      bottom = scheme.surface,
-      star = Color.Unspecified,
-      glass = glass,
-      pill = pill,
-      frosted = frosted,
-      dark = false,
-      tinted = tinted,
-    )
-
-    pureBlack -> SkyColors(Color.Black, Color.Black, Color.White, glass, pill, frosted, dark = true, tinted)
-
-    else -> SkyColors(
-      top = lerp(scheme.surface, Color.Black, 0.6F),
-      bottom = lerp(scheme.surface, scheme.primaryContainer, 0.45F),
-      star = Color.White,
-      glass = glass,
-      pill = pill,
-      frosted = frosted,
-      dark = true,
-      tinted = tinted,
-    )
-  }
+  return SkyColors(
+    look = moment?.let { skyLook(it, scheme, dark, pureBlack) } ?: nightLook(scheme, dark, pureBlack),
+    star = if (dark) Color.White else Color.Unspecified,
+    glass = scheme.surfaceContainerHigh.copy(alpha = glassAlpha),
+    pill = scheme.surfaceContainerHigh,
+    frosted = contrast != Contrast.HIGH,
+    dark = dark,
+    tinted = contrast != Contrast.HIGH,
+    daylight = moment?.daylight == true,
+  )
 }

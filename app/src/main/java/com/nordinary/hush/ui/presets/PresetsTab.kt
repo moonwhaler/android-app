@@ -309,7 +309,16 @@ private fun PresetCard(
         .drawBehind {
           if (mixSky.isEmpty() || sky == null) return@drawBehind
           drawMixSky(mixSky, MIX_SKY_ALPHA)
-          if (sky.dark) drawStars(stars, 0F, 0F, size.width.toInt(), Color.White, if (active) 1F else STARS_REST_ALPHA)
+          if (sky.dark) {
+            drawStars(
+              stars,
+              0F,
+              0F,
+              size.width.toInt(),
+              Color.White,
+              sky.look.starAlpha * if (active) 1F else STARS_REST_ALPHA,
+            )
+          }
         }
         .padding(start = 20.dp, end = 4.dp, top = 16.dp, bottom = 16.dp),
       verticalAlignment = Alignment.CenterVertically,

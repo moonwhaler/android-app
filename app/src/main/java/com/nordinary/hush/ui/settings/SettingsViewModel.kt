@@ -95,6 +95,8 @@ class SettingsViewModel @Inject constructor(
 
   fun setSkyMotion(enabled: Boolean) = settings.setSkyMotion(enabled)
 
+  fun setSkyFollowsTime(enabled: Boolean) = settings.setSkyFollowsTime(enabled)
+
   fun setStartTab(tab: SettingsRepository.StartTab) = settings.setStartTab(tab)
 
   fun setIntroEnabled(enabled: Boolean) = settings.setIntroEnabled(enabled)

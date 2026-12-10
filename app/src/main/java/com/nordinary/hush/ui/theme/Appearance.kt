@@ -51,6 +51,7 @@ data class Appearance(
   val nightWindow: NightWindow = NightWindow(enabled = false, startMinute = 21 * 60, endMinute = 7 * 60),
   val atmosphere: Boolean = true,
   val skyMotion: Boolean = true,
+  val skyFollowsTime: Boolean = true,
 ) {
   fun isDark(systemDark: Boolean, minuteOfDay: Int): Boolean {
     return when (mode) {

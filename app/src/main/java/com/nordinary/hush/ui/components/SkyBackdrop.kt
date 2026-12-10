@@ -13,6 +13,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
@@ -47,12 +48,12 @@ internal fun starField(count: Int = STAR_COUNT, seed: Long = STAR_SEED): List<St
 }
 
 /**
- * Draws the sky behind a screen: a gradient and stars that twinkle and drift with [LocalSkyTime]. The stars keep
- * their place in the window, so two screens that slide over each other show one sky. Without a sky it draws the
- * theme's background.
+ * Draws the sky behind a screen as its [SkyLook]: a gradient, a mist along the bottom, the glow of the sun unless
+ * [sun] is false, haze and stars, the haze and stars drifting with [LocalSkyTime]. All keep their place in the
+ * window, so two screens that slide over each other show one sky. Without a sky it draws the theme's background.
  */
 @Composable
-fun Modifier.skyBackdrop(): Modifier {
+fun Modifier.skyBackdrop(sun: Boolean = true): Modifier {
   val sky = LocalSky.current ?: return background(MaterialTheme.colorScheme.background)
   val time = LocalSkyTime.current
   val windowWidth = LocalWindowInfo.current.containerSize.width
@@ -60,10 +61,39 @@ fun Modifier.skyBackdrop(): Modifier {
   var windowX by remember { mutableFloatStateOf(0F) }
   return onGloballyPositioned { windowX = it.positionInWindow().x }
     .drawBehind {
-      drawRect(Brush.verticalGradient(listOf(sky.top, sky.bottom)))
-      if (!sky.star.isSpecified) return@drawBehind
-      drawStars(stars, time.floatValue, windowX, windowWidth, sky.star)
+      val look = sky.look
+      drawRect(Brush.verticalGradient(listOf(look.top, look.bottom)))
+      if (look.mist.alpha > 0F) {
+        drawRect(Brush.verticalGradient(listOf(look.mist.copy(alpha = 0F), look.mist), startY = size.height * MIST_TOP))
+      }
+
+      if (sun && look.sun.alpha > 0F) {
+        val reach = look.sunReach * windowWidth
+        val center = Offset(look.sunX * windowWidth - windowX, look.sunY * size.height)
+        drawCircle(Brush.radialGradient(listOf(look.sun, look.sun.copy(alpha = 0F)), center, reach), reach, center)
+      }
+
+      if (look.haze.alpha > 0F) drawHaze(look.haze, time.floatValue, windowX, windowWidth)
+      if (sky.star.isSpecified && look.starAlpha > 0F) {
+        drawStars(stars, time.floatValue, windowX, windowWidth, sky.star, look.starAlpha)
+      }
     }
+}
+
+/**
+ * Draws the bands of haze in [color] at their place in a window [windowWidth] wide after [seconds] of drifting, in a
+ * layer that starts at [windowX]: soft ovals three times as wide as high.
+ */
+private fun DrawScope.drawHaze(color: Color, seconds: Float, windowX: Float, windowWidth: Int) {
+  val radius = windowWidth * HAZE_WIDTH / (2 * HAZE_STRETCH)
+  HAZE_BANDS.forEach { (x, y) ->
+    val travel = 1F + 2 * HAZE_WIDTH
+    val centerX = ((x + seconds * DRIFT_PER_SECOND * HAZE_PACE).mod(1F) * travel - HAZE_WIDTH) * windowWidth - windowX
+    val center = Offset(centerX, y * size.height)
+    scale(HAZE_STRETCH, 1F, center) {
+      drawCircle(Brush.radialGradient(listOf(color, color.copy(alpha = 0F)), center, radius), radius, center)
+    }
+  }
 }
 
 /**
@@ -92,6 +122,11 @@ internal fun DrawScope.drawStars(
 }
 
 private const val STAR_COUNT = 70
+private const val MIST_TOP = 0.65F
+private const val HAZE_WIDTH = 0.9F
+private const val HAZE_STRETCH = 3F
+private const val HAZE_PACE = 2F
+private val HAZE_BANDS = listOf(0.1F to 0.22F, 0.55F to 0.48F, 0.3F to 0.74F)
 private const val STAR_SEED = 20261208L
 private const val STAR_ALPHA = 0.85F
 

@@ -65,10 +65,12 @@ import com.nordinary.hush.ui.components.ActionRow
 import com.nordinary.hush.ui.components.Moon
 import com.nordinary.hush.ui.components.RowGroup
 import com.nordinary.hush.ui.components.RowGroupDefaults
+import com.nordinary.hush.ui.components.Sun
 import com.nordinary.hush.ui.components.TextInputDialog
 import com.nordinary.hush.ui.components.rememberExpandedSheetState
 import com.nordinary.hush.ui.components.rememberSliderState
 import com.nordinary.hush.ui.components.skyBackdrop
+import com.nordinary.hush.ui.components.sunDisc
 import com.nordinary.hush.ui.components.windDown
 import com.nordinary.hush.ui.sounds.SoundInfoSheet
 import com.nordinary.hush.ui.theme.LocalSky
@@ -92,7 +94,7 @@ internal fun PlayerSheet(viewModel: PlayerViewModel, remainingMillis: Long?, onD
     containerColor = sky?.top ?: BottomSheetDefaults.ContainerColor,
     contentWindowInsets = { WindowInsets.safeDrawing.only(WindowInsetsSides.Top) },
   ) {
-    Box(if (sky == null) Modifier else Modifier.skyBackdrop().windDown(stars = false)) {
+    Box(if (sky == null) Modifier else Modifier.skyBackdrop(sun = false).windDown(stars = false)) {
       PlayerContent(viewModel, remainingMillis, Modifier.navigationBarsPadding())
     }
   }
@@ -280,8 +282,9 @@ internal fun PlayerContent(viewModel: PlayerViewModel, remainingMillis: Long?, m
 }
 
 /**
- * The moon above the mix's [name] and [status], with the stop and play buttons below. The [lit] share of the moon
- * shows, and on the sky it glows while [playing].
+ * The moon above the mix's [name] and [status], with the stop and play buttons below: the [lit] share of the moon
+ * shows. In a daylight sky a sun stands there instead, set by the share that is not lit. On the sky either glows
+ * while [playing].
  */
 @Composable
 private fun PlayerScene(
@@ -293,35 +296,47 @@ private fun PlayerScene(
   onTogglePlayback: () -> Unit,
 ) {
   val moon = MaterialTheme.colorScheme.primary
-  val glows = playing && LocalSky.current != null
+  val sky = LocalSky.current
   val skyTime = LocalSkyTime.current
+  val glows = playing && sky != null
+  val glowReach = { if (glows) MOON_GLOW_REACH + MOON_GLOW_BREATH * sin(skyTime.floatValue * MOON_GLOW_PACE) else 0F }
   Column(
     horizontalAlignment = Alignment.CenterHorizontally,
     modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).testTag(PLAYER_SCENE_TAG),
   ) {
-    Moon(
-      lit = lit,
-      color = moon.copy(alpha = if (playing) 1F else MOON_PAUSED_ALPHA),
-      modifier = Modifier
-        .padding(MOON_GLOW_SPACE)
-        .size(MOON_SIZE)
-        .drawBehind {
-          val radius = size.minDimension / 2
-          if (glows) {
-            val reach = radius * (MOON_GLOW_REACH + MOON_GLOW_BREATH * sin(skyTime.floatValue * MOON_GLOW_PACE))
-            drawCircle(
-              brush = Brush.radialGradient(
-                radius / reach to moon.copy(alpha = MOON_GLOW_ALPHA),
-                1F to moon.copy(alpha = 0F),
+    if (sky?.daylight == true) {
+      Sun(
+        set = 1F - lit,
+        color = sunDisc(sky.look.sun, sky.dark).copy(alpha = if (playing) 1F else MOON_PAUSED_ALPHA),
+        horizon = MaterialTheme.colorScheme.onSurface.copy(alpha = HORIZON_ALPHA),
+        glow = glowReach,
+        modifier = Modifier.padding(MOON_GLOW_SPACE).size(MOON_SIZE),
+      )
+    } else {
+      Moon(
+        lit = lit,
+        color = moon.copy(alpha = if (playing) 1F else MOON_PAUSED_ALPHA),
+        modifier = Modifier
+          .padding(MOON_GLOW_SPACE)
+          .size(MOON_SIZE)
+          .drawBehind {
+            val radius = size.minDimension / 2
+            val reach = radius * glowReach()
+            if (reach > radius) {
+              drawCircle(
+                brush = Brush.radialGradient(
+                  radius / reach to moon.copy(alpha = MOON_GLOW_ALPHA),
+                  1F to moon.copy(alpha = 0F),
+                  radius = reach,
+                ),
                 radius = reach,
-              ),
-              radius = reach,
-            )
-          }
+              )
+            }
 
-          drawCircle(moon.copy(alpha = MOON_SHADE_ALPHA), radius)
-        },
-    )
+            drawCircle(moon.copy(alpha = MOON_SHADE_ALPHA), radius)
+          },
+      )
+    }
 
     Text(
       text = name,
@@ -372,6 +387,7 @@ private const val MOON_GLOW_ALPHA = 0.35F
 private const val MOON_GLOW_REACH = 1.4F
 private const val MOON_GLOW_BREATH = 0.06F
 private const val MOON_GLOW_PACE = 0.9F
+private const val HORIZON_ALPHA = 0.3F
 
 @Composable
 private fun VolumeRow(

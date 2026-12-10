@@ -5,7 +5,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import com.nordinary.hush.models.SoundGroup
-import kotlin.math.abs
+import com.nordinary.hush.ui.theme.hueAndSaturation
 
 /**
  * The colours of a mix's own small sky, from the groups of its sounds and the theme's [accent]: the up to
@@ -59,23 +59,6 @@ private val SoundGroup.hueShift: Float
     SoundGroup.NATURE -> 60F
     SoundGroup.PLACES -> 90F
   }
-
-/**
- * @return the hue in degrees and the saturation of this colour in the HSL model.
- */
-private fun Color.hueAndSaturation(): Pair<Float, Float> {
-  val max = maxOf(red, green, blue)
-  val min = minOf(red, green, blue)
-  val delta = max - min
-  if (delta == 0F) return 0F to 0F
-  val hue = 60F * when (max) {
-    red -> ((green - blue) / delta).mod(6F)
-    green -> (blue - red) / delta + 2F
-    else -> (red - green) / delta + 4F
-  }
-  val lightness = (max + min) / 2F
-  return hue to delta / (1F - abs(2F * lightness - 1F))
-}
 
 private const val MAX_COLORS = 3
 private const val DARK_DEEP = 0.15F

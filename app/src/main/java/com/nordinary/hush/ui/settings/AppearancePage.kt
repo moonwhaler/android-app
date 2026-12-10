@@ -197,6 +197,17 @@ internal fun AppearancePage(viewModel: SettingsViewModel) {
           onCheckedChange = viewModel::setSkyMotion,
         )
       }
+
+      if (appearance.contrast != Contrast.HIGH) {
+        row {
+          SwitchRow(
+            title = stringResource(R.string.sky_follows_time),
+            summary = stringResource(R.string.sky_follows_time_summary),
+            checked = appearance.skyFollowsTime,
+            onCheckedChange = viewModel::setSkyFollowsTime,
+          )
+        }
+      }
     }
   }
 

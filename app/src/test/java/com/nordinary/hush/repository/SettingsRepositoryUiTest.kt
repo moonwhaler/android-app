@@ -40,16 +40,19 @@ class SettingsRepositoryUiTest {
     assertEquals(Contrast.STANDARD, appearance.contrast)
     assertEquals(true, appearance.atmosphere)
     assertEquals(true, appearance.skyMotion)
+    assertEquals(true, appearance.skyFollowsTime)
   }
 
   @Test
   fun atmosphere_roundTrip() = runTest {
     repository.setAtmosphere(false)
     repository.setSkyMotion(false)
+    repository.setSkyFollowsTime(false)
 
     val appearance = repository.appearanceFlow().first()
     assertEquals(false, appearance.atmosphere)
     assertEquals(false, appearance.skyMotion)
+    assertEquals(false, appearance.skyFollowsTime)
   }
 
   @Test

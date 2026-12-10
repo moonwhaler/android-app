@@ -84,7 +84,15 @@ class SoundsViewModel @Inject constructor(
 
   fun setFavourite(soundId: String, favourite: Boolean) = settings.setFavourite(soundId, favourite)
 
-  fun setCollapsed(key: String, collapsed: Boolean) = settings.setGroupCollapsed(key, collapsed)
+  fun setCollapsed(key: String, collapsed: Boolean) = settings.setGroupsCollapsed(listOf(key), collapsed)
+
+  /**
+   * Collapses every shown section, or expands them all when every one is collapsed.
+   */
+  fun toggleAllCollapsed() {
+    val shown = sections.value.orEmpty()
+    settings.setGroupsCollapsed(shown.map { it.key }, collapsed = !shown.all { it.collapsed })
+  }
 
   fun dismissHint() = settings.dismissSoundsHint()
 

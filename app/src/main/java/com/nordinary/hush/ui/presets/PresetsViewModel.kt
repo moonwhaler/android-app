@@ -100,6 +100,8 @@ class PresetsViewModel @Inject constructor(
     presetRepository.save(Preset(name, preset.soundStates))
   }
 
+  suspend fun hasShortcuts(preset: Preset): Boolean = shortcuts.hasShortcuts(preset.id)
+
   fun delete(preset: Preset) = viewModelScope.launch {
     if (activePresetId.value == preset.id) controller.stop()
     presetRepository.delete(preset.id)

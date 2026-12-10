@@ -7,8 +7,11 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDialog
+import androidx.compose.material3.TimePickerDialogDefaults
+import androidx.compose.material3.TimePickerDisplayMode
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -112,9 +115,16 @@ fun TimeDialog(
   onDismiss: () -> Unit,
 ) {
   val state = rememberTimePickerState(minuteOfDay / 60, minuteOfDay % 60, is24Hour)
+  var typing by rememberSaveable { mutableStateOf(false) }
   TimePickerDialog(
     onDismissRequest = onDismiss,
     title = { Text(title) },
+    modeToggleButton = {
+      TimePickerDialogDefaults.DisplayModeToggle(
+        onDisplayModeChange = { typing = !typing },
+        displayMode = if (typing) TimePickerDisplayMode.Input else TimePickerDisplayMode.Picker,
+      )
+    },
     confirmButton = {
       TextButton(
         onClick = {
@@ -125,6 +135,6 @@ fun TimeDialog(
     },
     dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
   ) {
-    TimePicker(state)
+    if (typing) TimeInput(state) else TimePicker(state)
   }
 }

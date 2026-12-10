@@ -38,6 +38,56 @@ class SkyTest {
   }
 
   @Test
+  fun withoutAMomentTheSkyIsTheNightSky() {
+    val scheme = scheme(HushPalette.NIGHT, dark = true)
+    val sky = skyColors(scheme, dark = true, pureBlack = false, Contrast.STANDARD)
+    assertEquals(nightLook(scheme, dark = true, pureBlack = false), sky.look)
+    assertEquals(0F, sky.look.haze.alpha)
+    assertFalse(sky.daylight)
+  }
+
+  @Test
+  fun middayHasNoStarsAndNightAllOfThem() {
+    val scheme = scheme(HushPalette.NIGHT, dark = true)
+    assertEquals(0F, skyColors(scheme, true, false, Contrast.STANDARD, skyMoment(14 * 60)).look.starAlpha)
+    assertEquals(1F, skyColors(scheme, true, false, Contrast.STANDARD, skyMoment(23 * 60)).look.starAlpha)
+  }
+
+  @Test
+  fun pureBlackKeepsItsBlackSkyByDay() {
+    val sky =
+      skyColors(scheme(HushPalette.NIGHT, dark = true), true, pureBlack = true, Contrast.STANDARD, skyMoment(8 * 60))
+    assertEquals(Color.Black, sky.top)
+    assertEquals(Color.Black, sky.bottom)
+    assertTrue(sky.look.sun.alpha > 0F)
+  }
+
+  @Test
+  fun textStaysReadableAtEveryTimeOfDay() {
+    val minutes = DayPhase.entries.flatMap { listOf(it.startMinute, it.startMinute + 120) }
+    val unreadable = mutableListOf<String>()
+    for (palette in HushPalette.entries) {
+      for (dark in listOf(false, true)) {
+        val scheme = scheme(palette, dark)
+        for (minute in minutes) {
+          val look = skyColors(scheme, dark, pureBlack = false, Contrast.STANDARD, skyMoment(minute)).look
+          val glow = look.sun.compositeOver(look.haze)
+          val brightest = listOf(
+            glow.compositeOver(look.mist.compositeOver(look.bottom)),
+            glow.compositeOver(look.top),
+          )
+
+          brightest.map { contrastRatio(scheme.onSurface, it) }.filter { it < 4.5F }.forEach {
+            unreadable += "$palette dark=$dark minute=$minute: $it"
+          }
+        }
+      }
+    }
+
+    assertTrue(unreadable.joinToString("\n"), unreadable.isEmpty())
+  }
+
+  @Test
   fun textStaysReadableOnEverySurfaceOfEverySky() {
     for (palette in HushPalette.entries) {
       for (dark in listOf(false, true)) {

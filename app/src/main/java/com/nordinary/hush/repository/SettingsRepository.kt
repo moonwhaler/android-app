@@ -184,6 +184,7 @@ class SettingsRepository @Inject constructor(
       ),
       atmosphere = prefs.getBoolean(KEY_ATMOSPHERE, default.atmosphere),
       skyMotion = prefs.getBoolean(KEY_SKY_MOTION, default.skyMotion),
+      skyFollowsTime = prefs.getBoolean(KEY_SKY_FOLLOWS_TIME, default.skyFollowsTime),
     )
   }
 
@@ -242,6 +243,10 @@ class SettingsRepository @Inject constructor(
 
   fun setSkyMotion(enabled: Boolean) {
     prefs.edit { putBoolean(KEY_SKY_MOTION, enabled) }
+  }
+
+  fun setSkyFollowsTime(enabled: Boolean) {
+    prefs.edit { putBoolean(KEY_SKY_FOLLOWS_TIME, enabled) }
   }
 
   private fun colorSource(): ColorSource {
@@ -420,6 +425,7 @@ class SettingsRepository @Inject constructor(
     private const val KEY_NIGHT_END = "night_window_end"
     private const val KEY_ATMOSPHERE = "atmosphere"
     private const val KEY_SKY_MOTION = "sky_motion"
+    private const val KEY_SKY_FOLLOWS_TIME = "sky_time_of_day"
     private const val KEY_START_TAB = "start_tab"
     private const val KEY_INTRO = "intro"
     private const val KEY_LAST_TAB = "last_tab"
@@ -443,6 +449,7 @@ class SettingsRepository @Inject constructor(
       KEY_NIGHT_END,
       KEY_ATMOSPHERE,
       KEY_SKY_MOTION,
+      KEY_SKY_FOLLOWS_TIME,
     )
   }
 }

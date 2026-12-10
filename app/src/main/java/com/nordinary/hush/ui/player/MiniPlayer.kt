@@ -54,8 +54,10 @@ import com.nordinary.hush.R
 import com.nordinary.hush.engine.SoundPlayerManager
 import com.nordinary.hush.ui.components.LocalSnackbarHostState
 import com.nordinary.hush.ui.components.Moon
+import com.nordinary.hush.ui.components.Sun
 import com.nordinary.hush.ui.components.barColor
 import com.nordinary.hush.ui.components.frosted
+import com.nordinary.hush.ui.theme.LocalSky
 import com.nordinary.hush.ui.theme.glassOr
 import com.nordinary.hush.ui.theme.pillOr
 import kotlinx.coroutines.delay
@@ -111,11 +113,17 @@ fun MiniPlayer(modifier: Modifier = Modifier, viewModel: PlayerViewModel = hiltV
           Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             val stopAtMillis = stopAt
             if (remaining != null && stopAtMillis != null) {
-              Moon(
-                lit = remainingShare(stopStart, stopAtMillis, remaining),
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(12.dp),
-              )
+              val lit = remainingShare(stopStart, stopAtMillis, remaining)
+              if (LocalSky.current?.daylight == true) {
+                Sun(
+                  set = 1F - lit,
+                  color = MaterialTheme.colorScheme.primary,
+                  horizon = MaterialTheme.colorScheme.onSurface.copy(alpha = HORIZON_ALPHA),
+                  modifier = Modifier.size(14.dp),
+                )
+              } else {
+                Moon(lit = lit, color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(12.dp))
+              }
             }
 
             Text(
@@ -187,6 +195,7 @@ fun PlayerPanel(modifier: Modifier = Modifier, viewModel: PlayerViewModel = hilt
 private val PANEL_WIDTH = 400.dp
 
 private const val APPEAR_MILLIS = 450
+private const val HORIZON_ALPHA = 0.4F
 
 /**
  * The share of a sleep timer that is left: [remainingMillis] of the time between [startMillis] and [stopAtMillis].

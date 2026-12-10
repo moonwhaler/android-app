@@ -19,6 +19,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -43,7 +44,9 @@ class PlayerViewModel @Inject constructor(
   val isSheetOpen: StateFlow<Boolean> = savedState.getStateFlow(KEY_SHEET_OPEN, false)
 
   /**
-   * The saved preset whose mix the sheet edits, or null.
+   * The saved preset whose mix the player edits, or null. Editing lasts while the sheet is closed, so sounds can be
+   * added from the sounds tab, and ends on saving or discarding, when the mix stops or when another saved preset
+   * plays.
    */
   val editedPreset: StateFlow<Preset?> = savedState.getStateFlow(KEY_EDITED_PRESET, null)
 
@@ -82,13 +85,28 @@ class PlayerViewModel @Inject constructor(
   private val _messages = Channel<String>(Channel.BUFFERED)
   val messages = _messages.receiveAsFlow()
 
+  init {
+    viewModelScope.launch {
+      editedPreset.collectLatest { edited ->
+        if (edited == null) return@collectLatest
+        // The edited preset starts playing after edit(); until then the previous mix may still show.
+        var started = false
+        combine(controller.getCurrentPreset(), controller.getState(), ::Pair).collect { (current, state) ->
+          if (state.isShown && current?.id == edited.id) started = true
+          if (started && (!state.isShown || (current != null && current.id != edited.id))) {
+            savedState[KEY_EDITED_PRESET] = null
+          }
+        }
+      }
+    }
+  }
+
   fun openSheet() {
     savedState[KEY_SHEET_OPEN] = true
   }
 
   fun closeSheet() {
     savedState[KEY_SHEET_OPEN] = false
-    savedState[KEY_EDITED_PRESET] = null
   }
 
   /**
@@ -114,6 +132,15 @@ class PlayerViewModel @Inject constructor(
     presetRepository.save(preset.copy(soundStates = (unavailable + mix).toSortedMap()))
     savedState[KEY_EDITED_PRESET] = null
     _messages.send(context.getString(R.string.preset_changes_saved, preset.name))
+  }
+
+  /**
+   * Ends editing without saving; a changed mix goes back to the edited preset's.
+   */
+  fun discardEdits() {
+    val preset = editedPreset.value ?: return
+    savedState[KEY_EDITED_PRESET] = null
+    if (presetName.value != preset.name) controller.playPreset(preset)
   }
 
   fun togglePlayback() {

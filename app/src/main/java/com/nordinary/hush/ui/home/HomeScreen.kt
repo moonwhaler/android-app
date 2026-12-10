@@ -144,7 +144,7 @@ fun HomeScreen(
       bottomBar = {
         CompositionLocalProvider(LocalFrostSource provides frostSource) {
           Column(Modifier.windowInsetsPadding(WindowInsets.navigationBars)) {
-            if (!wide) MiniPlayer()
+            if (!wide) MiniPlayer(onAddSound = { onTabChange(HomeTab.SOUNDS) })
             if (!rail) TabsPill(selected = tab, onSelect = onTabChange)
           }
         }
@@ -167,7 +167,7 @@ fun HomeScreen(
       }
     }
 
-    if (wide) PlayerPanel()
+    if (wide) PlayerPanel(onAddSound = { onTabChange(HomeTab.SOUNDS) })
   }
 }
 

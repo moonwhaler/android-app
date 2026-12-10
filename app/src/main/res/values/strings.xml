@@ -367,7 +367,11 @@
     <string name="move_up">Move up</string>
     <string name="move_down">Move down</string>
     <string name="reorder">Reorder</string>
-    <string name="save_changes">Save changes</string>
+    <string name="add_sound_to_mix">Add a sound</string>
+    <string name="editing_mix">Editing</string>
+    <string name="mix_saved">Saved</string>
+    <string name="discard">Discard</string>
+    <string name="done">Done</string>
     <string name="alarm_time">Alarm time</string>
     <string name="alarm_once">Once</string>
     <string name="alarm_every_day">Every day</string>

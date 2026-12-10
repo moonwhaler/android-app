@@ -1,10 +1,9 @@
 package com.nordinary.hush.ui.player
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -30,6 +29,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -67,6 +67,7 @@ import com.nordinary.hush.ui.components.RowGroup
 import com.nordinary.hush.ui.components.RowGroupDefaults
 import com.nordinary.hush.ui.components.Sun
 import com.nordinary.hush.ui.components.TextInputDialog
+import com.nordinary.hush.ui.components.fadeTop
 import com.nordinary.hush.ui.components.rememberExpandedSheetState
 import com.nordinary.hush.ui.components.rememberSliderState
 import com.nordinary.hush.ui.components.skyBackdrop
@@ -86,7 +87,12 @@ import kotlin.time.Duration.Companion.minutes
  * The player as a bottom sheet.
  */
 @Composable
-internal fun PlayerSheet(viewModel: PlayerViewModel, remainingMillis: Long?, onDismiss: () -> Unit) {
+internal fun PlayerSheet(
+  viewModel: PlayerViewModel,
+  remainingMillis: Long?,
+  onAddSound: () -> Unit,
+  onDismiss: () -> Unit,
+) {
   val sky = LocalSky.current
   ModalBottomSheet(
     onDismissRequest = onDismiss,
@@ -95,18 +101,23 @@ internal fun PlayerSheet(viewModel: PlayerViewModel, remainingMillis: Long?, onD
     contentWindowInsets = { WindowInsets.safeDrawing.only(WindowInsetsSides.Top) },
   ) {
     Box(if (sky == null) Modifier else Modifier.skyBackdrop(sun = false).windDown(stars = false)) {
-      PlayerContent(viewModel, remainingMillis, Modifier.navigationBarsPadding())
+      PlayerContent(viewModel, remainingMillis, onAddSound, Modifier.navigationBarsPadding())
     }
   }
 }
 
 /**
  * The playing mix: a moon with the mix's name and the playback controls, main volume, each sound's volume with mute
- * and remove, the sleep timer, the output device, a random mix and saving the mix as a preset.
+ * and remove, adding a sound, the sleep timer, the output device, and a random mix and saving the mix as a preset, or
+ * saving and discarding while a saved preset is edited.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun PlayerContent(viewModel: PlayerViewModel, remainingMillis: Long?, modifier: Modifier = Modifier) {
+internal fun PlayerContent(
+  viewModel: PlayerViewModel,
+  remainingMillis: Long?,
+  onAddSound: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
   val state by viewModel.state.collectAsStateWithLifecycle()
   val volume by viewModel.volume.collectAsStateWithLifecycle()
   val sounds by viewModel.sounds.collectAsStateWithLifecycle()
@@ -123,16 +134,18 @@ internal fun PlayerContent(viewModel: PlayerViewModel, remainingMillis: Long?, m
   var presetNames by remember { mutableStateOf<Set<String>?>(null) }
   var infoSound by remember { mutableStateOf<SoundInfo?>(null) }
   val rowColor = glassOr(RowGroupDefaults.sheetRowColor)
+  val scroll = rememberScrollState()
 
   Column(
     modifier
-      .verticalScroll(rememberScrollState())
+      .fadeTop(TOP_FADE) { scroll.value > 0 }
+      .verticalScroll(scroll)
       .padding(bottom = 16.dp),
   ) {
     val stopAtMillis = stopAt
     PlayerScene(
       name = editedPreset?.name ?: presetName ?: stringResource(R.string.unsaved_preset),
-      status = playerStatus(state, sounds.size, remainingMillis),
+      status = playerStatus(state, sounds.size, remainingMillis, editing = editedPreset != null),
       playing = playing,
       lit = if (remainingMillis != null && stopAtMillis != null) {
         remainingShare(stopStart, stopAtMillis, remainingMillis)
@@ -151,6 +164,7 @@ internal fun PlayerContent(viewModel: PlayerViewModel, remainingMillis: Long?, m
       icon = R.drawable.sym_volume_up,
       volume = volume,
       onChange = viewModel::setVolume,
+      showLabel = true,
       modifier = Modifier.padding(start = 12.dp, end = 24.dp, top = 16.dp),
     )
 
@@ -180,6 +194,10 @@ internal fun PlayerContent(viewModel: PlayerViewModel, remainingMillis: Long?, m
           )
         }
       }
+
+      row {
+        ActionRow(title = stringResource(R.string.add_sound_to_mix), icon = R.drawable.sym_add, onClick = onAddSound)
+      }
     }
 
     RowGroup(title = stringResource(R.string.sleep_timer), rowColor = rowColor) {
@@ -201,16 +219,14 @@ internal fun PlayerContent(viewModel: PlayerViewModel, remainingMillis: Long?, m
             }
           }
 
-          FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PlayerViewModel.TIMER_PRESETS.forEach { duration ->
-              AssistChip(onClick = { viewModel.scheduleStop(duration) }, label = { Text(formatDuration(duration)) })
-            }
+          val options = PlayerViewModel.TIMER_PRESETS.map { duration ->
+            TimerOption(formatDuration(duration)) { viewModel.scheduleStop(duration) }
+          } + TimerOption(stringResource(R.string.sleep_timer_custom), R.drawable.sym_timer) { customTimer = true }
 
-            AssistChip(
-              onClick = { customTimer = true },
-              label = { Text(stringResource(R.string.sleep_timer_custom)) },
-              leadingIcon = { Icon(painterResource(R.drawable.sym_timer), null, Modifier.size(18.dp)) },
-            )
+          options.chunked(TIMER_COLUMNS).forEach { line ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+              line.forEach { TimerChip(it, Modifier.weight(1F)) }
+            }
           }
         }
       }
@@ -231,28 +247,32 @@ internal fun PlayerContent(viewModel: PlayerViewModel, remainingMillis: Long?, m
       Modifier.padding(horizontal = 24.dp).padding(top = 24.dp),
       horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      val saveAsPreset = @Composable {
-        Icon(painterResource(R.drawable.sym_playlist_add), contentDescription = null, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(stringResource(R.string.save_as_preset))
-      }
-
-      val saveEnabled = presetName == null && sounds.isNotEmpty()
-      val askName: () -> Unit = { scope.launch { presetNames = viewModel.presetNames() } }
-      if (editedPreset == null) {
-        FilledTonalButton(onClick = viewModel::playRandomMix) {
-          Icon(painterResource(R.drawable.sym_shuffle), contentDescription = null, modifier = Modifier.size(18.dp))
-          Spacer(Modifier.width(8.dp))
-          Text(stringResource(R.string.random_mix))
+      val half = Modifier.weight(1F)
+      val edited = editedPreset
+      if (edited == null) {
+        FilledTonalButton(onClick = viewModel::playRandomMix, modifier = half) {
+          ButtonLabel(R.drawable.sym_shuffle, stringResource(R.string.random_mix))
         }
 
-        Button(onClick = askName, enabled = saveEnabled) { saveAsPreset() }
+        if (presetName == null) {
+          Button(
+            onClick = { scope.launch { presetNames = viewModel.presetNames() } },
+            enabled = sounds.isNotEmpty(),
+            modifier = half,
+          ) { ButtonLabel(R.drawable.sym_playlist_add, stringResource(R.string.save_as_preset)) }
+        } else {
+          Button(onClick = {}, enabled = false, modifier = half) {
+            ButtonLabel(R.drawable.sym_check, stringResource(R.string.mix_saved))
+          }
+        }
       } else {
-        FilledTonalButton(onClick = askName, enabled = saveEnabled) { saveAsPreset() }
-        Button(onClick = { viewModel.saveEditedPreset() }, enabled = saveEnabled) {
-          Icon(painterResource(R.drawable.sym_check), contentDescription = null, modifier = Modifier.size(18.dp))
-          Spacer(Modifier.width(8.dp))
-          Text(stringResource(R.string.save_changes))
+        val changed = presetName != edited.name
+        OutlinedButton(onClick = viewModel::discardEdits, modifier = half) {
+          Text(stringResource(if (changed) R.string.discard else R.string.done), maxLines = 1)
+        }
+
+        Button(onClick = { viewModel.saveEditedPreset() }, enabled = changed && sounds.isNotEmpty(), modifier = half) {
+          ButtonLabel(R.drawable.sym_check, stringResource(R.string.save))
         }
       }
     }
@@ -377,7 +397,29 @@ private fun PlayerScene(
   }
 }
 
+private class TimerOption(val label: String, @DrawableRes val icon: Int? = null, val onClick: () -> Unit)
+
+@Composable
+private fun TimerChip(option: TimerOption, modifier: Modifier = Modifier) {
+  AssistChip(
+    onClick = option.onClick,
+    label = { Text(option.label, textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.fillMaxWidth()) },
+    leadingIcon = option.icon?.let { icon -> { Icon(painterResource(icon), null, Modifier.size(18.dp)) } },
+    modifier = modifier,
+  )
+}
+
+@Composable
+private fun ButtonLabel(@DrawableRes icon: Int, text: String) {
+  Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(18.dp))
+  Spacer(Modifier.width(8.dp))
+  Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+}
+
 internal const val PLAYER_SCENE_TAG = "playerScene"
+
+private const val TIMER_COLUMNS = 3
+private val TOP_FADE = 24.dp
 
 private val MOON_SIZE = 120.dp
 private val MOON_GLOW_SPACE = 28.dp

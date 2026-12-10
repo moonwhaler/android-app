@@ -6,7 +6,7 @@
 
 Hush is an Android app for mixing ambient sounds into calm sound environments
 for sleep, focus and relaxation. Sounds play side by side at individual volumes,
-mixes are saved as presets, and a sleep timer and alarms control playback.
+mixes can be saved, and a sleep timer and alarms control playback.
 
 Hush is a fork of [Noice for Android](https://github.com/trynoice/android-app)
 and has no connection to the Noice backend services. It contains no accounts,
@@ -15,7 +15,7 @@ subscriptions, analytics, crash reporting or Google Play services.
 <p align="center">
   <img src="art/screenshots/sounds.png" width="200" alt="Sounds">
   <img src="art/screenshots/player.png" width="200" alt="Player">
-  <img src="art/screenshots/presets.png" width="200" alt="Presets">
+  <img src="art/screenshots/presets.png" width="200" alt="Mixes">
   <img src="art/screenshots/packs.png" width="200" alt="Sound packs">
 </p>
 

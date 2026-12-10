@@ -46,6 +46,7 @@ import com.nordinary.hush.backup.AutoBackup
 import com.nordinary.hush.backup.BackupEstimate
 import com.nordinary.hush.backup.BackupInterval
 import com.nordinary.hush.backup.BackupSummary
+import com.nordinary.hush.backup.BackupTasks
 import com.nordinary.hush.backup.RestoreMode
 import com.nordinary.hush.backup.RestoreResult
 import com.nordinary.hush.ui.components.ActionRow
@@ -88,14 +89,14 @@ internal fun BackupPage(viewModel: BackupViewModel = hiltViewModel()) {
       ActionRow(
         title = stringResource(R.string.create_backup),
         summary = when {
-          work == BackupViewModel.Work.CREATING -> stringResource(R.string.backing_up)
+          work == BackupTasks.Work.CREATING -> stringResource(R.string.backing_up)
           lastBackupAt != null -> stringResource(R.string.backup_last, formatTime(lastBackupAt))
           else -> stringResource(R.string.create_backup_summary)
         },
         icon = R.drawable.sym_backup,
         enabled = work == null,
         onClick = { creating = true },
-        trailing = if (work == BackupViewModel.Work.CREATING) ({ Progress() }) else null,
+        trailing = if (work == BackupTasks.Work.CREATING) ({ Progress() }) else null,
       )
     }
 
@@ -103,12 +104,12 @@ internal fun BackupPage(viewModel: BackupViewModel = hiltViewModel()) {
       ActionRow(
         title = stringResource(R.string.restore_backup),
         summary = stringResource(
-          if (work == BackupViewModel.Work.RESTORING) R.string.restoring else R.string.restore_backup_summary,
+          if (work == BackupTasks.Work.RESTORING) R.string.restoring else R.string.restore_backup_summary,
         ),
         icon = R.drawable.sym_restore_page,
         enabled = work == null,
         onClick = { open.launch(OPEN_TYPES) },
-        trailing = if (work == BackupViewModel.Work.RESTORING) ({ Progress() }) else null,
+        trailing = if (work == BackupTasks.Work.RESTORING) ({ Progress() }) else null,
       )
     }
   }

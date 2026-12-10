@@ -81,8 +81,10 @@ fun HushApp(initialTab: HomeTab, launchRequests: Flow<LaunchRequest>) {
 
         LaunchRequest.OpenSettings -> navController.navigate(SettingsRoute) { launchSingleTop = true }
 
-        is LaunchRequest.OpenSettingsPage -> navController.navigate(SettingsPageRoute(request.page)) {
-          launchSingleTop = true
+        is LaunchRequest.OpenSettingsPage -> {
+          navController.popBackStack(HomeRoute, inclusive = false)
+          navController.navigate(SettingsRoute)
+          navController.navigate(SettingsPageRoute(request.page))
         }
 
         is LaunchRequest.Message -> snackbarHostState.showSnackbar(resources.getString(request.text))

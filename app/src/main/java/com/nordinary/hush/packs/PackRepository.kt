@@ -12,7 +12,6 @@ import com.nordinary.hush.engine.source.recorded.LayerSpec
 import com.nordinary.hush.engine.source.recorded.RecordedSpec
 import com.nordinary.hush.models.SoundGroup
 import com.nordinary.hush.models.SoundInfo
-import com.nordinary.hush.models.Text
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -163,11 +162,11 @@ data class InstalledPack(val pack: SoundPack, val source: PackSource, val dir: F
     val info = SoundInfo(
       id = SoundPack.soundId(pack.id, sound.key),
       group = sound.group,
-      name = Text.Plain(sound.name),
-      description = Text.Plain(sound.description),
+      name = sound.nameText,
+      description = sound.descriptionText,
       iconRes = ICONS[sound.icon] ?: GROUP_ICONS.getValue(sound.group),
       credits = sound.credits,
-      pack = pack.name,
+      pack = pack.nameText,
     )
 
     val spec = RecordedSpec(

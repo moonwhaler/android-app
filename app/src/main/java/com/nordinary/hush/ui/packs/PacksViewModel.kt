@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nordinary.hush.R
 import com.nordinary.hush.models.Preset
+import com.nordinary.hush.models.Text
 import com.nordinary.hush.packs.IndexPack
 import com.nordinary.hush.packs.InstalledPack
 import com.nordinary.hush.packs.InvalidPackException
@@ -18,6 +19,8 @@ import com.nordinary.hush.packs.PackInstaller
 import com.nordinary.hush.packs.PackRepository
 import com.nordinary.hush.packs.PackSource
 import com.nordinary.hush.packs.RepoPack
+import com.nordinary.hush.packs.descriptionText
+import com.nordinary.hush.packs.nameText
 import com.nordinary.hush.repository.PresetSoundRemover
 import com.nordinary.hush.ui.onlineErrorText
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -135,9 +138,9 @@ class PacksViewModel @Inject constructor(
       val key = repoUrl ?: pack.pack.id
       PackItem(
         key = key,
-        name = pack.pack.name,
+        name = pack.pack.nameText,
         author = pack.pack.author,
-        description = pack.pack.description,
+        description = pack.pack.descriptionText,
         sounds = pack.pack.sounds.size,
         size = null,
         licenses = pack.pack.sounds.flatMap { it.credits }.map { it.license }.distinct(),
@@ -152,9 +155,9 @@ class PacksViewModel @Inject constructor(
     val available = index.filter { it.id !in installedIds }.map { pack ->
       PackItem(
         key = pack.id,
-        name = pack.name,
+        name = pack.nameText,
         author = pack.author,
-        description = pack.description,
+        description = pack.descriptionText,
         sounds = pack.sounds.takeIf { it > 0 },
         size = pack.size.takeIf { it > 0 },
         licenses = pack.licenses,
@@ -167,9 +170,9 @@ class PacksViewModel @Inject constructor(
     val pendingRepos = repos.values.filter { it.repoUrl !in installedKeys && states[it.repoUrl] != null }.map { pack ->
       PackItem(
         key = pack.repoUrl,
-        name = pack.name,
+        name = Text.Plain(pack.name),
         author = pack.repoUrl.removePrefix("https://github.com/"),
-        description = "",
+        description = Text.Plain(""),
         sounds = null,
         size = pack.size,
         licenses = emptyList(),
@@ -204,9 +207,9 @@ class PacksViewModel @Inject constructor(
  */
 data class PackItem(
   val key: String,
-  val name: String,
+  val name: Text,
   val author: String,
-  val description: String,
+  val description: Text,
   val sounds: Int?,
   val size: Long?,
   val licenses: List<String>,

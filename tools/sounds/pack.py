@@ -22,6 +22,7 @@ from common import render_sound, validate_sound
 
 FORMAT = 1
 GROUPS = {"NOISE", "WATER", "NATURE", "PLACES", "HOME"}
+LANGUAGE_PATTERN = re.compile(r"[a-z]{2,3}")
 ICONS = {
     "airplane",
     "cafe",
@@ -63,6 +64,7 @@ def validate(config):
     for field in ("name", "description", "author"):
         if not pack.get(field):
             sys.exit(f"pack {field} missing")
+    validate_translations("pack", pack)
     keys = set()
     for sound in config.get("sound", []):
         key = sound.get("key", "")
@@ -73,9 +75,25 @@ def validate(config):
             sys.exit(f"{key}: icon must be one of {', '.join(sorted(ICONS))}")
         if not sound.get("name") or not sound.get("description"):
             sys.exit(f"{key}: name or description missing")
+        validate_translations(key, sound)
         validate_sound(key, sound, GROUPS)
     if not 0 < len(keys) <= MAX_SOUNDS:
         sys.exit(f"a pack needs 1 to {MAX_SOUNDS} sounds")
+
+
+def validate_translations(name, table):
+    """Exits when a translation of table lacks a name or a description or has an invalid language code."""
+    for language, texts in table.get("translations", {}).items():
+        if not LANGUAGE_PATTERN.fullmatch(language) or not texts.get("name") or not texts.get("description"):
+            sys.exit(f"{name}: translation {language!r} needs an ISO 639 language code, a name and a description")
+
+
+def translations(table):
+    """The name and description of every translation of table, by language code."""
+    return {
+        language: {"name": texts["name"], "description": texts["description"]}
+        for language, texts in table.get("translations", {}).items()
+    }
 
 
 def manifest_sound(sound, bed, layers, credits):
@@ -94,6 +112,8 @@ def manifest_sound(sound, bed, layers, credits):
     }
     if sound.get("icon"):
         entry["icon"] = sound["icon"]
+    if sound.get("translations"):
+        entry["translations"] = translations(sound)
     if bed is not None:
         entry["bed"] = {"file": bed.file, "frames": bed.frames, "crossfadeFrames": bed.crossfade_frames}
     if layers:
@@ -118,6 +138,8 @@ def main():
     validate(config)
     pack = config["pack"]
     meta = {field: pack[field] for field in ("id", "version", "name", "description", "author")}
+    if pack.get("translations"):
+        meta["translations"] = translations(pack)
     with tempfile.TemporaryDirectory() as temp:
         folder = Path(temp)
         sounds = []

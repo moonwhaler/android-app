@@ -65,6 +65,12 @@ class PackCatalog @Inject constructor(
     if (url == null || !httpClient.accepts(url)) return null
     if (sha256 == null || !SHA256.matches(sha256)) return null
     if ((minFormat ?: 1) > PackManifest.FORMAT) return null
+    val texts = try {
+      PackManifest.translations(translations, id)
+    } catch (_: InvalidPackException) {
+      return null
+    }
+
     return IndexPack(
       id = id,
       version = version,
@@ -76,6 +82,7 @@ class PackCatalog @Inject constructor(
       size = size ?: -1,
       sounds = sounds ?: 0,
       licenses = licenses.orEmpty(),
+      translations = texts,
     )
   }
 
@@ -93,6 +100,7 @@ class PackCatalog @Inject constructor(
     val sounds: Int?,
     val licenses: List<String>?,
     val minFormat: Int?,
+    val translations: Map<String, PackManifest.TextsJson?>?,
   )
 
   private class ReleaseJson(val name: String?, val assets: List<AssetJson>?)
@@ -117,15 +125,16 @@ class PackCatalog @Inject constructor(
 data class IndexPack(
   val id: String,
   val version: Int,
-  val name: String,
-  val description: String,
+  override val name: String,
+  override val description: String,
   val author: String,
   val url: String,
   val sha256: String,
   val size: Long,
   val sounds: Int,
   val licenses: List<String>,
-)
+  override val translations: Map<String, PackTexts> = emptyMap(),
+) : Described
 
 /**
  * The pack asset of a GitHub release. [sha256] is `null` when GitHub reports no digest.

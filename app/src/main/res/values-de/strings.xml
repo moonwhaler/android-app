@@ -138,10 +138,10 @@
     <string name="user_sound_recording_name">Aufnahme %1$s</string>
     <string name="user_sound_loop_start">Schleifenanfang</string>
     <string name="user_sound_loop_end">Schleifenende</string>
+    <string name="user_sound_edit_summary">Name, Schleife und Überblendung</string>
     <string name="user_sound_loop">Schleife</string>
-    <string name="user_sound_loop_range">%1$s bis %2$s (%3$s)</string>
+    <string name="user_sound_loop_range">%1$s bis %2$s</string>
     <string name="user_sound_crossfade">Überblendung am Schleifenpunkt</string>
-    <string name="user_sound_crossfade_value">Überblendung am Schleifenpunkt: %1$s</string>
     <string name="user_sound_preview">Vorschau</string>
     <string name="user_sound_stop_preview">Stopp</string>
     <string name="user_sound_preview_failed">Die Vorschau konnte nicht abgespielt werden.</string>

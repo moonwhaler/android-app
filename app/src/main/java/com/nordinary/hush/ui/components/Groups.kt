@@ -110,10 +110,12 @@ fun ActionRow(
   summary: String? = null,
   @DrawableRes icon: Int? = null,
   enabled: Boolean = true,
+  destructive: Boolean = false,
   onClick: (() -> Unit)? = null,
   leading: @Composable (() -> Unit)? = null,
   trailing: @Composable (() -> Unit)? = null,
 ) {
+  val colors = MaterialTheme.colorScheme
   Row(
     modifier = modifier
       .fillMaxWidth()
@@ -122,7 +124,11 @@ fun ActionRow(
     verticalAlignment = Alignment.CenterVertically,
   ) {
     if (icon != null) {
-      Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+      Icon(
+        painterResource(icon),
+        contentDescription = null,
+        tint = if (destructive) colors.error else colors.onSurfaceVariant,
+      )
       Spacer(Modifier.width(20.dp))
     }
 
@@ -132,7 +138,7 @@ fun ActionRow(
     }
 
     Column(Modifier.weight(1F)) {
-      RowTexts(title, summary, enabled)
+      RowTexts(title, summary, enabled, titleColor = if (destructive) colors.error else colors.onSurface)
     }
 
     if (trailing != null) {
@@ -277,12 +283,17 @@ fun <T> ChoiceRow(
 }
 
 @Composable
-private fun ColumnScope.RowTexts(title: String, summary: String?, enabled: Boolean) {
+private fun ColumnScope.RowTexts(
+  title: String,
+  summary: String?,
+  enabled: Boolean,
+  titleColor: Color = MaterialTheme.colorScheme.onSurface,
+) {
   val alpha = if (enabled) 1F else 0.38F
   Text(
     text = title,
     style = MaterialTheme.typography.titleMedium,
-    color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha),
+    color = titleColor.copy(alpha = alpha),
   )
 
   if (summary != null) {

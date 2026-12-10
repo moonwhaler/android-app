@@ -8,8 +8,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,6 +28,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.RangeSliderState
@@ -58,6 +62,7 @@ import com.nordinary.hush.ui.components.DetailScaffold
 import com.nordinary.hush.ui.components.LocalSnackbarHostState
 import com.nordinary.hush.ui.components.rememberSliderState
 import com.nordinary.hush.ui.nav.EditorRoute
+import com.nordinary.hush.ui.theme.glassOr
 import com.nordinary.hush.useraudio.AudioScan
 import com.nordinary.hush.useraudio.LoopRange
 import com.nordinary.hush.useraudio.downsamplePeaks
@@ -85,76 +90,95 @@ fun EditorScreen(onBack: () -> Unit, onSaved: () -> Unit, viewModel: EditorViewM
 
   val title = stringResource(if (viewModel.isEditing) R.string.user_sound_edit else R.string.user_sound_editor)
   DetailScaffold(title = title, onBack = onBack) { padding ->
-    Box(Modifier.fillMaxSize().padding(padding)) {
-      when (val current = state) {
-        is EditorViewModel.State.Loading -> Column(
-          Modifier.align(Alignment.Center),
-          horizontalAlignment = Alignment.CenterHorizontally,
+    Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()) {
+      Box(Modifier.weight(1F).fillMaxWidth()) {
+        EditorContent(state, range, previewing, name, nameMissing, viewModel) {
+          name = it
+          nameMissing = false
+        }
+      }
+
+      if (state is EditorViewModel.State.Ready) {
+        Row(
+          Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-          LoadingIndicator()
-          Spacer(Modifier.height(12.dp))
-          Text(stringResource(current.textRes), style = MaterialTheme.typography.bodyLarge)
+          OutlinedButton(onClick = onBack, modifier = Modifier.weight(1F)) { Text(stringResource(R.string.cancel)) }
+          Button(
+            onClick = { if (name.isBlank()) nameMissing = true else viewModel.save(name.trim()) },
+            modifier = Modifier.weight(1F),
+          ) { Text(stringResource(R.string.save)) }
         }
-
-        is EditorViewModel.State.Failed -> Text(
-          text = stringResource(current.messageRes),
-          style = MaterialTheme.typography.bodyLarge,
-          modifier = Modifier.align(Alignment.Center).padding(32.dp),
-        )
-
-        is EditorViewModel.State.Ready -> range?.let { loop ->
-          Column(
-            Modifier
-              .fillMaxSize()
-              .verticalScroll(rememberScrollState())
-              .imePadding()
-              .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-          ) {
-            Waveform(current.scan, loop, previewing, viewModel::previewProgress)
-            LoopControls(current.scan, loop, viewModel)
-            FilledTonalButton(onClick = viewModel::togglePreview) {
-              Icon(
-                painterResource(if (previewing) R.drawable.sym_stop_fill else R.drawable.sym_play_arrow_fill),
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-              )
-
-              Spacer(Modifier.width(8.dp))
-              Text(stringResource(if (previewing) R.string.user_sound_stop_preview else R.string.user_sound_preview))
-            }
-
-            OutlinedTextField(
-              value = name,
-              onValueChange = {
-                name = it
-                nameMissing = false
-              },
-              label = { Text(stringResource(R.string.name)) },
-              singleLine = true,
-              isError = nameMissing,
-              supportingText = if (nameMissing) {
-                { Text(stringResource(R.string.user_sound_name_missing)) }
-              } else {
-                null
-              },
-              modifier = Modifier.fillMaxWidth(),
-            )
-
-            Button(
-              onClick = {
-                if (name.isBlank()) nameMissing = true else viewModel.save(name.trim())
-              },
-              modifier = Modifier.align(Alignment.End),
-            ) {
-              Text(stringResource(R.string.save))
-            }
-          }
-        }
-
-        EditorViewModel.State.Saved -> Unit
       }
     }
+  }
+}
+
+@Composable
+private fun BoxScope.EditorContent(
+  state: EditorViewModel.State,
+  range: LoopRange?,
+  previewing: Boolean,
+  name: String,
+  nameMissing: Boolean,
+  viewModel: EditorViewModel,
+  onNameChange: (String) -> Unit,
+) {
+  when (val current = state) {
+    is EditorViewModel.State.Loading -> Column(
+      Modifier.align(Alignment.Center),
+      horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+      LoadingIndicator()
+      Spacer(Modifier.height(12.dp))
+      Text(stringResource(current.textRes), style = MaterialTheme.typography.bodyLarge)
+    }
+
+    is EditorViewModel.State.Failed -> Text(
+      text = stringResource(current.messageRes),
+      style = MaterialTheme.typography.bodyLarge,
+      modifier = Modifier.align(Alignment.Center).padding(32.dp),
+    )
+
+    is EditorViewModel.State.Ready -> range?.let { loop ->
+      Column(
+        Modifier
+          .fillMaxSize()
+          .verticalScroll(rememberScrollState())
+          .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+      ) {
+        OutlinedTextField(
+          value = name,
+          onValueChange = onNameChange,
+          label = { Text(stringResource(R.string.name)) },
+          singleLine = true,
+          isError = nameMissing,
+          supportingText = if (nameMissing) {
+            { Text(stringResource(R.string.user_sound_name_missing)) }
+          } else {
+            null
+          },
+          modifier = Modifier.fillMaxWidth(),
+        )
+
+        Waveform(current.scan, loop, previewing, viewModel::previewProgress)
+        FilledTonalButton(onClick = viewModel::togglePreview, modifier = Modifier.fillMaxWidth()) {
+          Icon(
+            painterResource(if (previewing) R.drawable.sym_stop_fill else R.drawable.sym_play_arrow_fill),
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+          )
+
+          Spacer(Modifier.width(8.dp))
+          Text(stringResource(if (previewing) R.string.user_sound_stop_preview else R.string.user_sound_preview))
+        }
+
+        LoopControls(current.scan, loop, viewModel)
+      }
+    }
+
+    EditorViewModel.State.Saved -> Unit
   }
 }
 
@@ -177,15 +201,15 @@ private fun LoopControls(scan: AudioScan, loop: LoopRange, viewModel: EditorView
   )
   val startSource = remember { MutableInteractionSource() }
   val endSource = remember { MutableInteractionSource() }
-  Column {
-    Text(stringResource(R.string.user_sound_loop), style = MaterialTheme.typography.titleMedium)
+  Column(
+    Modifier
+      .clip(RoundedCornerShape(24.dp))
+      .background(glassOr(MaterialTheme.colorScheme.surfaceContainer))
+      .padding(horizontal = 20.dp, vertical = 16.dp),
+  ) {
+    ValueTitle(stringResource(R.string.user_sound_loop), stringResource(R.string.seconds, loop.loopSeconds.toFloat()))
     Text(
-      text = stringResource(
-        R.string.user_sound_loop_range,
-        formatTime(loop.start),
-        formatTime(loop.end),
-        stringResource(R.string.seconds, loop.loopSeconds.toFloat()),
-      ),
+      text = stringResource(R.string.user_sound_loop_range, formatTime(loop.start), formatTime(loop.end)),
       style = MaterialTheme.typography.bodyMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -207,14 +231,8 @@ private fun LoopControls(scan: AudioScan, loop: LoopRange, viewModel: EditorView
       },
     )
 
-    Spacer(Modifier.height(8.dp))
-    Text(
-      text = stringResource(
-        R.string.user_sound_crossfade_value,
-        stringResource(R.string.seconds, loop.crossfade.toFloat()),
-      ),
-      style = MaterialTheme.typography.titleMedium,
-    )
+    Spacer(Modifier.height(16.dp))
+    ValueTitle(crossfadeLabel, stringResource(R.string.seconds, loop.crossfade.toFloat()))
 
     Slider(
       state = crossfadeSlider,
@@ -224,6 +242,17 @@ private fun LoopControls(scan: AudioScan, loop: LoopRange, viewModel: EditorView
       },
       modifier = Modifier.semantics { contentDescription = crossfadeLabel },
     )
+  }
+}
+
+/**
+ * A control's [title] with its current [value] at the end of the line.
+ */
+@Composable
+private fun ValueTitle(title: String, value: String) {
+  Row(verticalAlignment = Alignment.CenterVertically) {
+    Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1F))
+    Text(value, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
   }
 }
 
@@ -252,7 +281,7 @@ private fun Waveform(scan: AudioScan, loop: LoopRange, previewing: Boolean, prog
       .fillMaxWidth()
       .height(160.dp)
       .clip(RoundedCornerShape(24.dp))
-      .background(MaterialTheme.colorScheme.surfaceContainer)
+      .background(glassOr(MaterialTheme.colorScheme.surfaceContainer))
       .padding(horizontal = 12.dp, vertical = 16.dp)
       .semantics { contentDescription = description },
   ) {

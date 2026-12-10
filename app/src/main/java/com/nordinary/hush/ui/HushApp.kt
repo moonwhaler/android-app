@@ -130,11 +130,13 @@ fun HushApp(initialTab: HomeTab, launchRequests: Flow<LaunchRequest>) {
         )
       }
 
-      composable<EditorRoute> {
+      composable<EditorRoute> { entry ->
+        val editing = entry.toRoute<EditorRoute>().soundId != null
         EditorScreen(
           onBack = navController::navigateUp,
           onSaved = {
-            navController.popBackStack(HomeRoute, inclusive = false)
+            // An edited sound returns to where it was opened; a new one to the sounds it joins.
+            if (editing) navController.navigateUp() else navController.popBackStack(HomeRoute, inclusive = false)
             scope.launch { snackbarHostState.showSnackbar(resources.getString(R.string.user_sound_saved)) }
           },
         )

@@ -2,6 +2,8 @@
 
 # Hush
 
+*Stories on their way*
+
 Hush is an Android app for mixing ambient sounds into calm sound environments
 for sleep, focus and relaxation. Sounds play side by side at individual volumes,
 mixes are saved as presets, and a sleep timer and alarms control playback.

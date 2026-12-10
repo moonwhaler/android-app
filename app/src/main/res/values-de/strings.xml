@@ -23,7 +23,8 @@
     <string name="app_theme_light">Hell</string>
     <string name="app_theme_dark">Dunkel</string>
     <string name="app_theme_system_default">Systemstandard</string>
-    <string name="app_description">Konzentrieren, meditieren und entspannen mit natürlichen, beruhigenden Klängen.</string>
+    <string name="app_description">Mische Umgebungsklänge zu ruhigen Klangwelten für Schlaf, Konzentration und Entspannung.</string>
+    <string name="app_tagline">Geschichten sind unterwegs</string>
     <string name="notification_channel_default__description">Steuerung der Wiedergabe</string>
     <string name="notification_channel_default__name">Wiedergabe</string>
     <string name="add_to_app_shortcuts">Zu App-Verknüpfungen hinzufügen</string>

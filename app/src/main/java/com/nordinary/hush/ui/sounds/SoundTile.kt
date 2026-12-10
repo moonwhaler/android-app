@@ -4,16 +4,19 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -44,6 +47,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -53,10 +57,13 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.nordinary.hush.R
 import com.nordinary.hush.engine.SoundPlayer
 import com.nordinary.hush.models.SoundInfo
@@ -198,7 +205,8 @@ fun SoundTile(
           }
         }
         .padding(if (sky == null) RING_SPACE else 0.dp)
-        .background(container, RoundedCornerShape(TILE_CORNER)),
+        .background(container, RoundedCornerShape(TILE_CORNER))
+        .border(Dp.Hairline, colors.onSurface.copy(alpha = EDGE_ALPHA), RoundedCornerShape(TILE_CORNER)),
     ) {
       if (state == SoundPlayer.State.BUFFERING) {
         LoadingIndicator(Modifier.size(36.dp))
@@ -230,18 +238,50 @@ fun SoundTile(
       }
     }
 
-    Text(
+    TileLabel(
       text = if (draggedTo == null) context.getString(sound.name) else stringResource(R.string.volume_percent, percent),
-      style = MaterialTheme.typography.labelMedium.copy(hyphens = Hyphens.Auto),
       color = if (active) colors.onSurface else colors.onSurfaceVariant,
-      textAlign = TextAlign.Center,
-      minLines = 2,
-      maxLines = 2,
-      overflow = TextOverflow.Ellipsis,
       modifier = Modifier.padding(top = 6.dp),
     )
   }
 }
+
+/**
+ * A label of up to two lines that breaks only between words. It reaches [LABEL_BLEED] into the gap on each side, and
+ * its text shrinks, down to [LABEL_MIN_SIZE], until its longest word fits.
+ */
+@Composable
+private fun TileLabel(text: String, color: Color, modifier: Modifier = Modifier) {
+  val measurer = rememberTextMeasurer()
+  val base = MaterialTheme.typography.labelMedium.copy(hyphens = Hyphens.None, letterSpacing = 0.sp)
+  BoxWithConstraints(modifier, contentAlignment = Alignment.TopCenter) {
+    val labelWidth = maxWidth + LABEL_BLEED * 2
+    val width = with(LocalDensity.current) { labelWidth.roundToPx() }
+    val style = remember(text, width, base) {
+      val words = text.split(' ')
+      generateSequence(base.fontSize) { (it.value - LABEL_SIZE_STEP.value).sp }
+        .takeWhile { it >= LABEL_MIN_SIZE }
+        .map { base.copy(fontSize = it) }
+        .firstOrNull { style -> words.all { measurer.measure(it, style, softWrap = false).size.width <= width } }
+        ?: base.copy(fontSize = LABEL_MIN_SIZE)
+    }
+    Text(
+      text = text,
+      style = style,
+      color = color,
+      textAlign = TextAlign.Center,
+      minLines = 2,
+      maxLines = 2,
+      overflow = TextOverflow.Ellipsis,
+      modifier = Modifier.requiredWidth(labelWidth),
+    )
+  }
+}
+
+private const val EDGE_ALPHA = 0.08F
+private val LABEL_BLEED = 6.dp
+private val LABEL_MIN_SIZE = 10.sp
+private val LABEL_SIZE_STEP = 0.5.sp
 
 /**
  * The volume as a line around the tile, for screens without a sky.

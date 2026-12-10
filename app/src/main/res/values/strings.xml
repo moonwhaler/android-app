@@ -239,6 +239,8 @@
     <string name="contrast_medium">Medium</string>
     <string name="contrast_standard">Standard</string>
     <string name="credit_author_license">%1$s · %2$s</string>
+    <string name="alarms_settings_summary">Snooze %1$d, rings %2$d\u00A0min</string>
+    <string name="credit_summary">%1$s · %2$s · %3$s</string>
     <string name="dark_at_night">Dark at night</string>
     <string name="dark_at_night_end">Ends</string>
     <string name="dark_at_night_start">Starts</string>
@@ -285,12 +287,10 @@
     <string name="pure_black_summary">Black backgrounds in the dark theme</string>
     <string name="remove_all_app_shortcuts_summary">Removes the mix shortcuts from the launcher menu</string>
     <string name="ringing">Ringing</string>
-    <string name="ring_up_to_summary">Rings %1$d\u00A0min</string>
     <string name="secondary_color">Secondary colour</string>
     <string name="seconds_value">%1$d\u00A0s</string>
     <string name="shortcuts">Shortcuts</string>
     <string name="show_key">Show key</string>
-    <string name="snooze_summary">Snooze %1$d\u00A0min</string>
     <string name="sounds">Sounds</string>
     <string name="source_code">Source code</string>
     <string name="start_on">Start on</string>

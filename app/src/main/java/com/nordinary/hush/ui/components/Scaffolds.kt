@@ -3,6 +3,7 @@ package com.nordinary.hush.ui.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -16,6 +17,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
@@ -54,8 +56,18 @@ fun DetailScaffold(
       },
       floatingActionButton = floatingActionButton,
       snackbarHost = { SnackbarHost(LocalSnackbarHostState.current) },
-      content = content,
-    )
+    ) { padding ->
+      // Content ends at the clear top bar and fades in below it once it scrolls.
+      val scrolled = { scrollBehavior.state.contentOffset < 0F || scrollBehavior.state.collapsedFraction > 0F }
+      Box(
+        Modifier
+          .padding(top = padding.calculateTopPadding())
+          .clipToBounds()
+          .fadeTop(TOP_FADE, scrolled),
+      ) {
+        content(PaddingValues(bottom = padding.calculateBottomPadding()))
+      }
+    }
   }
 }
 
@@ -63,6 +75,8 @@ fun DetailScaffold(
  * The widest a detail screen grows, so its rows stay readable on tablets.
  */
 private val DETAIL_MAX_WIDTH = 840.dp
+
+private val TOP_FADE = 24.dp
 
 @Composable
 fun BackButton(onBack: () -> Unit) {

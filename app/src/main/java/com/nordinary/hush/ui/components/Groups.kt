@@ -17,6 +17,7 @@ import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -208,6 +209,7 @@ fun SliderRow(
         state.value = it
       },
       onValueChangeFinished = { onValueChangeFinished(state.value.roundToInt()) },
+      track = { SliderDefaults.Track(sliderState = it, drawTick = { _, _ -> }) },
       modifier = Modifier.semantics { contentDescription = title },
     )
   }

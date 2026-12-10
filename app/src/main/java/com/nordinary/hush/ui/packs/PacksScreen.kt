@@ -52,6 +52,7 @@ import com.nordinary.hush.ui.components.ConfirmDialog
 import com.nordinary.hush.ui.components.DetailScaffold
 import com.nordinary.hush.ui.components.LocalSnackbarHostState
 import com.nordinary.hush.ui.components.TextInputDialog
+import com.nordinary.hush.ui.theme.glassOr
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -223,7 +224,7 @@ private fun PackCard(item: PackItem, onPrimary: () -> Unit, onSecondary: () -> U
   val mutedColor = if (item.installed != null) colors.onSecondaryContainer else colors.onSurfaceVariant
   Surface(
     shape = RoundedCornerShape(24.dp),
-    color = if (item.installed != null) colors.secondaryContainer else colors.surfaceContainer,
+    color = glassOr(if (item.installed != null) colors.secondaryContainer else colors.surfaceContainer),
     modifier = modifier.fillMaxWidth(),
   ) {
     Column(Modifier.padding(20.dp)) {

@@ -10,7 +10,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -102,6 +104,16 @@ internal fun AppearancePage(viewModel: SettingsViewModel) {
         },
       )
     }
+
+    row {
+      ChoiceRow(
+        title = stringResource(R.string.contrast),
+        options = Contrast.entries,
+        selected = appearance.contrast,
+        label = { stringResource(it.label) },
+        onSelect = viewModel::setContrast,
+      )
+    }
   }
 
   RowGroup(title = stringResource(R.string.colors)) {
@@ -137,16 +149,6 @@ internal fun AppearancePage(viewModel: SettingsViewModel) {
         summary = stringResource(R.string.pure_black_summary),
         checked = appearance.pureBlack,
         onCheckedChange = viewModel::setPureBlack,
-      )
-    }
-
-    row {
-      ChoiceRow(
-        title = stringResource(R.string.contrast),
-        options = Contrast.entries,
-        selected = appearance.contrast,
-        label = { stringResource(it.label) },
-        onSelect = viewModel::setContrast,
       )
     }
 
@@ -284,55 +286,72 @@ private fun ColorSourcePicker(
   contrast: Contrast,
   onSelect: (ColorSource) -> Unit,
 ) {
-  val context = LocalContext.current
   val custom = selected as? ColorSource.Custom ?: ColorSource.Custom(HushPalette.TIDE.seed, HushPalette.SAND.seed)
   val options = listOf(ColorSource.Wallpaper) + HushPalette.entries.map(ColorSource::Palette) + custom
-  LazyRow(
-    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
-  ) {
-    items(options, key = { it::class.simpleName + (it as? ColorSource.Palette)?.palette }) { source ->
-      val scheme = remember(source, dark, contrast) {
-        when (source) {
-          ColorSource.Wallpaper -> if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-
-          is ColorSource.Palette -> seedColorScheme(source.palette.seed, null, dark, contrast, PaletteStyle.TonalSpot)
-
-          is ColorSource.Custom -> seedColorScheme(
-            source.primary,
-            source.secondary,
-            dark,
-            contrast,
-            PaletteStyle.Fidelity,
-          )
-        }
+  BoxWithConstraints(Modifier.padding(16.dp)) {
+    val columns = ((maxWidth + SWATCH_GAP) / (SWATCH_MIN_WIDTH + SWATCH_GAP)).toInt().coerceAtLeast(1)
+    val width = (maxWidth - SWATCH_GAP * (columns - 1)) / columns
+    FlowRow(
+      horizontalArrangement = Arrangement.spacedBy(SWATCH_GAP),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+      maxItemsInEachRow = columns,
+    ) {
+      options.forEach { source ->
+        SourceSwatch(source, selected, dark, contrast, Modifier.width(width), onClick = { onSelect(source) })
       }
-
-      val label = when (source) {
-        ColorSource.Wallpaper -> stringResource(R.string.color_source_wallpaper)
-        is ColorSource.Palette -> stringResource(source.palette.label)
-        is ColorSource.Custom -> stringResource(R.string.color_source_custom)
-      }
-
-      Swatch(
-        scheme = scheme,
-        label = label,
-        selected =
-        source::class == selected::class && (source as? ColorSource.Palette) == (selected as? ColorSource.Palette),
-        onClick = { onSelect(source) },
-      )
     }
   }
 }
 
 @Composable
-private fun Swatch(scheme: ColorScheme, label: String, selected: Boolean, onClick: () -> Unit) {
+private fun SourceSwatch(
+  source: ColorSource,
+  selected: ColorSource,
+  dark: Boolean,
+  contrast: Contrast,
+  modifier: Modifier,
+  onClick: () -> Unit,
+) {
+  val context = LocalContext.current
+  val scheme = remember(source, dark, contrast) {
+    when (source) {
+      ColorSource.Wallpaper -> if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+
+      is ColorSource.Palette -> seedColorScheme(source.palette.seed, null, dark, contrast, PaletteStyle.TonalSpot)
+
+      is ColorSource.Custom -> seedColorScheme(
+        source.primary,
+        source.secondary,
+        dark,
+        contrast,
+        PaletteStyle.Fidelity,
+      )
+    }
+  }
+
+  val label = when (source) {
+    ColorSource.Wallpaper -> stringResource(R.string.color_source_wallpaper)
+    is ColorSource.Palette -> stringResource(source.palette.label)
+    is ColorSource.Custom -> stringResource(R.string.color_source_custom)
+  }
+
+  Swatch(
+    scheme = scheme,
+    label = label,
+    selected =
+    source::class == selected::class && (source as? ColorSource.Palette) == (selected as? ColorSource.Palette),
+    onClick = onClick,
+    modifier = modifier,
+  )
+}
+
+@Composable
+private fun Swatch(scheme: ColorScheme, label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
   val haptics = LocalHapticFeedback.current
-  val corner by animateDpAsState(if (selected) 18.dp else 30.dp, spring(dampingRatio = 0.5F, stiffness = 400F))
+  val corner by animateDpAsState(if (selected) 14.dp else 20.dp, spring(dampingRatio = 0.5F, stiffness = 400F))
   Column(
     horizontalAlignment = Alignment.CenterHorizontally,
-    modifier = Modifier
-      .width(68.dp)
+    modifier = modifier
       .semantics {
         this.selected = selected
         contentDescription = label
@@ -382,7 +401,6 @@ private fun Swatch(scheme: ColorScheme, label: String, selected: Boolean, onClic
       text = label,
       style = MaterialTheme.typography.labelMedium,
       textAlign = TextAlign.Center,
-      maxLines = 1,
     )
   }
 }
@@ -394,6 +412,8 @@ private enum class Intensity(val saturation: Float, val label: Int) {
 }
 
 private const val COLOR_VALUE = 0.75F
+private val SWATCH_MIN_WIDTH = 72.dp
+private val SWATCH_GAP = 8.dp
 
 /**
  * Picks a colour from a hue slider and an intensity.

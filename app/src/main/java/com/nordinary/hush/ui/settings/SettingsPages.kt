@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -44,6 +45,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nordinary.hush.BuildConfig
 import com.nordinary.hush.R
+import com.nordinary.hush.models.SoundGroup
+import com.nordinary.hush.models.SoundInfo
+import com.nordinary.hush.models.getString
 import com.nordinary.hush.ui.components.ActionRow
 import com.nordinary.hush.ui.components.ConfirmDialog
 import com.nordinary.hush.ui.components.RowGroup
@@ -307,7 +311,8 @@ internal fun AlarmsPage(viewModel: SettingsViewModel) {
 
 @Composable
 internal fun AboutPage(viewModel: SettingsViewModel, onOpenLicenses: () -> Unit) {
-  val credits by viewModel.credits.collectAsStateWithLifecycle()
+  val context = LocalContext.current
+  val creditedSounds by viewModel.creditedSounds.collectAsStateWithLifecycle()
   val openUrl = rememberOpenUrl()
   val githubUrl = stringResource(R.string.app_github_url)
   val licenseUrl = stringResource(R.string.app_license_url)
@@ -368,15 +373,25 @@ internal fun AboutPage(viewModel: SettingsViewModel, onOpenLicenses: () -> Unit)
     }
   }
 
-  if (credits.isNotEmpty()) {
-    RowGroup(title = stringResource(R.string.sound_recordings)) {
-      credits.forEach { credit ->
-        row {
-          ActionRow(
-            title = credit.title,
-            summary = stringResource(R.string.credit_author_license, credit.author, credit.license),
-            onClick = { openUrl(credit.url) },
-          )
+  if (creditedSounds.isNotEmpty()) {
+    Text(
+      text = stringResource(R.string.sound_recordings),
+      style = MaterialTheme.typography.headlineSmall,
+      modifier = Modifier.padding(start = 32.dp, end = 32.dp, top = 32.dp),
+    )
+  }
+
+  creditedSounds.sortedBy { it.group == SoundGroup.USER }.groupBy { creditGroup(it) }.forEach { (group, sounds) ->
+    RowGroup(title = group) {
+      sounds.forEach { sound ->
+        sound.credits.forEach { credit ->
+          row {
+            ActionRow(
+              title = context.getString(sound.name),
+              summary = stringResource(R.string.credit_summary, credit.title, credit.author, credit.license),
+              onClick = { openUrl(credit.url) },
+            )
+          }
         }
       }
     }
@@ -385,4 +400,14 @@ internal fun AboutPage(viewModel: SettingsViewModel, onOpenLicenses: () -> Unit)
   RowGroup(title = stringResource(R.string.third_party_attributions)) {
     row { ActionRow(stringResource(R.string.oss_licenses), icon = R.drawable.sym_code, onClick = onOpenLicenses) }
   }
+}
+
+/**
+ * The heading [sound]'s credits are listed under: its pack, the user's own sounds, or the sounds that come with Hush.
+ */
+@Composable
+private fun creditGroup(sound: SoundInfo): String = when {
+  sound.pack != null -> LocalContext.current.getString(sound.pack)
+  sound.group == SoundGroup.USER -> stringResource(R.string.sound_group_user)
+  else -> stringResource(R.string.app_name)
 }

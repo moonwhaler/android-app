@@ -42,7 +42,11 @@ class PackCatalogTest {
         {"format": 1, "packs": [
           {"id": "rain", "version": 2, "name": "Rain", "url": "https://example.com/rain.hushpack",
            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-           "size": 1000, "sounds": 4, "licenses": ["CC0-1.0"]},
+           "size": 1000, "sounds": 4, "licenses": ["CC0-1.0"],
+           "translations": {"de": {"name": "Regen", "description": "Regen auf Blättern."}}},
+          {"id": "broken", "version": 1, "name": "Broken", "url": "https://example.com/b.hushpack",
+           "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+           "translations": {"de": {"name": ""}}},
           {"id": "future", "version": 1, "name": "Future", "url": "https://example.com/f.hushpack",
            "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
            "minFormat": 9},
@@ -56,6 +60,7 @@ class PackCatalogTest {
     val packs = catalog.index()
     assertEquals(listOf("rain"), packs.map { it.id })
     assertEquals(4, packs.single().sounds)
+    assertEquals(mapOf("de" to PackTexts("Regen", "Regen auf Blättern.")), packs.single().translations)
   }
 
   @Test

@@ -103,7 +103,7 @@ internal fun SoundSheet(
           Text(name, style = MaterialTheme.typography.headlineSmall)
           if (sound.pack != null) {
             Text(
-              text = stringResource(R.string.sound_from_pack, sound.pack),
+              text = stringResource(R.string.sound_from_pack, LocalContext.current.getString(sound.pack)),
               style = MaterialTheme.typography.bodyMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

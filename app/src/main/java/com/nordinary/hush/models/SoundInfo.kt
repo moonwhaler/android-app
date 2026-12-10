@@ -14,5 +14,5 @@ data class SoundInfo(
   val description: Text,
   @DrawableRes val iconRes: Int,
   val credits: List<Credit> = emptyList(),
-  val pack: String? = null,
+  val pack: Text? = null,
 ) : Serializable

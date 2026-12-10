@@ -16,6 +16,7 @@ object PackManifest {
   const val FORMAT = 1
 
   val ID_PATTERN = Regex("[a-z][a-z0-9_]{0,39}")
+  private val LANGUAGE_PATTERN = Regex("[a-z]{2,3}")
   val CLIP_FILE_PATTERN = Regex("[A-Za-z0-9_-]{1,64}\\.opus")
 
   private const val MAX_SOUNDS = 200
@@ -47,7 +48,18 @@ object PackManifest {
       author = text(manifest.author, "author"),
       homepage = manifest.homepage?.also { checkHttps(it, "homepage") },
       sounds = parsed,
+      translations = translations(manifest.translations, "pack"),
     )
+  }
+
+  /**
+   * @throws InvalidPackException if a language code, name or description in [json] is invalid.
+   */
+  internal fun translations(json: Map<String, TextsJson?>?, field: String): Map<String, PackTexts> {
+    return json.orEmpty().mapValues { (language, texts) ->
+      ensure(LANGUAGE_PATTERN.matches(language)) { "$field: invalid language $language" }
+      PackTexts(text(texts?.name, "$field: $language name"), text(texts?.description, "$field: $language description"))
+    }
   }
 
   private fun sound(json: SoundJson): PackSound {
@@ -75,6 +87,7 @@ object PackManifest {
       credits = credits,
       bed = bed,
       layers = layers,
+      translations = translations(json.translations, key),
     )
   }
 
@@ -141,6 +154,7 @@ object PackManifest {
     val author: String?,
     val homepage: String?,
     val sounds: List<SoundJson>?,
+    val translations: Map<String, TextsJson?>?,
   )
 
   private class SoundJson(
@@ -152,7 +166,10 @@ object PackManifest {
     val credits: List<CreditJson>?,
     val bed: BedJson?,
     val layers: List<LayerJson>?,
+    val translations: Map<String, TextsJson?>?,
   )
+
+  internal class TextsJson(val name: String?, val description: String?)
 
   private class CreditJson(
     val title: String?,

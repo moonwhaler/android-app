@@ -223,7 +223,7 @@ fun SoundTile(
       if (sound.pack != null) {
         Icon(
           painterResource(R.drawable.sym_inventory_2),
-          contentDescription = stringResource(R.string.sound_from_pack, sound.pack),
+          contentDescription = stringResource(R.string.sound_from_pack, context.getString(sound.pack)),
           tint = colors.onSurfaceVariant,
           modifier = Modifier.align(Alignment.BottomEnd).size(BADGE_SIZE),
         )

@@ -102,6 +102,10 @@ description = "Crickets, a fountain and wind in the trees."
 author = "Jane Doe"
 homepage = "https://example.com" # optional
 
+[pack.translations.de]         # optional, repeatable: name and description in one language
+name = "Nachtgarten"           # by ISO 639 language code; Hush shows them in that app language
+description = "Grillen, ein Brunnen und Wind in den Bäumen."
+
 [[sound]]
 key = "crickets"               # unique in the pack; stored in presets, never change it
 name = "Crickets"
@@ -109,6 +113,10 @@ description = "Crickets on a warm night."
 group = "NATURE"               # NOISE, WATER, NATURE, PLACES or HOME
 icon = "wind"                  # optional, see the list below; default: the group's icon
                                # bed and layers as for bundled sounds
+
+[sound.translations.de]        # optional, as for the pack
+name = "Grillen"
+description = "Grillen in einer warmen Nacht."
 ```
 
 Pack sounds can use these icons: `airplane`, `cafe`, `campfire`, `cat`, `clock`, `crickets`, `fan`, `forest`, `frogs`, `laundry`, `noise`, `ocean`, `rain`, `rain_heavy`, `rain_light`, `rain_window`, `rumble`, `stream`, `surf`, `thunder`, `traffic`, `train`, `trees`, `waterfall`, `wind`.

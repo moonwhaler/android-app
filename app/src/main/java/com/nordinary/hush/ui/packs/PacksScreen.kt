@@ -42,10 +42,12 @@ import androidx.core.content.getSystemService
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nordinary.hush.R
+import com.nordinary.hush.models.getString
 import com.nordinary.hush.packs.InstalledPack
 import com.nordinary.hush.packs.PackDownload
 import com.nordinary.hush.packs.PackInstaller
 import com.nordinary.hush.packs.RepoPack
+import com.nordinary.hush.packs.nameText
 import com.nordinary.hush.ui.components.ConfirmDialog
 import com.nordinary.hush.ui.components.DetailScaffold
 import com.nordinary.hush.ui.components.LocalSnackbarHostState
@@ -195,7 +197,7 @@ fun PacksScreen(onBack: () -> Unit, viewModel: PacksViewModel = hiltViewModel())
   removing?.let { (pack, presets) ->
     val removed = stringResource(R.string.packs_removed)
     ConfirmDialog(
-      title = stringResource(R.string.packs_remove_title, pack.pack.name),
+      title = stringResource(R.string.packs_remove_title, context.getString(pack.pack.nameText)),
       text = if (presets.isEmpty()) {
         stringResource(R.string.packs_remove_message)
       } else {
@@ -225,7 +227,7 @@ private fun PackCard(item: PackItem, onPrimary: () -> Unit, onSecondary: () -> U
     modifier = modifier.fillMaxWidth(),
   ) {
     Column(Modifier.padding(20.dp)) {
-      Text(item.name, style = MaterialTheme.typography.titleLarge)
+      Text(context.getString(item.name), style = MaterialTheme.typography.titleLarge)
       if (item.author.isNotEmpty()) {
         Text(
           item.author,
@@ -234,9 +236,10 @@ private fun PackCard(item: PackItem, onPrimary: () -> Unit, onSecondary: () -> U
         )
       }
 
-      if (item.description.isNotEmpty()) {
+      val description = context.getString(item.description)
+      if (description.isNotEmpty()) {
         Spacer(Modifier.height(8.dp))
-        Text(item.description, style = MaterialTheme.typography.bodyMedium)
+        Text(description, style = MaterialTheme.typography.bodyMedium)
       }
 
       val meta = listOfNotNull(

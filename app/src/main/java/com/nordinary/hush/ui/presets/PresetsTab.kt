@@ -38,7 +38,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -309,7 +308,7 @@ private fun PresetCard(
       Modifier
         .drawBehind {
           if (mixSky.isEmpty() || sky == null) return@drawBehind
-          drawRect(Brush.horizontalGradient(mixSky), alpha = if (active) 1F else MIX_SKY_REST)
+          drawMixSky(mixSky, if (active) 1F else MIX_SKY_REST)
           if (sky.dark) drawStars(stars, 0F, 0F, size.width.toInt(), Color.White, if (active) 1F else MIX_SKY_REST)
         }
         .padding(start = 20.dp, end = 4.dp, top = 16.dp, bottom = 16.dp),
@@ -432,7 +431,7 @@ private fun EmptyPresets(modifier: Modifier = Modifier) {
 
 private const val MAX_ICONS = 6
 private const val MIX_STARS = 14
-private const val MIX_SKY_REST = 0.55F
+private const val MIX_SKY_REST = 0.7F
 private const val GLOW_FADE_MILLIS = 500
 private const val ICON_REST_ALPHA = 0.1F
 private const val ICON_ACTIVE_ALPHA = 0.18F

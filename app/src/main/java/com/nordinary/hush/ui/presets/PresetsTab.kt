@@ -431,7 +431,7 @@ private fun EmptyPresets(modifier: Modifier = Modifier) {
 
 private const val MAX_ICONS = 6
 private const val MIX_STARS = 14
-private const val MIX_SKY_REST = 0.7F
+private const val MIX_SKY_REST = 0.85F
 private const val GLOW_FADE_MILLIS = 500
 private const val ICON_REST_ALPHA = 0.1F
 private const val ICON_ACTIVE_ALPHA = 0.18F

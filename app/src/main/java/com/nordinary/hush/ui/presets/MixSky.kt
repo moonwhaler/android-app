@@ -12,7 +12,7 @@ import kotlin.math.abs
  * [MAX_COLORS] most frequent groups, the most frequent first and groups of the same count in their order. Each group
  * is a neighbour of the accent's hue, so the skies differ by group and stay within the palette; a pale accent gives
  * quiet skies. The colours run from the deep sky to its horizon glow: brighter towards the last colour on a [dark]
- * sky, deeper on a light one. A mix of one group gets two shades of its hue, a mix without sounds no colours, so a
+ * sky, deeper on a light one. A mix of one group gets two neighbouring shades of its hue, a mix without sounds no colours, so a
  * sky has none or at least two.
  */
 internal fun mixSkyColors(groups: List<SoundGroup>, accent: Color, dark: Boolean): List<Color> {
@@ -21,7 +21,7 @@ internal fun mixSkyColors(groups: List<SoundGroup>, accent: Color, dark: Boolean
     .sortedWith(compareByDescending<Map.Entry<SoundGroup, Int>> { it.value }.thenBy { it.key.ordinal })
     .take(MAX_COLORS)
     .map { (accentHue + it.key.hueShift + 360F) % 360F }
-    .let { if (it.size == 1) it + it else it }
+    .let { if (it.size == 1) it + (it.single() + SHADE_HUE_SHIFT) % 360F else it }
 
   val saturation = (if (dark) DARK_SATURATION else LIGHT_SATURATION) * accentSaturation.coerceAtLeast(MIN_ACCENT)
   val (deep, horizon) = if (dark) DARK_DEEP to DARK_HORIZON else LIGHT_DEEP to LIGHT_HORIZON
@@ -52,12 +52,12 @@ internal fun DrawScope.drawMixSky(colors: List<Color>, strength: Float) {
 
 private val SoundGroup.hueShift: Float
   get() = when (this) {
-    SoundGroup.USER -> -40F
-    SoundGroup.WATER -> -20F
+    SoundGroup.USER -> -60F
+    SoundGroup.WATER -> -30F
     SoundGroup.NOISE -> 0F
-    SoundGroup.HOME -> 20F
-    SoundGroup.NATURE -> 40F
-    SoundGroup.PLACES -> 60F
+    SoundGroup.HOME -> 30F
+    SoundGroup.NATURE -> 60F
+    SoundGroup.PLACES -> 90F
   }
 
 /**
@@ -78,13 +78,14 @@ private fun Color.hueAndSaturation(): Pair<Float, Float> {
 }
 
 private const val MAX_COLORS = 3
-private const val DARK_DEEP = 0.16F
-private const val DARK_HORIZON = 0.32F
-private const val DARK_SATURATION = 0.55F
+private const val DARK_DEEP = 0.15F
+private const val DARK_HORIZON = 0.38F
+private const val DARK_SATURATION = 0.6F
 private const val LIGHT_DEEP = 0.9F
 private const val LIGHT_HORIZON = 0.76F
 private const val LIGHT_SATURATION = 1F
-private const val MIN_ACCENT = 0.15F
+private const val MIN_ACCENT = 0.35F
+private const val SHADE_HUE_SHIFT = 25F
 private const val SKY_FADE = 0.35F
-private const val HORIZON_GLOW = 0.7F
-private const val HORIZON_REACH = 0.6F
+private const val HORIZON_GLOW = 0.85F
+private const val HORIZON_REACH = 0.7F

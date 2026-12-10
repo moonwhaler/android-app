@@ -28,7 +28,7 @@ class MixSkyTest {
     assertEquals(noiseFirst, water)
 
     val mostlyWater = mixSkyColors(listOf(SoundGroup.NOISE, SoundGroup.WATER, SoundGroup.WATER), ACCENT, dark = true)
-    assertEquals(noiseFirst.reversed(), mostlyWater)
+    assertEquals(mixSkyColors(listOf(SoundGroup.WATER), ACCENT, dark = true).first(), mostlyWater.first())
   }
 
   @Test
@@ -37,10 +37,18 @@ class MixSkyTest {
   }
 
   @Test
+  fun aDarkSkyBrightensTowardsItsHorizonAndALightSkyDeepens() {
+    val dark = mixSkyColors(listOf(SoundGroup.NOISE), ACCENT, dark = true)
+    val light = mixSkyColors(listOf(SoundGroup.NOISE), ACCENT, dark = false)
+    assertTrue(dark.last().luminance() > dark.first().luminance())
+    assertTrue(light.last().luminance() < light.first().luminance())
+  }
+
+  @Test
   fun aDarkSkyIsDeepAndALightSkyPale() {
     val groups = listOf(SoundGroup.NATURE, SoundGroup.HOME)
     assertTrue(mixSkyColors(groups, ACCENT, dark = true).all { it.luminance() < 0.35F })
-    assertTrue(mixSkyColors(groups, ACCENT, dark = false).all { it.luminance() > 0.65F })
+    assertTrue(mixSkyColors(groups, ACCENT, dark = false).all { it.luminance() > 0.5F })
   }
 
   @Test

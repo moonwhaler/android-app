@@ -25,6 +25,11 @@ interface AudioSink {
   fun write(buffer: FloatArray, frames: Int): Boolean
 
   /**
+   * Number of written frames that have not reached the listener yet.
+   */
+  fun pendingFrames(): Int
+
+  /**
    * Discards queued audio that has not been played yet. The sink keeps accepting writes.
    */
   fun flush()

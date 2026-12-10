@@ -25,6 +25,8 @@ class FakeAudioSink(val attrs: AudioAttributes, private val failWrites: Boolean)
     return !failWrites
   }
 
+  override fun pendingFrames() = 0
+
   override fun flush() {
     flushes.incrementAndGet()
   }

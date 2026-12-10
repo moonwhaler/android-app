@@ -27,6 +27,7 @@ class LoopPreview(context: Context) {
   private var voiceId: Int? = null
   private val renderedFrames = AtomicLong()
   private var loopFrames = 0
+  private var startFrame = 0
 
   /**
    * Plays [clip], a section at [CLIP_SAMPLE_RATE] whose last [crossfadeFrames] are crossfaded into
@@ -39,7 +40,7 @@ class LoopPreview(context: Context) {
       PcmClip(Resampler.resample(samples, CLIP_SAMPLE_RATE, mixer.sampleRate, circular = true))
     }
 
-    val startFrame = (loop.frames - leadIn.inWholeMilliseconds * mixer.sampleRate / 1000).toInt()
+    startFrame = (loop.frames - leadIn.inWholeMilliseconds * mixer.sampleRate / 1000).toInt()
       .coerceIn(0, loop.frames - 1)
     renderedFrames.set(startFrame.toLong())
     loopFrames = loop.frames
@@ -54,11 +55,13 @@ class LoopPreview(context: Context) {
   }
 
   /**
-   * The share of the loop played so far, from 0 to 1, or null while no loop plays.
+   * Where in the loop the audio being heard is, from 0 to 1, or null while no loop plays. Audio still on its way to
+   * the speaker does not count as heard yet.
    */
   fun progress(): Float? {
     if (voiceId == null || loopFrames == 0) return null
-    return (renderedFrames.get() % loopFrames).toFloat() / loopFrames
+    val heard = maxOf(renderedFrames.get() - mixer.pendingFrames(), startFrame.toLong())
+    return (heard % loopFrames).toFloat() / loopFrames
   }
 
   fun stop() {

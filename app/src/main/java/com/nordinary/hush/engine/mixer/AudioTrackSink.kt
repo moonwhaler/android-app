@@ -3,6 +3,7 @@ package com.nordinary.hush.engine.mixer
 import android.content.Context
 import android.media.AudioFormat
 import android.media.AudioManager
+import android.media.AudioTimestamp
 import android.media.AudioTrack
 import android.os.Process
 import androidx.annotation.OptIn
@@ -13,6 +14,11 @@ import androidx.media3.common.util.UnstableApi
  * An [AudioSink] that streams float PCM to a power-saving [AudioTrack].
  */
 class AudioTrackSink private constructor(private val track: AudioTrack) : AudioSink {
+
+  private val timestamp = AudioTimestamp()
+
+  @Volatile
+  private var writtenFrames = 0L
 
   override val bufferFrames: Int get() = track.bufferSizeInFrames
 
@@ -25,15 +31,27 @@ class AudioTrackSink private constructor(private val track: AudioTrack) : AudioS
       val written = track.write(buffer, offset, total - offset, AudioTrack.WRITE_BLOCKING)
       if (written <= 0) return false
       offset += written
+      writtenFrames += written / 2
     }
 
     return true
+  }
+
+  override fun pendingFrames(): Int {
+    val heard = if (track.getTimestamp(timestamp)) {
+      timestamp.framePosition + (System.nanoTime() - timestamp.nanoTime) * track.sampleRate / NANOS_PER_SECOND
+    } else {
+      track.playbackHeadPosition.toLong()
+    }
+
+    return (writtenFrames - heard).coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
   }
 
   override fun flush() {
     track.pause()
     track.flush()
     track.play()
+    writtenFrames = track.playbackHeadPosition.toLong()
   }
 
   override fun release() {
@@ -86,5 +104,6 @@ class AudioTrackSink private constructor(private val track: AudioTrack) : AudioS
   private companion object {
     const val DEFAULT_SAMPLE_RATE = 48_000
     const val BYTES_PER_FRAME = 8
+    const val NANOS_PER_SECOND = 1_000_000_000L
   }
 }

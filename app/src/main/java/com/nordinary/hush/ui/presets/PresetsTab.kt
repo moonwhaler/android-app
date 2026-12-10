@@ -157,8 +157,14 @@ fun PresetsTab(
           dragging = dragging,
           hasAppShortcut = preset.id in appShortcutIds,
           onClick = {
-            if (active) {
+            val paused = state == SoundPlayerManager.State.PAUSING || state == SoundPlayerManager.State.PAUSED
+            if (active && state == SoundPlayerManager.State.PLAYING) {
               viewModel.stop()
+              return@PresetCard
+            }
+
+            if (active && paused) {
+              viewModel.resume()
               return@PresetCard
             }
 

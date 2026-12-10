@@ -111,6 +111,20 @@ class PresetsTabTest {
   }
 
   @Test
+  fun tappingAPausedPresetResumesIt() {
+    launchHome(HomeTab.PRESETS).use {
+      composeRule.onNode(card("Alpha")).performClick()
+      verify(timeout = 5000) { controller.playPreset(match { it.id == alpha.id }) }
+      playback.currentPreset.value = alpha
+      controller.pause()
+      composeRule.onAllNodesWithText(string(R.string.paused)).onFirst().assertExists()
+      composeRule.onAllNodes(card("Alpha")).onFirst().performClick()
+      verify(timeout = 5000) { controller.resume() }
+      verify(exactly = 0) { controller.stop() }
+    }
+  }
+
+  @Test
   fun deletingAMixWithoutShortcutsAsksOnlyForTheName() {
     launchHome(HomeTab.PRESETS).use {
       composeRule.onNodeWithContentDescription(string(R.string.preset_options, "Beta")).performClick()

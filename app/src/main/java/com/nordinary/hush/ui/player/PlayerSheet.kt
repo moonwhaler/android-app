@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -19,6 +20,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledIconButton
@@ -174,7 +177,8 @@ internal fun PlayerContent(
           val name = context.getString(sound.info.name)
           VolumeRow(
             label = name,
-            icon = if (sound.muted) R.drawable.sym_volume_off else sound.info.iconRes,
+            icon = sound.info.iconRes,
+            muted = sound.muted,
             volume = sound.volume,
             onChange = { viewModel.setSoundVolume(sound.info.id, it) },
             iconDescription = stringResource(if (sound.muted) R.string.unmute_sound else R.string.mute_sound, name),
@@ -440,6 +444,7 @@ private fun VolumeRow(
   modifier: Modifier = Modifier,
   iconDescription: String? = null,
   onIconClick: (() -> Unit)? = null,
+  muted: Boolean = false,
   enabled: Boolean = true,
   showLabel: Boolean = false,
   trailing: @Composable (() -> Unit)? = null,
@@ -448,7 +453,23 @@ private fun VolumeRow(
   val percent = stringResource(R.string.percent, (state.value * 100).roundToInt())
   Row(modifier, verticalAlignment = Alignment.CenterVertically) {
     if (onIconClick != null) {
-      FilledTonalIconButton(onClick = onIconClick) { Icon(painterResource(icon), iconDescription) }
+      BadgedBox(
+        badge = {
+          Badge(
+            containerColor = if (muted) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary,
+            contentColor = if (muted) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onSecondary,
+            modifier = Modifier.offset((-8).dp, 8.dp),
+          ) {
+            Icon(
+              painterResource(if (muted) R.drawable.sym_volume_off else R.drawable.sym_volume_up),
+              contentDescription = null,
+              modifier = Modifier.size(12.dp),
+            )
+          }
+        },
+      ) {
+        FilledTonalIconButton(onClick = onIconClick) { Icon(painterResource(icon), iconDescription) }
+      }
     } else {
       Icon(
         painterResource(icon),

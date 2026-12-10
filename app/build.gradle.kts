@@ -19,8 +19,8 @@ android {
     applicationId = "com.nordinary.hush"
     minSdk = 31
     targetSdk = 37
-    versionCode = 9
-    versionName = "1.2.3"
+    versionCode = 10
+    versionName = "1.3.0"
     testInstrumentationRunner = "com.nordinary.hush.InstrumentedTestRunner"
     buildConfigField("String", "PACK_INDEX_URL", "\"$defaultPackIndexUrl\"")
   }

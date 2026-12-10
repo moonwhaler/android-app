@@ -108,7 +108,7 @@ class SoundPlaybackNotificationManager(
     updateForegroundNotification()
   }
 
-  @SuppressLint("ForegroundServiceType") // TODO: lint error even when foregroundServiceType is present in the manifest.
+  @SuppressLint("ForegroundServiceType") // Lint reports the type as missing although the manifest declares it.
   private fun updateForegroundNotification() {
     if (soundPlayerManagerState == SoundPlayerManager.State.STOPPED) {
       if (isServiceInForeground) {

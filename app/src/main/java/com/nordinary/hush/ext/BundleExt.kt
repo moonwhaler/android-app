@@ -5,7 +5,10 @@ import android.os.Bundle
 import kotlin.reflect.KClass
 import kotlin.reflect.safeCast
 
-// TODO: remove this extension when a replacement method is available the Androidx Compat libraries.
+/**
+ * Reads the serializable stored under [key]: through the typed platform method from Android 13 on, through a checked
+ * cast below.
+ */
 fun <T : java.io.Serializable> Bundle.getSerializableCompat(
   key: String,
   kClass: KClass<T>,

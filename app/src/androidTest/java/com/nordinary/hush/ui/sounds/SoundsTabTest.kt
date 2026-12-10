@@ -103,6 +103,17 @@ class SoundsTabTest {
     value,
   )
 
+  @Test
+  fun collapseAllHidesEveryGroupAndExpandAllShowsThemAgain() {
+    launchHome(HomeTab.SOUNDS).use {
+      composeRule.onNodeWithContentDescription(string(R.string.collapse_all)).performClick()
+      composeRule.waitUntil(5000) { composeRule.onAllNodes(whiteNoise).fetchSemanticsNodes().isEmpty() }
+
+      composeRule.onNodeWithContentDescription(string(R.string.expand_all)).performClick()
+      composeRule.waitUntil(5000) { composeRule.onAllNodes(whiteNoise).fetchSemanticsNodes().isNotEmpty() }
+    }
+  }
+
   private companion object {
     const val WHITE_NOISE = "noise.white"
   }

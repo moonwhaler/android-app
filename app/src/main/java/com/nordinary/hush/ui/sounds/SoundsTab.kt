@@ -224,6 +224,24 @@ fun SoundsSearchAction(viewModel: SoundsViewModel = hiltViewModel()) {
   }
 }
 
+/**
+ * Collapses all sound groups, or expands them when all are collapsed. Hidden while searching.
+ */
+@Composable
+fun SoundsCollapseAction(viewModel: SoundsViewModel = hiltViewModel()) {
+  val open by viewModel.searchOpen.collectAsStateWithLifecycle()
+  val sections by viewModel.sections.collectAsStateWithLifecycle()
+  val shown = sections.orEmpty()
+  if (open || shown.isEmpty()) return
+  val allCollapsed = shown.all { it.collapsed }
+  IconButton(onClick = viewModel::toggleAllCollapsed) {
+    Icon(
+      painterResource(if (allCollapsed) R.drawable.sym_unfold_more else R.drawable.sym_unfold_less),
+      contentDescription = stringResource(if (allCollapsed) R.string.expand_all else R.string.collapse_all),
+    )
+  }
+}
+
 @Composable
 private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
   val focus = remember { FocusRequester() }

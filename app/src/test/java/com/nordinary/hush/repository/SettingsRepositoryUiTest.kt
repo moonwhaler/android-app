@@ -104,7 +104,13 @@ class SettingsRepositoryUiTest {
     repository.setFavourite("rain", false)
     assertEquals(setOf("wind"), repository.favouriteSoundsFlow().first())
 
-    repository.setGroupCollapsed("NOISE", true)
+    repository.setGroupsCollapsed(listOf("NOISE"), true)
     assertEquals(setOf("NOISE"), repository.collapsedGroupsFlow().first())
+
+    repository.setGroupsCollapsed(listOf("NOISE", "WATER", "NATURE"), true)
+    assertEquals(setOf("NOISE", "WATER", "NATURE"), repository.collapsedGroupsFlow().first())
+
+    repository.setGroupsCollapsed(listOf("NOISE", "WATER"), false)
+    assertEquals(setOf("NATURE"), repository.collapsedGroupsFlow().first())
   }
 }

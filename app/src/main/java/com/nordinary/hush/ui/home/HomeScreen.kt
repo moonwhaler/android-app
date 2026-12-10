@@ -59,6 +59,7 @@ import com.nordinary.hush.ui.player.MiniPlayer
 import com.nordinary.hush.ui.player.PlayerPanel
 import com.nordinary.hush.ui.presets.PresetsTab
 import com.nordinary.hush.ui.sounds.SoundActions
+import com.nordinary.hush.ui.sounds.SoundsCollapseAction
 import com.nordinary.hush.ui.sounds.SoundsSearchAction
 import com.nordinary.hush.ui.sounds.SoundsTab
 import com.nordinary.hush.ui.theme.skyTopAppBarColors
@@ -123,7 +124,10 @@ fun HomeScreen(
         TopAppBar(
           title = { Text(stringResource(title)) },
           actions = {
-            if (tab == HomeTab.SOUNDS) SoundsSearchAction()
+            if (tab == HomeTab.SOUNDS) {
+              SoundsCollapseAction()
+              SoundsSearchAction()
+            }
             IconButton(onClick = onOpenSettings) {
               Icon(painterResource(R.drawable.sym_settings), contentDescription = stringResource(R.string.settings))
             }

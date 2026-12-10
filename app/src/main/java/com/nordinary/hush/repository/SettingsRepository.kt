@@ -323,9 +323,9 @@ class SettingsRepository @Inject constructor(
     return prefs.keyFlow(KEY_COLLAPSED_GROUPS).map { prefs.getStringSet(KEY_COLLAPSED_GROUPS, null).orEmpty().toSet() }
   }
 
-  fun setGroupCollapsed(group: String, collapsed: Boolean) {
+  fun setGroupsCollapsed(groups: Collection<String>, collapsed: Boolean) {
     val current = prefs.getStringSet(KEY_COLLAPSED_GROUPS, null).orEmpty()
-    prefs.edit { putStringSet(KEY_COLLAPSED_GROUPS, if (collapsed) current + group else current - group) }
+    prefs.edit { putStringSet(KEY_COLLAPSED_GROUPS, if (collapsed) current + groups else current - groups.toSet()) }
   }
 
   fun isSoundsHintDismissedFlow(): Flow<Boolean> {

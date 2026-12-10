@@ -250,6 +250,8 @@
     <string name="night_sky_summary">A sky behind the screens, soft cards and serif headings</string>
     <string name="moving_stars">Moving stars</string>
     <string name="moving_stars_summary">Stars twinkle, and stars and haze drift slowly</string>
+    <string name="collapse_all">Collapse all groups</string>
+    <string name="expand_all">Expand all groups</string>
     <string name="sky_follows_time">Sky follows the time of day</string>
     <string name="sky_follows_time_summary">Morning, midday, dusk and night</string>
     <string name="key_works">Freesound accepted the key</string>

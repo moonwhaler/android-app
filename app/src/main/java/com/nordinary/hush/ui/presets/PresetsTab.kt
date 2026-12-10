@@ -247,8 +247,8 @@ private enum class PresetAction(@StringRes val label: Int, @DrawableRes val icon
 }
 
 /**
- * A preset as a card. On a tinted sky the card shows a small sky of its own in the colours of [mixSkyColors], faint
- * until the preset is [active], and glows while it is [playing].
+ * A preset as a card. On a tinted sky the card shows a translucent small sky of its own in the colours of
+ * [mixSkyColors], its stars faint until the preset is [active], and glows while it is [playing].
  */
 @Composable
 private fun PresetCard(
@@ -308,8 +308,8 @@ private fun PresetCard(
       Modifier
         .drawBehind {
           if (mixSky.isEmpty() || sky == null) return@drawBehind
-          drawMixSky(mixSky, if (active) 1F else MIX_SKY_REST)
-          if (sky.dark) drawStars(stars, 0F, 0F, size.width.toInt(), Color.White, if (active) 1F else MIX_SKY_REST)
+          drawMixSky(mixSky, MIX_SKY_ALPHA)
+          if (sky.dark) drawStars(stars, 0F, 0F, size.width.toInt(), Color.White, if (active) 1F else STARS_REST_ALPHA)
         }
         .padding(start = 20.dp, end = 4.dp, top = 16.dp, bottom = 16.dp),
       verticalAlignment = Alignment.CenterVertically,
@@ -431,7 +431,8 @@ private fun EmptyPresets(modifier: Modifier = Modifier) {
 
 private const val MAX_ICONS = 6
 private const val MIX_STARS = 14
-private const val MIX_SKY_REST = 0.85F
+private const val MIX_SKY_ALPHA = 0.3F
+private const val STARS_REST_ALPHA = 0.85F
 private const val GLOW_FADE_MILLIS = 500
 private const val ICON_REST_ALPHA = 0.1F
 private const val ICON_ACTIVE_ALPHA = 0.18F

@@ -306,7 +306,9 @@ private fun AlarmCard(
     Column(Modifier.padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 12.dp)) {
       Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1F)) {
-          alarm.label?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
+          AnimatedVisibility(visible = alarm.label != null && !expanded) {
+            Text(alarm.label.orEmpty(), style = MaterialTheme.typography.titleSmall)
+          }
           Text(
             text = time,
             style = MaterialTheme.typography.displayMedium,
@@ -341,6 +343,7 @@ private fun AlarmCard(
           WeekdayToggles(alarm.weeklySchedule) { onChange(alarm.copy(weeklySchedule = it)) }
           val itemColors = ListItemDefaults.colors(containerColor = Color.Transparent)
           ListItem(
+            overlineContent = { Text(stringResource(R.string.edit_label)) },
             leadingContent = { Icon(painterResource(R.drawable.sym_label), contentDescription = null) },
             colors = itemColors,
             modifier = Modifier.clickable(onClick = onLabelClick),
@@ -360,10 +363,15 @@ private fun AlarmCard(
             modifier = Modifier.clickable { onChange(alarm.copy(vibrate = !alarm.vibrate)) },
           ) { Text(stringResource(R.string.vibrate)) }
 
-          TextButton(onClick = onDelete) {
-            Icon(painterResource(R.drawable.sym_delete), contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(stringResource(R.string.delete), modifier = Modifier.padding(start = 8.dp))
-          }
+          ListItem(
+            leadingContent = { Icon(painterResource(R.drawable.sym_delete), contentDescription = null) },
+            colors = ListItemDefaults.colors(
+              containerColor = Color.Transparent,
+              headlineColor = colors.error,
+              leadingIconColor = colors.error,
+            ),
+            modifier = Modifier.clickable(onClick = onDelete),
+          ) { Text(stringResource(R.string.delete)) }
         }
       }
     }

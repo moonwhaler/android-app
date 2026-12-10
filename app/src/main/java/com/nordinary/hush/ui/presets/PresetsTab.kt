@@ -21,9 +21,11 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
@@ -94,7 +96,7 @@ fun PresetsTab(
   val haptics = LocalHapticFeedback.current
   val scope = rememberCoroutineScope()
   var renaming by remember { mutableStateOf<Pair<Preset, Set<String>>?>(null) }
-  var deleting by remember { mutableStateOf<Preset?>(null) }
+  var deleting by remember { mutableStateOf<Pair<Preset, Boolean>?>(null) }
 
   LaunchedEffect(viewModel) {
     viewModel.messages.collect { snackbar.showSnackbar(it) }
@@ -143,8 +145,13 @@ fun PresetsTab(
           active = active,
           status = when {
             !active -> null
+
             state == SoundPlayerManager.State.PLAYING -> stringResource(R.string.playing)
-            else -> stringResource(R.string.paused)
+
+            state == SoundPlayerManager.State.PAUSING || state == SoundPlayerManager.State.PAUSED ->
+              stringResource(R.string.paused)
+
+            else -> null
           },
           playing = active && state == SoundPlayerManager.State.PLAYING,
           dragging = dragging,
@@ -186,25 +193,27 @@ fun PresetsTab(
 
               PresetAction.PIN -> viewModel.pin(preset)
 
-              PresetAction.DELETE -> deleting = preset
+              PresetAction.DELETE -> scope.launch { deleting = preset to viewModel.hasShortcuts(preset) }
             }
           },
           onMove = { offset -> moveBy(item, offset) },
           dragHandle = {
-            IconButton(
-              onClick = {},
-              modifier = Modifier.draggableHandle(
-                onDragStarted = { haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) },
-                onDragStopped = {
-                  haptics.performHapticFeedback(HapticFeedbackType.GestureEnd)
-                  viewModel.move(items.map { it.preset.id })
-                },
-              ),
-            ) {
-              Icon(
-                painterResource(R.drawable.sym_drag_indicator),
-                contentDescription = stringResource(R.string.reorder),
-              )
+            if (items.size > 1) {
+              IconButton(
+                onClick = {},
+                modifier = Modifier.draggableHandle(
+                  onDragStarted = { haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) },
+                  onDragStopped = {
+                    haptics.performHapticFeedback(HapticFeedbackType.GestureEnd)
+                    viewModel.move(items.map { it.preset.id })
+                  },
+                ),
+              ) {
+                Icon(
+                  painterResource(R.drawable.sym_drag_indicator),
+                  contentDescription = stringResource(R.string.reorder),
+                )
+              }
             }
           },
         )
@@ -225,10 +234,10 @@ fun PresetsTab(
     )
   }
 
-  deleting?.let { preset ->
+  deleting?.let { (preset, hasShortcuts) ->
     ConfirmDialog(
       title = stringResource(R.string.delete_preset, preset.name),
-      text = stringResource(R.string.delete_preset_detail),
+      text = if (hasShortcuts) stringResource(R.string.delete_preset_detail) else null,
       confirmLabel = stringResource(R.string.delete),
       onConfirm = { viewModel.delete(preset) },
       onDismiss = { deleting = null },
@@ -334,11 +343,18 @@ private fun PresetCard(
           overflow = TextOverflow.Ellipsis,
         )
 
-        if (status != null) {
-          Text(text = status, style = MaterialTheme.typography.labelLarge, color = colors.primary)
+        Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+          SoundIcons(item.sounds, active)
+          if (status != null) {
+            Text(
+              text = status,
+              style = MaterialTheme.typography.labelLarge,
+              color = colors.primary,
+              maxLines = 1,
+              modifier = Modifier.padding(start = 12.dp),
+            )
+          }
         }
-
-        SoundIcons(item.sounds, active, Modifier.padding(top = 10.dp))
       }
 
       PresetMenu(item.preset.name, hasAppShortcut, onAction)
@@ -348,7 +364,7 @@ private fun PresetCard(
 }
 
 @Composable
-private fun SoundIcons(sounds: List<SoundInfo>, active: Boolean, modifier: Modifier = Modifier) {
+private fun SoundIcons(sounds: List<SoundInfo>, active: Boolean) {
   val shown = if (sounds.size > MAX_ICONS) sounds.take(MAX_ICONS - 1) else sounds
   val colors = MaterialTheme.colorScheme
   val container = when {
@@ -362,7 +378,7 @@ private fun SoundIcons(sounds: List<SoundInfo>, active: Boolean, modifier: Modif
   }
 
   val shape = RoundedCornerShape(8.dp)
-  Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+  Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
     shown.forEach { sound ->
       Surface(shape = shape, color = container, modifier = Modifier.size(ICON_SIZE)) {
         Box(contentAlignment = Alignment.Center) {
@@ -398,9 +414,19 @@ private fun PresetMenu(name: String, hasAppShortcut: Boolean, onAction: (PresetA
 
     DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
       PresetAction.entries.filter { it != hidden }.forEach { action ->
+        val delete = action == PresetAction.DELETE
+        if (delete) HorizontalDivider(Modifier.padding(vertical = 4.dp))
         DropdownMenuItem(
           text = { Text(stringResource(action.label)) },
           leadingIcon = { Icon(painterResource(action.icon), contentDescription = null) },
+          colors = if (delete) {
+            MenuDefaults.itemColors(
+              textColor = MaterialTheme.colorScheme.error,
+              leadingIconColor = MaterialTheme.colorScheme.error,
+            )
+          } else {
+            MenuDefaults.itemColors()
+          },
           onClick = {
             open = false
             onAction(action)

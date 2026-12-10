@@ -110,6 +110,18 @@ class PresetsTabTest {
     }
   }
 
+  @Test
+  fun deletingAMixWithoutShortcutsAsksOnlyForTheName() {
+    launchHome(HomeTab.PRESETS).use {
+      composeRule.onNodeWithContentDescription(string(R.string.preset_options, "Beta")).performClick()
+      composeRule.onNodeWithText(string(R.string.delete)).performClick()
+      composeRule.onNodeWithText(string(R.string.delete_preset, "Beta")).assertExists()
+      composeRule.onNodeWithText(string(R.string.delete_preset_detail)).assertDoesNotExist()
+      composeRule.onNodeWithText(string(R.string.delete)).performClick()
+      composeRule.waitUntil(5000) { names() == listOf("Alpha") }
+    }
+  }
+
   private fun card(name: String) = hasText(name) and hasClickAction()
 
   private fun names() = runBlocking { presetRepository.listFlow().first().map { it.name } }

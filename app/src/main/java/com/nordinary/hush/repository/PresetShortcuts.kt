@@ -87,6 +87,13 @@ class PresetShortcuts @Inject constructor(
     refresh()
   }
 
+  /**
+   * Whether an app or home screen shortcut leads to the preset with [presetId].
+   */
+  suspend fun hasShortcuts(presetId: String): Boolean = withContext(appDispatchers.io) {
+    shortcutsTo(listOf(presetId)).isNotEmpty()
+  }
+
   private fun shortcutsTo(presetIds: Collection<String>): List<ShortcutInfoCompat> {
     return ShortcutManagerCompat
       .getShortcuts(context, ShortcutManagerCompat.FLAG_MATCH_DYNAMIC or ShortcutManagerCompat.FLAG_MATCH_PINNED)

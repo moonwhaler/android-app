@@ -182,7 +182,7 @@ fun SoundsTab(
         onClick = { showAddSheet = true },
         modifier = Modifier
           .align(Alignment.BottomEnd)
-          .padding(end = 24.dp, bottom = contentPadding.calculateBottomPadding() + 16.dp),
+          .padding(end = 16.dp, bottom = contentPadding.calculateBottomPadding() + 16.dp),
       ) {
         Icon(painterResource(R.drawable.sym_add), contentDescription = stringResource(R.string.add_sounds))
       }

@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.rule.GrantPermissionRule
 import com.nordinary.hush.R
@@ -27,6 +28,7 @@ import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -71,6 +73,20 @@ class AlarmsTabTest {
       composeRule.onNode(hasContentDescription(string(R.string.add_alarm)) and hasClickAction()).performClick()
       composeRule.onNodeWithText(string(R.string.okay)).performClick()
       composeRule.waitUntil(5000) { alarms().size == 1 }
+    }
+  }
+
+  @Test
+  fun theTimeCanBeTyped() {
+    launchHome(HomeTab.ALARMS).use {
+      composeRule.onNode(hasContentDescription(string(R.string.add_alarm)) and hasClickAction()).performClick()
+      composeRule.onNode(hasContentDescription("text input", substring = true, ignoreCase = true)).performClick()
+      val fields = composeRule.onAllNodes(hasSetTextAction())
+      fields[0].performTextReplacement("6")
+      fields[1].performTextReplacement("45")
+      composeRule.onNodeWithText(string(R.string.okay)).performClick()
+      composeRule.waitUntil(5000) { alarms().isNotEmpty() }
+      assertEquals(6 * 60 + 45, alarms().single().minuteOfDay % (12 * 60))
     }
   }
 

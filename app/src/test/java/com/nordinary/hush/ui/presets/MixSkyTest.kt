@@ -11,37 +11,56 @@ class MixSkyTest {
 
   @Test
   fun aMixWithoutSoundsHasNoColours() {
-    assertEquals(emptyList<Color>(), mixSkyColors(emptyList(), dark = true))
+    assertEquals(emptyList<Color>(), mixSkyColors(emptyList(), ACCENT, dark = true))
   }
 
   @Test
   fun aMixOfOneGroupGetsTwoShades() {
-    val colors = mixSkyColors(listOf(SoundGroup.WATER, SoundGroup.WATER), dark = true)
+    val colors = mixSkyColors(listOf(SoundGroup.WATER, SoundGroup.WATER), ACCENT, dark = true)
     assertEquals(2, colors.size)
     assertNotEquals(colors[0], colors[1])
   }
 
   @Test
   fun theMostFrequentGroupComesFirstAndTiesGoByGroupOrder() {
-    val water = mixSkyColors(listOf(SoundGroup.WATER, SoundGroup.NOISE), dark = true)
-    val noiseFirst = mixSkyColors(listOf(SoundGroup.NOISE, SoundGroup.WATER), dark = true)
+    val water = mixSkyColors(listOf(SoundGroup.WATER, SoundGroup.NOISE), ACCENT, dark = true)
+    val noiseFirst = mixSkyColors(listOf(SoundGroup.NOISE, SoundGroup.WATER), ACCENT, dark = true)
     assertEquals(noiseFirst, water)
 
-    val mostlyWater = mixSkyColors(listOf(SoundGroup.NOISE, SoundGroup.WATER, SoundGroup.WATER), dark = true)
+    val mostlyWater = mixSkyColors(listOf(SoundGroup.NOISE, SoundGroup.WATER, SoundGroup.WATER), ACCENT, dark = true)
     assertEquals(noiseFirst.reversed(), mostlyWater)
   }
 
   @Test
   fun atMostThreeGroupsColourTheSky() {
-    assertEquals(3, mixSkyColors(SoundGroup.entries, dark = false).size)
+    assertEquals(3, mixSkyColors(SoundGroup.entries, ACCENT, dark = false).size)
   }
 
   @Test
   fun aDarkSkyIsDeepAndALightSkyPale() {
     val groups = listOf(SoundGroup.NATURE, SoundGroup.HOME)
-    assertTrue(mixSkyColors(groups, dark = true).all { it.luminance() < 0.35F })
-    assertTrue(mixSkyColors(groups, dark = false).all { it.luminance() > 0.65F })
+    assertTrue(mixSkyColors(groups, ACCENT, dark = true).all { it.luminance() < 0.35F })
+    assertTrue(mixSkyColors(groups, ACCENT, dark = false).all { it.luminance() > 0.65F })
   }
 
+  @Test
+  fun theSkyFollowsTheAccent() {
+    val groups = listOf(SoundGroup.NOISE, SoundGroup.WATER)
+    assertNotEquals(mixSkyColors(groups, ACCENT, dark = true), mixSkyColors(groups, Color(0xFF8BD6A0), dark = true))
+  }
+
+  @Test
+  fun aGreyAccentGivesAQuietSky() {
+    val vivid = mixSkyColors(listOf(SoundGroup.NOISE), ACCENT, dark = true).first()
+    val quiet = mixSkyColors(listOf(SoundGroup.NOISE), Color(0xFF909090), dark = true).first()
+    assertTrue(quiet.spread() < vivid.spread())
+  }
+
+  private fun Color.spread() = maxOf(red, green, blue) - minOf(red, green, blue)
+
   private fun Color.luminance() = 0.2126F * red + 0.7152F * green + 0.0722F * blue
+
+  private companion object {
+    val ACCENT = Color(0xFFB4C5FF)
+  }
 }

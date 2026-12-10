@@ -9,11 +9,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -122,7 +125,20 @@ fun HomeScreen(
       contentColor = MaterialTheme.colorScheme.onBackground,
       topBar = {
         TopAppBar(
-          title = { Text(stringResource(title)) },
+          title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+              if (tab == HomeTab.SOUNDS) {
+                Icon(
+                  painterResource(R.drawable.sym_hush),
+                  contentDescription = null,
+                  tint = MaterialTheme.colorScheme.primary,
+                  modifier = Modifier.size(28.dp),
+                )
+                Spacer(Modifier.width(10.dp))
+              }
+              Text(stringResource(title))
+            }
+          },
           actions = {
             if (tab == HomeTab.SOUNDS) {
               SoundsCollapseAction()

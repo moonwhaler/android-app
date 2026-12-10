@@ -74,8 +74,8 @@ fun MiniPlayer(
 ) {
   val state by viewModel.state.collectAsStateWithLifecycle()
   val sounds by viewModel.sounds.collectAsStateWithLifecycle()
-  val presetName by viewModel.presetName.collectAsStateWithLifecycle()
-  val editedPreset by viewModel.editedPreset.collectAsStateWithLifecycle()
+  val preset by viewModel.preset.collectAsStateWithLifecycle()
+  val changed by viewModel.changed.collectAsStateWithLifecycle()
   val stopAt by viewModel.stopAtMillis.collectAsStateWithLifecycle()
   val stopStart by viewModel.stopStartMillis.collectAsStateWithLifecycle()
   val remaining = rememberRemainingMillis(stopAt)
@@ -109,7 +109,7 @@ fun MiniPlayer(
         SoundIcons(sounds.take(3).map { it.info.iconRes }, pillOr(MaterialTheme.colorScheme.secondaryContainer))
         Column(Modifier.weight(1F).padding(horizontal = 12.dp)) {
           Text(
-            text = editedPreset?.name ?: presetName ?: stringResource(R.string.unsaved_preset),
+            text = preset?.name ?: stringResource(R.string.unsaved_preset),
             style = MaterialTheme.typography.titleMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -132,7 +132,7 @@ fun MiniPlayer(
             }
 
             Text(
-              text = playerStatus(state, sounds.size, remaining, editing = editedPreset != null),
+              text = playerStatus(state, sounds.size, remaining, changed),
               style = MaterialTheme.typography.bodySmall,
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
@@ -229,20 +229,20 @@ internal val SoundPlayerManager.State.isShown: Boolean
   get() = this != SoundPlayerManager.State.STOPPED && this != SoundPlayerManager.State.STOPPING
 
 /**
- * "Editing" while a saved mix is edited, else the number of sounds unless paused; then "Paused" when paused and the
- * time left on the sleep timer when one runs.
+ * "Changed" while the mix differs from its saved preset, else the number of sounds unless paused; then "Paused" when
+ * paused and the time left on the sleep timer when one runs.
  */
 @Composable
 internal fun playerStatus(
   state: SoundPlayerManager.State,
   soundCount: Int,
   remainingMillis: Long?,
-  editing: Boolean = false,
+  changed: Boolean,
 ): String {
   val paused = state == SoundPlayerManager.State.PAUSING || state == SoundPlayerManager.State.PAUSED
   val parts = buildList {
     when {
-      editing -> add(stringResource(R.string.editing_mix))
+      changed -> add(stringResource(R.string.mix_changed))
       !paused -> add(pluralStringResource(R.plurals.sound_count, soundCount, soundCount))
     }
     if (paused) add(stringResource(R.string.paused))

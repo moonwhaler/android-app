@@ -67,10 +67,15 @@ import kotlin.math.ceil
  * A bar with the playing mix that shows while sounds play or are paused. Tapping it opens the player sheet.
  */
 @Composable
-fun MiniPlayer(modifier: Modifier = Modifier, viewModel: PlayerViewModel = hiltViewModel()) {
+fun MiniPlayer(
+  onAddSound: () -> Unit,
+  modifier: Modifier = Modifier,
+  viewModel: PlayerViewModel = hiltViewModel(),
+) {
   val state by viewModel.state.collectAsStateWithLifecycle()
   val sounds by viewModel.sounds.collectAsStateWithLifecycle()
   val presetName by viewModel.presetName.collectAsStateWithLifecycle()
+  val editedPreset by viewModel.editedPreset.collectAsStateWithLifecycle()
   val stopAt by viewModel.stopAtMillis.collectAsStateWithLifecycle()
   val stopStart by viewModel.stopStartMillis.collectAsStateWithLifecycle()
   val remaining = rememberRemainingMillis(stopAt)
@@ -104,7 +109,7 @@ fun MiniPlayer(modifier: Modifier = Modifier, viewModel: PlayerViewModel = hiltV
         SoundIcons(sounds.take(3).map { it.info.iconRes }, pillOr(MaterialTheme.colorScheme.secondaryContainer))
         Column(Modifier.weight(1F).padding(horizontal = 12.dp)) {
           Text(
-            text = presetName ?: stringResource(R.string.unsaved_preset),
+            text = editedPreset?.name ?: presetName ?: stringResource(R.string.unsaved_preset),
             style = MaterialTheme.typography.titleMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -127,9 +132,10 @@ fun MiniPlayer(modifier: Modifier = Modifier, viewModel: PlayerViewModel = hiltV
             }
 
             Text(
-              text = playerStatus(state, sounds.size, remaining),
+              text = playerStatus(state, sounds.size, remaining, editing = editedPreset != null),
               style = MaterialTheme.typography.bodySmall,
               maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
             )
           }
         }
@@ -154,7 +160,15 @@ fun MiniPlayer(modifier: Modifier = Modifier, viewModel: PlayerViewModel = hiltV
   }
 
   if (sheetOpen && visible) {
-    PlayerSheet(viewModel, remaining, onDismiss = viewModel::closeSheet)
+    PlayerSheet(
+      viewModel = viewModel,
+      remainingMillis = remaining,
+      onAddSound = {
+        viewModel.closeSheet()
+        onAddSound()
+      },
+      onDismiss = viewModel::closeSheet,
+    )
   }
 }
 
@@ -162,7 +176,11 @@ fun MiniPlayer(modifier: Modifier = Modifier, viewModel: PlayerViewModel = hiltV
  * The player as a pane beside the tabs on wide screens, shown while sounds play or are paused.
  */
 @Composable
-fun PlayerPanel(modifier: Modifier = Modifier, viewModel: PlayerViewModel = hiltViewModel()) {
+fun PlayerPanel(
+  onAddSound: () -> Unit,
+  modifier: Modifier = Modifier,
+  viewModel: PlayerViewModel = hiltViewModel(),
+) {
   val state by viewModel.state.collectAsStateWithLifecycle()
   val stopAt by viewModel.stopAtMillis.collectAsStateWithLifecycle()
   val remaining = rememberRemainingMillis(stopAt)
@@ -187,7 +205,7 @@ fun PlayerPanel(modifier: Modifier = Modifier, viewModel: PlayerViewModel = hilt
         .width(PANEL_WIDTH)
         .fillMaxHeight(),
     ) {
-      PlayerContent(viewModel, remaining, Modifier.padding(top = 24.dp))
+      PlayerContent(viewModel, remaining, onAddSound, Modifier.padding(top = 24.dp))
     }
   }
 }
@@ -207,21 +225,30 @@ internal fun remainingShare(startMillis: Long?, stopAtMillis: Long, remainingMil
   return (remainingMillis.toFloat() / total).coerceIn(0F, 1F)
 }
 
-private val SoundPlayerManager.State.isShown: Boolean
+internal val SoundPlayerManager.State.isShown: Boolean
   get() = this != SoundPlayerManager.State.STOPPED && this != SoundPlayerManager.State.STOPPING
 
 /**
- * "Paused" or the number of sounds, followed by the time left on the sleep timer when one runs.
+ * "Editing" while a saved mix is edited, else the number of sounds unless paused; then "Paused" when paused and the
+ * time left on the sleep timer when one runs.
  */
 @Composable
-internal fun playerStatus(state: SoundPlayerManager.State, soundCount: Int, remainingMillis: Long?): String {
-  val status = when (state) {
-    SoundPlayerManager.State.PAUSING, SoundPlayerManager.State.PAUSED -> stringResource(R.string.paused)
-    else -> pluralStringResource(R.plurals.sound_count, soundCount, soundCount)
+internal fun playerStatus(
+  state: SoundPlayerManager.State,
+  soundCount: Int,
+  remainingMillis: Long?,
+  editing: Boolean = false,
+): String {
+  val paused = state == SoundPlayerManager.State.PAUSING || state == SoundPlayerManager.State.PAUSED
+  val parts = buildList {
+    when {
+      editing -> add(stringResource(R.string.editing_mix))
+      !paused -> add(pluralStringResource(R.plurals.sound_count, soundCount, soundCount))
+    }
+    if (paused) add(stringResource(R.string.paused))
+    if (remainingMillis != null) add(stringResource(R.string.stops_in, formatRemaining(remainingMillis)))
   }
-
-  if (remainingMillis == null) return status
-  return status + " · " + stringResource(R.string.stops_in, formatRemaining(remainingMillis))
+  return parts.joinToString(" · ")
 }
 
 internal fun formatRemaining(millis: Long): String = DateUtils.formatElapsedTime(ceil(millis / 1000.0).toLong())

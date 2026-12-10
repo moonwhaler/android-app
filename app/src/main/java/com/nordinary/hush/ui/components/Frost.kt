@@ -79,6 +79,21 @@ fun Modifier.fadeBottom(height: Dp): Modifier = graphicsLayer { compositingStrat
     )
   }
 
+/**
+ * Fades the top [height] of the content out while [visible] holds, so content scrolled under the top edge eases out.
+ */
+fun Modifier.fadeTop(height: Dp, visible: () -> Boolean): Modifier =
+  graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithContent {
+      drawContent()
+      val fade = height.toPx()
+      if (!visible() || fade <= 0F || size.height <= 0F) return@drawWithContent
+      drawRect(
+        brush = Brush.verticalGradient(0F to Color.Transparent, (fade / size.height).coerceAtMost(1F) to Color.Black),
+        blendMode = BlendMode.DstIn,
+      )
+    }
+
 private val FROST_BLUR = 24.dp
 private const val FROST_NOISE = 0.04F
 private const val FROST_TINT = 0.45F

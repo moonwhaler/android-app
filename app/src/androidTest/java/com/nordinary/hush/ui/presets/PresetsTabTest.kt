@@ -1,13 +1,17 @@
 package com.nordinary.hush.ui.presets
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
+import androidx.compose.ui.test.performScrollTo
 import com.nordinary.hush.R
 import com.nordinary.hush.models.Preset
 import com.nordinary.hush.repository.PresetRepository
@@ -84,8 +88,25 @@ class PresetsTabTest {
     launchHome(HomeTab.PRESETS).use {
       composeRule.onNodeWithContentDescription(string(R.string.preset_options, "Gamma")).performClick()
       composeRule.onNodeWithText(string(R.string.edit_mix)).performClick()
-      composeRule.onNodeWithText(string(R.string.save_changes)).performClick()
+      composeRule.onNodeWithText(string(R.string.save)).performClick()
       composeRule.waitUntil(5000) { soundsOf("Gamma") == setOf("noise.white", UNAVAILABLE) }
+    }
+  }
+
+  @Test
+  fun editingLastsWhileASoundIsAddedFromTheSoundsTab() {
+    runBlocking { presetRepository.save(Preset("Delta", sortedMapOf("noise.white" to 0.5F))) }
+    launchHome(HomeTab.PRESETS).use {
+      composeRule.onNodeWithContentDescription(string(R.string.preset_options, "Delta")).performClick()
+      composeRule.onNodeWithText(string(R.string.edit_mix)).performClick()
+      composeRule.onNodeWithText(string(R.string.add_sound_to_mix)).performClick()
+
+      composeRule.onNode(hasText(string(R.string.sound_noise_pink)) and hasClickAction()).performClick()
+      verify(timeout = 5000) { controller.playSound("noise.pink") }
+      composeRule.onNode(hasText("Delta") and hasClickAction()).performClick()
+      composeRule.onAllNodesWithText(string(R.string.editing_mix), substring = true).onFirst().assertExists()
+      composeRule.onNodeWithText(string(R.string.save)).performScrollTo().assertIsEnabled().performClick()
+      composeRule.waitUntil(5000) { soundsOf("Delta") == setOf("noise.white", "noise.pink") }
     }
   }
 

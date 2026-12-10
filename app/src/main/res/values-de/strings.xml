@@ -367,7 +367,11 @@
     <string name="move_up">Nach oben verschieben</string>
     <string name="move_down">Nach unten verschieben</string>
     <string name="reorder">Neu anordnen</string>
-    <string name="save_changes">Änderungen speichern</string>
+    <string name="add_sound_to_mix">Klang hinzufügen</string>
+    <string name="editing_mix">Wird bearbeitet</string>
+    <string name="mix_saved">Gespeichert</string>
+    <string name="discard">Verwerfen</string>
+    <string name="done">Fertig</string>
     <string name="alarm_time">Weckzeit</string>
     <string name="alarm_once">Einmalig</string>
     <string name="alarm_every_day">Täglich</string>

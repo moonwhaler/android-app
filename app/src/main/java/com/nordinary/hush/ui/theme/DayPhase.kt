@@ -123,20 +123,20 @@ private fun phaseLook(phase: DayPhase, scheme: ColorScheme, dark: Boolean, pureB
 
     DayPhase.MORNING -> if (dark) {
       SkyLook(
-        top = natural(228F, 0.38F, 0.12F),
-        bottom = natural(32F, 0.34F, 0.21F),
+        top = natural(232F, 0.5F, 0.13F),
+        bottom = natural(22F, 0.55F, 0.21F),
         starAlpha = 0.3F,
-        sun = natural(38F, 0.8F, 0.45F, 0.22F),
+        sun = natural(36F, 0.9F, 0.5F, 0.24F),
         sunX = 0.18F,
         sunY = 1F,
         sunReach = 0.9F,
-        haze = natural(340F, 0.3F, 0.6F, 0.1F),
-        mist = natural(36F, 0.45F, 0.28F, 0.28F),
+        haze = natural(25F, 0.5F, 0.6F, 0.08F),
+        mist = natural(30F, 0.7F, 0.28F, 0.3F),
       )
     } else {
       SkyLook(
-        top = natural(30F, 0.75F, 0.9F),
-        bottom = natural(345F, 0.55F, 0.95F),
+        top = natural(28F, 0.9F, 0.89F),
+        bottom = natural(345F, 0.7F, 0.94F),
         starAlpha = 0F,
         sun = natural(40F, 0.95F, 0.72F, 0.45F),
         sunX = 0.18F,
@@ -149,27 +149,27 @@ private fun phaseLook(phase: DayPhase, scheme: ColorScheme, dark: Boolean, pureB
 
     DayPhase.MIDDAY -> if (dark) {
       SkyLook(
-        top = natural(215F, 0.4F, 0.12F),
-        bottom = natural(205F, 0.3F, 0.25F),
+        top = natural(212F, 0.5F, 0.15F),
+        bottom = natural(40F, 0.45F, 0.2F),
         starAlpha = 0F,
-        sun = natural(48F, 0.6F, 0.7F, 0.14F),
+        sun = natural(45F, 0.9F, 0.6F, 0.18F),
         sunX = 0.85F,
         sunY = 0.04F,
         sunReach = 1.1F,
-        haze = natural(210F, 0.25F, 0.7F, 0.06F),
-        mist = natural(205F, 0.3F, 0.4F, 0F),
+        haze = natural(45F, 0.4F, 0.7F, 0.06F),
+        mist = natural(42F, 0.6F, 0.28F, 0.2F),
       )
     } else {
       SkyLook(
-        top = natural(205F, 0.65F, 0.86F),
-        bottom = natural(200F, 0.45F, 0.95F),
+        top = natural(205F, 0.75F, 0.86F),
+        bottom = natural(45F, 0.8F, 0.93F),
         starAlpha = 0F,
         sun = natural(50F, 1F, 0.92F, 0.7F),
         sunX = 0.85F,
         sunY = 0.04F,
         sunReach = 1.1F,
         haze = Color.White.copy(alpha = 0.5F),
-        mist = natural(200F, 0.45F, 0.95F, 0F),
+        mist = natural(45F, 0.85F, 0.9F, 0.4F),
       )
     }
 
@@ -212,6 +212,6 @@ private fun phaseLook(phase: DayPhase, scheme: ColorScheme, dark: Boolean, pureB
 
 private const val MINUTES_PER_DAY = 24 * 60
 private const val BLEND_MINUTES = 30
-private const val PALETTE_PULL = 0.25F
+private const val PALETTE_PULL = 0.12F
 private const val NIGHT_HAZE = 0.025F
 private const val PURE_BLACK_LIGHT = 0.5F

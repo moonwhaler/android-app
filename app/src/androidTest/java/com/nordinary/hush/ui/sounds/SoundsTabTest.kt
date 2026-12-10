@@ -93,7 +93,22 @@ class SoundsTabTest {
       composeRule.onNode(hasSetTextAction()).performTextInput(string(R.string.sound_noise_pink))
       composeRule.waitUntil(5000) { composeRule.onAllNodes(whiteNoise).fetchSemanticsNodes().isEmpty() }
 
+      composeRule.onNodeWithContentDescription(string(R.string.clear_search)).performClick()
+      composeRule.waitUntil(5000) { composeRule.onAllNodes(whiteNoise).fetchSemanticsNodes().isNotEmpty() }
+
       composeRule.onNodeWithContentDescription(string(R.string.close_search)).performClick()
+      composeRule.waitUntil(5000) { composeRule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isEmpty() }
+    }
+  }
+
+  @Test
+  fun searchShowsMatchesInCollapsedGroups() {
+    launchHome(HomeTab.SOUNDS).use {
+      composeRule.onNodeWithContentDescription(string(R.string.collapse_all)).performClick()
+      composeRule.waitUntil(5000) { composeRule.onAllNodes(whiteNoise).fetchSemanticsNodes().isEmpty() }
+
+      composeRule.onNodeWithContentDescription(string(R.string.search_and_filter)).performClick()
+      composeRule.onNode(hasSetTextAction()).performTextInput(string(R.string.sound_noise_white))
       composeRule.waitUntil(5000) { composeRule.onAllNodes(whiteNoise).fetchSemanticsNodes().isNotEmpty() }
     }
   }

@@ -21,8 +21,10 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -31,6 +33,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -41,9 +44,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -60,10 +63,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nordinary.hush.R
+import com.nordinary.hush.models.SoundGroup
 import com.nordinary.hush.ui.components.LocalSnackbarHostState
 import com.nordinary.hush.ui.nav.EditorRoute
 import com.nordinary.hush.ui.theme.glassOr
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Where the add-sounds sheet and the sound sheet of a user sound lead.
@@ -74,6 +80,7 @@ class SoundActions(
   val record: () -> Unit,
   val import: (Uri) -> Unit,
   val edit: (EditorRoute) -> Unit,
+  val manage: () -> Unit,
 )
 
 @Composable
@@ -95,7 +102,6 @@ fun SoundsTab(
   val searchOpen by viewModel.searchOpen.collectAsStateWithLifecycle()
   val snackbar = LocalSnackbarHostState.current
   val resources = LocalResources.current
-  val scope = rememberCoroutineScope()
   val importAudio = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
     uri?.also(soundActions.import)
   }
@@ -104,11 +110,13 @@ fun SoundsTab(
     viewModel.messages.collect { snackbar.showSnackbar(resources.getString(it)) }
   }
 
+  val grid = rememberLazyGridState()
+  RestoreScrollAfterSearch(grid, searchOpen)
   BackHandler(enabled = searchOpen, onBack = viewModel::closeSearch)
   Column(modifier.fillMaxSize().padding(top = contentPadding.calculateTopPadding())) {
     if (searchOpen) {
       Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SearchField(query, onQueryChange = { viewModel.query.value = it })
+        SearchField(query, onQueryChange = { viewModel.query.value = it }, onClose = viewModel::closeSearch)
         SourceChips(source, onSelect = { viewModel.source.value = it })
       }
     }
@@ -124,6 +132,7 @@ fun SoundsTab(
         ),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
+        state = grid,
         modifier = Modifier.fillMaxSize(),
       ) {
         if (!hintDismissed) {
@@ -148,6 +157,7 @@ fun SoundsTab(
               title = stringResource(section.title),
               collapsed = section.collapsed,
               onToggle = { viewModel.setCollapsed(section.key, !section.collapsed) },
+              onManage = soundActions.manage.takeIf { section.key == SoundGroup.USER.name },
             )
           }
 
@@ -181,20 +191,7 @@ fun SoundsTab(
 
   val sheetSound = sheetSoundId?.let { id -> sections?.flatMap { it.sounds }?.find { it.id == id } }
   if (sheetSound != null) {
-    SoundSheet(
-      sound = sheetSound,
-      state = states[sheetSound.id],
-      volume = volumes[sheetSound.id] ?: 1F,
-      favourite = sheetSound.id in favourites,
-      viewModel = viewModel,
-      onEdit = {
-        scope.launch {
-          sheetSoundId = null
-          viewModel.editRoute(sheetSound.id)?.also(soundActions.edit)
-        }
-      },
-      onDismiss = { sheetSoundId = null },
-    )
+    SoundSheet(sheetSound, viewModel, onEdit = soundActions.edit, onDismiss = { sheetSoundId = null })
   }
 
   if (showAddSheet) {
@@ -206,21 +203,38 @@ fun SoundsTab(
   }
 }
 
+/**
+ * Brings [grid] back to where it was before the search opened, once the closed search lists all sounds again.
+ */
+@Composable
+private fun RestoreScrollAfterSearch(grid: LazyGridState, searchOpen: Boolean) {
+  var beforeSearch by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+  LaunchedEffect(searchOpen) {
+    if (searchOpen) {
+      beforeSearch = grid.firstVisibleItemIndex to grid.firstVisibleItemScrollOffset
+      return@LaunchedEffect
+    }
+
+    val (index, offset) = beforeSearch ?: return@LaunchedEffect
+    beforeSearch = null
+    withTimeoutOrNull(RESTORE_TIMEOUT) { snapshotFlow { grid.layoutInfo.totalItemsCount }.first { it > index } }
+    grid.scrollToItem(index, offset)
+  }
+}
+
 private fun LazyGridScope.fullWidth(key: String, content: @Composable () -> Unit) {
   item(key = key, span = { GridItemSpan(maxLineSpan) }) { content() }
 }
 
 /**
- * The top bar button that opens the search and filters of the Sounds tab, and closes them again.
+ * The top bar button that opens the search and filters of the Sounds tab, and closes them again. It stays lit while
+ * they are open.
  */
 @Composable
 fun SoundsSearchAction(viewModel: SoundsViewModel = hiltViewModel()) {
   val open by viewModel.searchOpen.collectAsStateWithLifecycle()
-  IconButton(onClick = if (open) viewModel::closeSearch else viewModel::openSearch) {
-    Icon(
-      painterResource(if (open) R.drawable.sym_close else R.drawable.sym_search),
-      contentDescription = stringResource(if (open) R.string.close_search else R.string.search_and_filter),
-    )
+  IconToggleButton(checked = open, onCheckedChange = { if (it) viewModel.openSearch() else viewModel.closeSearch() }) {
+    Icon(painterResource(R.drawable.sym_search), contentDescription = stringResource(R.string.search_and_filter))
   }
 }
 
@@ -243,7 +257,7 @@ fun SoundsCollapseAction(viewModel: SoundsViewModel = hiltViewModel()) {
 }
 
 @Composable
-private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
+private fun SearchField(query: String, onQueryChange: (String) -> Unit, onClose: () -> Unit) {
   val focus = remember { FocusRequester() }
   LaunchedEffect(focus) { focus.requestFocus() }
   TextField(
@@ -252,10 +266,11 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
     placeholder = { Text(stringResource(R.string.search_sounds)) },
     leadingIcon = { Icon(painterResource(R.drawable.sym_search), contentDescription = null) },
     trailingIcon = {
-      if (query.isNotEmpty()) {
-        IconButton(onClick = { onQueryChange("") }) {
-          Icon(painterResource(R.drawable.sym_close), contentDescription = stringResource(R.string.clear_search))
-        }
+      IconButton(onClick = { if (query.isEmpty()) onClose() else onQueryChange("") }) {
+        Icon(
+          painterResource(R.drawable.sym_close),
+          contentDescription = stringResource(if (query.isEmpty()) R.string.close_search else R.string.clear_search),
+        )
       }
     },
     singleLine = true,
@@ -307,7 +322,7 @@ private fun HintCard(onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun SectionHeader(title: String, collapsed: Boolean, onToggle: () -> Unit) {
+private fun SectionHeader(title: String, collapsed: Boolean, onToggle: () -> Unit, onManage: (() -> Unit)? = null) {
   val rotation by animateFloatAsState(if (collapsed) -90F else 0F)
   val state = stringResource(if (collapsed) R.string.collapsed else R.string.expanded)
   Row(
@@ -329,6 +344,17 @@ private fun SectionHeader(title: String, collapsed: Boolean, onToggle: () -> Uni
       modifier = Modifier.weight(1F),
     )
 
+    if (onManage != null) {
+      IconButton(onClick = onManage, modifier = Modifier.size(32.dp)) {
+        Icon(
+          painterResource(R.drawable.sym_settings),
+          contentDescription = stringResource(R.string.manage_sounds),
+          tint = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.size(18.dp),
+        )
+      }
+    }
+
     Icon(
       painterResource(R.drawable.sym_expand_more),
       contentDescription = null,
@@ -337,3 +363,5 @@ private fun SectionHeader(title: String, collapsed: Boolean, onToggle: () -> Uni
     )
   }
 }
+
+private const val RESTORE_TIMEOUT = 1_000L

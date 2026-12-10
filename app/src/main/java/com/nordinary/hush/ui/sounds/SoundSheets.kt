@@ -42,6 +42,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nordinary.hush.R
 import com.nordinary.hush.engine.SoundLibrary
 import com.nordinary.hush.engine.SoundPlayer
@@ -55,19 +57,23 @@ import com.nordinary.hush.ui.components.TextInputDialog
 import com.nordinary.hush.ui.components.rememberExpandedSheetState
 import com.nordinary.hush.ui.components.rememberOpenUrl
 import com.nordinary.hush.ui.components.rememberSliderState
+import com.nordinary.hush.ui.nav.EditorRoute
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 @Composable
 internal fun SoundSheet(
   sound: SoundInfo,
-  state: SoundPlayer.State?,
-  volume: Float,
-  favourite: Boolean,
   viewModel: SoundsViewModel,
-  onEdit: () -> Unit,
+  onEdit: (EditorRoute) -> Unit,
   onDismiss: () -> Unit,
 ) {
+  val states by viewModel.soundStates.collectAsStateWithLifecycle()
+  val volumes by viewModel.soundVolumes.collectAsStateWithLifecycle()
+  val favourites by viewModel.favourites.collectAsStateWithLifecycle()
+  val state = states[sound.id]
+  val volume = volumes[sound.id] ?: 1F
+  val favourite = sound.id in favourites
   val context = LocalContext.current
   val scope = rememberCoroutineScope()
   val isUserSound = sound.id.startsWith(SoundLibrary.USER_ID_PREFIX)
@@ -85,39 +91,7 @@ internal fun SoundSheet(
         .navigationBarsPadding()
         .padding(bottom = 16.dp),
     ) {
-      Row(Modifier.padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(
-          Modifier.size(56.dp).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(18.dp)),
-          contentAlignment = Alignment.Center,
-        ) {
-          Icon(
-            painterResource(sound.iconRes),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.size(30.dp),
-          )
-        }
-
-        Spacer(Modifier.width(16.dp))
-        Column(Modifier.weight(1F)) {
-          Text(name, style = MaterialTheme.typography.headlineSmall)
-          if (sound.pack != null) {
-            Text(
-              text = stringResource(R.string.sound_from_pack, LocalContext.current.getString(sound.pack)),
-              style = MaterialTheme.typography.bodyMedium,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
-        }
-
-        IconButton(onClick = { viewModel.setFavourite(sound.id, !favourite) }) {
-          Icon(
-            painterResource(if (favourite) R.drawable.sym_star_fill else R.drawable.sym_star),
-            contentDescription = stringResource(if (favourite) R.string.remove_favourite else R.string.add_favourite),
-            tint = if (favourite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
-      }
+      SoundSheetHeader(sound, favourite, onFavourite = { viewModel.setFavourite(sound.id, !favourite) })
 
       SoundDescription(sound)
 
@@ -141,7 +115,15 @@ internal fun SoundSheet(
         }
 
         if (isUserSound) {
-          FilledTonalButton(onClick = onEdit) { Text(stringResource(R.string.edit)) }
+          FilledTonalButton(
+            onClick = {
+              scope.launch {
+                val route = viewModel.editRoute(sound.id)
+                onDismiss()
+                route?.also(onEdit)
+              }
+            },
+          ) { Text(stringResource(R.string.edit)) }
           FilledTonalButton(onClick = { renaming = true }) { Text(stringResource(R.string.rename)) }
           OutlinedButton(
             onClick = { scope.launch { deletePresets = viewModel.presetsUsing(sound.id) } },
@@ -182,6 +164,47 @@ internal fun SoundSheet(
       },
       onDismiss = { deletePresets = null },
     )
+  }
+}
+
+/**
+ * The icon, name and pack of [sound], with the favourite button.
+ */
+@Composable
+private fun SoundSheetHeader(sound: SoundInfo, favourite: Boolean, onFavourite: () -> Unit) {
+  val context = LocalContext.current
+  Row(Modifier.padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+    Box(
+      Modifier.size(56.dp).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(18.dp)),
+      contentAlignment = Alignment.Center,
+    ) {
+      Icon(
+        painterResource(sound.iconRes),
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+        modifier = Modifier.size(30.dp),
+      )
+    }
+
+    Spacer(Modifier.width(16.dp))
+    Column(Modifier.weight(1F)) {
+      Text(context.getString(sound.name), style = MaterialTheme.typography.headlineSmall)
+      if (sound.pack != null) {
+        Text(
+          text = stringResource(R.string.sound_from_pack, context.getString(sound.pack)),
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+    }
+
+    IconButton(onClick = onFavourite) {
+      Icon(
+        painterResource(if (favourite) R.drawable.sym_star_fill else R.drawable.sym_star),
+        contentDescription = stringResource(if (favourite) R.string.remove_favourite else R.string.add_favourite),
+        tint = if (favourite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
   }
 }
 
@@ -256,23 +279,21 @@ private fun VolumeSlider(volume: Float, onChange: (Float) -> Unit) {
 }
 
 /**
- * The name, description and credits of [sound].
+ * The header, description and credits of [sound], as in its sheet on the sounds tab, for the player where its own
+ * controls play and mix the sound.
  */
 @Composable
-internal fun SoundInfoSheet(sound: SoundInfo, onDismiss: () -> Unit) {
-  ModalBottomSheet(onDismissRequest = onDismiss) {
+internal fun SoundInfoSheet(sound: SoundInfo, onDismiss: () -> Unit, viewModel: SoundsViewModel = hiltViewModel()) {
+  val favourites by viewModel.favourites.collectAsStateWithLifecycle()
+  val favourite = sound.id in favourites
+  ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberExpandedSheetState()) {
     Column(
       Modifier
         .verticalScroll(rememberScrollState())
         .navigationBarsPadding()
         .padding(bottom = 16.dp),
     ) {
-      Text(
-        text = LocalContext.current.getString(sound.name),
-        style = MaterialTheme.typography.headlineSmall,
-        modifier = Modifier.padding(horizontal = 24.dp),
-      )
-
+      SoundSheetHeader(sound, favourite, onFavourite = { viewModel.setFavourite(sound.id, !favourite) })
       SoundDescription(sound)
       SoundCredits(sound)
     }
@@ -333,6 +354,17 @@ internal fun AddSoundsSheet(actions: SoundActions, onImport: () -> Unit, onDismi
             summary = stringResource(R.string.add_sounds_import_summary),
             icon = R.drawable.sym_upload_file,
             onClick = { close(onImport) },
+          )
+        }
+      }
+
+      RowGroup(rowColor = RowGroupDefaults.sheetRowColor) {
+        row {
+          ActionRow(
+            title = stringResource(R.string.manage_sounds),
+            summary = stringResource(R.string.sounds_settings_summary),
+            icon = R.drawable.sym_settings,
+            onClick = { close(actions.manage) },
           )
         }
       }

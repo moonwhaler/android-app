@@ -167,14 +167,6 @@ internal fun PresetsPage(viewModel: SettingsViewModel) {
 }
 
 @Composable
-internal fun OnlineSourcesPage(viewModel: SettingsViewModel, onOpen: (SettingsPage) -> Unit) {
-  val summaries = pageSummaries(viewModel)
-  RowGroup {
-    SettingsPage.ONLINE.children.forEach { page -> row { HubRow(page, summaries[page], onOpen) } }
-  }
-}
-
-@Composable
 internal fun FreesoundPage(viewModel: SettingsViewModel) {
   val savedKey by viewModel.freesoundApiKey.collectAsStateWithLifecycle()
   val keyTest by viewModel.keyTest.collectAsStateWithLifecycle()

@@ -61,7 +61,6 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nordinary.hush.R
@@ -69,6 +68,7 @@ import com.nordinary.hush.engine.SoundPlayer
 import com.nordinary.hush.models.SoundInfo
 import com.nordinary.hush.models.getString
 import com.nordinary.hush.ui.components.drawGlow
+import com.nordinary.hush.ui.components.softEdge
 import com.nordinary.hush.ui.theme.LocalSky
 import com.nordinary.hush.ui.theme.LocalSkyTime
 import com.nordinary.hush.ui.theme.glassOr
@@ -184,6 +184,7 @@ fun SoundTile(
   ) {
     val sky = LocalSky.current
     val skyTime = LocalSkyTime.current
+    val content = if (active) colors.onPrimaryContainer else colors.onSurfaceVariant
     Box(
       contentAlignment = Alignment.Center,
       modifier = Modifier
@@ -206,7 +207,7 @@ fun SoundTile(
         }
         .padding(if (sky == null) RING_SPACE else 0.dp)
         .background(container, RoundedCornerShape(TILE_CORNER))
-        .border(Dp.Hairline, colors.onSurface.copy(alpha = EDGE_ALPHA), RoundedCornerShape(TILE_CORNER)),
+        .border(softEdge(content), RoundedCornerShape(TILE_CORNER)),
     ) {
       if (state == SoundPlayer.State.BUFFERING) {
         LoadingIndicator(Modifier.size(36.dp))
@@ -214,7 +215,7 @@ fun SoundTile(
         Icon(
           painterResource(sound.iconRes),
           contentDescription = null,
-          tint = if (active) colors.onPrimaryContainer else colors.onSurfaceVariant,
+          tint = content,
           modifier = Modifier.size(28.dp),
         )
       }
@@ -225,15 +226,6 @@ fun SoundTile(
           contentDescription = stringResource(R.string.favourite),
           tint = colors.primary,
           modifier = Modifier.align(Alignment.TopEnd).size(BADGE_SIZE),
-        )
-      }
-
-      if (sound.pack != null) {
-        Icon(
-          painterResource(R.drawable.sym_inventory_2),
-          contentDescription = stringResource(R.string.sound_from_pack, context.getString(sound.pack)),
-          tint = colors.onSurfaceVariant,
-          modifier = Modifier.align(Alignment.BottomEnd).size(BADGE_SIZE),
         )
       }
     }
@@ -278,7 +270,6 @@ private fun TileLabel(text: String, color: Color, modifier: Modifier = Modifier)
   }
 }
 
-private const val EDGE_ALPHA = 0.08F
 private val LABEL_BLEED = 6.dp
 private val LABEL_MIN_SIZE = 10.sp
 private val LABEL_SIZE_STEP = 0.5.sp

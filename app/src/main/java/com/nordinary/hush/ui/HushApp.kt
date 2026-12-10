@@ -66,6 +66,7 @@ fun HushApp(initialTab: HomeTab, launchRequests: Flow<LaunchRequest>) {
       record = { navController.navigate(RecorderRoute) },
       import = { navController.navigate(importRoute(context, it)) },
       edit = { navController.navigate(it) },
+      manage = { navController.navigate(SettingsPageRoute(SettingsPage.SOUNDS)) },
     )
   }
 
@@ -152,6 +153,7 @@ fun HushApp(initialTab: HomeTab, launchRequests: Flow<LaunchRequest>) {
           onBack = navController::navigateUp,
           onOpen = { navController.navigate(SettingsPageRoute(it)) },
           onOpenLicenses = { navController.navigate(LicensesRoute) },
+          soundActions = soundActions,
         )
       }
 

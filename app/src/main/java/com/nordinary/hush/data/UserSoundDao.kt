@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
+import androidx.room.Upsert
 import com.nordinary.hush.data.models.UserSoundDto
 import kotlinx.coroutines.flow.Flow
 
@@ -12,6 +13,9 @@ abstract class UserSoundDao {
 
   @Insert
   abstract suspend fun insert(sound: UserSoundDto)
+
+  @Upsert
+  abstract suspend fun upsert(sound: UserSoundDto)
 
   @Update
   abstract suspend fun update(sound: UserSoundDto)
@@ -29,6 +33,9 @@ abstract class UserSoundDao {
     "SELECT fileName FROM user_sound UNION ALL SELECT sourceFileName FROM user_sound WHERE sourceFileName NOT NULL",
   )
   abstract suspend fun fileNames(): List<String>
+
+  @Query("SELECT * FROM user_sound ORDER BY name COLLATE NOCASE ASC")
+  abstract suspend fun list(): List<UserSoundDto>
 
   @Query("SELECT * FROM user_sound ORDER BY name COLLATE NOCASE ASC")
   abstract fun listFlow(): Flow<List<UserSoundDto>>

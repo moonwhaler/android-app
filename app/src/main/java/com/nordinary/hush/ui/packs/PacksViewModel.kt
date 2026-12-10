@@ -98,15 +98,6 @@ class PacksViewModel @Inject constructor(
 
   suspend fun presetsUsing(pack: InstalledPack): List<Preset> = presetSoundRemover.presetsUsing(pack.pack.soundIds)
 
-  fun download(pack: RepoPack) = PackDownload(
-    key = pack.repoUrl,
-    packId = null,
-    url = pack.url,
-    sha256 = pack.sha256,
-    size = pack.size,
-    source = PackSource(pack.repoUrl, pack.assetId),
-  )
-
   private suspend fun checkRepoUpdates() = coroutineScope {
     installed.first().mapNotNull { it.source.repoUrl }.map { url ->
       async {
@@ -130,9 +121,9 @@ class PacksViewModel @Inject constructor(
     val installedItems = installed.map { pack ->
       val repoUrl = pack.source.repoUrl
       val update = if (repoUrl == null) {
-        index.firstOrNull { it.id == pack.pack.id && it.version > pack.pack.version }?.let(::indexDownload)
+        index.firstOrNull { it.id == pack.pack.id && it.version > pack.pack.version }?.let(PackDownload::of)
       } else {
-        repos[repoUrl]?.takeIf { it.assetId != pack.source.assetId }?.let(::download)
+        repos[repoUrl]?.takeIf { it.assetId != pack.source.assetId }?.let(PackDownload::of)
       }
 
       val key = repoUrl ?: pack.pack.id
@@ -162,7 +153,7 @@ class PacksViewModel @Inject constructor(
         size = pack.size.takeIf { it > 0 },
         licenses = pack.licenses,
         installed = null,
-        download = indexDownload(pack),
+        download = PackDownload.of(pack),
         installState = states[pack.id],
       )
     }
@@ -177,22 +168,13 @@ class PacksViewModel @Inject constructor(
         size = pack.size,
         licenses = emptyList(),
         installed = null,
-        download = download(pack),
+        download = PackDownload.of(pack),
         installState = states[pack.repoUrl],
       )
     }
 
     return installedItems + pendingRepos + available
   }
-
-  private fun indexDownload(pack: IndexPack) = PackDownload(
-    key = pack.id,
-    packId = pack.id,
-    url = pack.url,
-    sha256 = pack.sha256,
-    size = pack.size,
-    source = PackSource.INDEX,
-  )
 
   enum class IndexState { LOADING, LOADED, FAILED }
 

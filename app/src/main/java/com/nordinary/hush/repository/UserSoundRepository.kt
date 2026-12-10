@@ -19,6 +19,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
@@ -39,6 +41,7 @@ class UserSoundRepository @Inject constructor(
 ) {
 
   private val dir = File(context.filesDir, DIRECTORY)
+  private val mutex = Mutex()
 
   /**
    * Emits the library entries of all user sounds, ordered by name.
@@ -68,7 +71,7 @@ class UserSoundRepository @Inject constructor(
     credit: Credit? = null,
     original: Original? = null,
     write: suspend (File) -> Int,
-  ): String {
+  ): String = mutex.withLock {
     deleteOrphanFiles()
     val (fileName, frames) = writeFile(FILE_SUFFIX, write)
     val sourceFileName = writeOriginal(original, fileName)
@@ -87,7 +90,7 @@ class UserSoundRepository @Inject constructor(
     )
 
     withContext(NonCancellable) { appDb.userSounds().insert(dto) }
-    return dto.id
+    dto.id
   }
 
   suspend fun get(id: String): UserSoundDto? = appDb.userSounds().getById(id)
@@ -109,7 +112,7 @@ class UserSoundRepository @Inject constructor(
     crossfadeFrames: Int,
     original: Original,
     write: suspend (File) -> Int,
-  ) {
+  ): Unit = mutex.withLock {
     val sound = appDb.userSounds().getById(id) ?: throw IOException("no user sound $id")
     deleteOrphanFiles()
     val (fileName, frames) = writeFile(FILE_SUFFIX, write)
@@ -142,12 +145,19 @@ class UserSoundRepository @Inject constructor(
    * @return the ids of the deleted presets.
    */
   suspend fun delete(id: String): List<String> = withContext(NonCancellable) {
-    val sound = appDb.userSounds().getById(id) ?: return@withContext emptyList()
-    val deletedPresetIds = presetSoundRemover.removeSounds(setOf(id)) { appDb.userSounds().deleteById(id) }
-    file(sound).delete()
-    originalFile(sound)?.delete()
-    deletedPresetIds
+    mutex.withLock {
+      val sound = appDb.userSounds().getById(id) ?: return@withContext emptyList()
+      val deletedPresetIds = presetSoundRemover.removeSounds(setOf(id)) { appDb.userSounds().deleteById(id) }
+      file(sound).delete()
+      originalFile(sound)?.delete()
+      deletedPresetIds
+    }
   }
+
+  /**
+   * Runs [block] with the directory of the sound files while no sound is added, replaced or deleted.
+   */
+  suspend fun <T> withFilesLocked(block: suspend (dir: File) -> T): T = mutex.withLock { block(dir) }
 
   /**
    * Writes a new file ending in [suffix] with [write] and returns its name and what [write] returned.

@@ -239,18 +239,6 @@ class PresetRepositoryTest {
   }
 
   @Test
-  fun exportTo_importFrom() = runTest {
-    coEvery { presetDaoMock.list() } returns presetDtos
-    coEvery { presetDaoMock.getById(any()) } returns null
-    coEvery { presetDaoMock.maxSortOrder() } returns null andThen 0 andThen 1
-    val repository = presetRepository(this)
-    val outputStream = ByteArrayOutputStream()
-    repository.exportTo(outputStream)
-    repository.importFrom(ByteArrayInputStream(outputStream.toByteArray()))
-    presetDtos.forEach { coVerify(exactly = 1) { presetDaoMock.save(it) } }
-  }
-
-  @Test
   fun readFromUrl() = runTest {
     val index = presetDtos.indices.random()
     val dto = presetDtos[index]
@@ -283,7 +271,6 @@ class PresetRepositoryTest {
   }
 
   private fun presetRepository(scope: TestScope): PresetRepository {
-    val dispatcher = StandardTestDispatcher(scope.testScheduler)
     return PresetRepository(
       appDb = mockk {
         every { presets() } returns presetDaoMock
@@ -291,7 +278,6 @@ class PresetRepositoryTest {
         coEvery { withTransaction(capture(transactionLambda)) } coAnswers { transactionLambda.captured.invoke() }
       },
       gson = gson,
-      appDispatchers = AppDispatchers(io = dispatcher),
       soundLibrary = SoundLibrary(flowOf(emptyList()), flowOf(emptyList()), scope.backgroundScope),
     )
   }

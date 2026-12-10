@@ -47,6 +47,7 @@ enum class SettingsPage(@StringRes val title: Int, @DrawableRes val icon: Int, v
   PRESETS(R.string.presets, R.drawable.sym_library_music),
   SOUNDS(R.string.sounds, R.drawable.sym_graphic_eq),
   ALARMS(R.string.alarms, R.drawable.sym_alarm),
+  BACKUP(R.string.backup_and_restore, R.drawable.sym_settings_backup_restore),
   ABOUT(R.string.about, R.drawable.sym_info),
   RECORDINGS(R.string.recordings, R.drawable.sym_mic, parent = SOUNDS),
   IMPORTS(R.string.imported_sounds, R.drawable.sym_upload_file, parent = SOUNDS),
@@ -86,6 +87,7 @@ internal fun pageSummaries(viewModel: SettingsViewModel): Map<SettingsPage, Stri
   val playback by viewModel.playback.collectAsStateWithLifecycle()
   val alarms by viewModel.alarms.collectAsStateWithLifecycle()
   val freesoundKey by viewModel.freesoundApiKey.collectAsStateWithLifecycle()
+  val lastBackupAt by viewModel.lastBackupAt.collectAsStateWithLifecycle()
 
   return mapOf(
     SettingsPage.APPEARANCE to stringResource(
@@ -112,6 +114,11 @@ internal fun pageSummaries(viewModel: SettingsViewModel): Map<SettingsPage, Stri
     SettingsPage.ALARMS to alarms?.let {
       stringResource(R.string.alarms_settings_summary, it.snoozeMinutes, it.ringerMaxMinutes)
     },
+    SettingsPage.BACKUP to
+      (
+        lastBackupAt?.let { stringResource(R.string.backup_last, formatTime(it)) }
+          ?: stringResource(R.string.backup_never)
+        ),
     SettingsPage.ABOUT to stringResource(R.string.version_summary, BuildConfig.VERSION_NAME),
   )
 }
@@ -192,6 +199,7 @@ fun SettingsPageScreen(
           SettingsPage.FREESOUND_SOUNDS -> UserSoundsPage(UserSoundSource.FREESOUND, soundActions)
           SettingsPage.FREESOUND -> FreesoundPage(viewModel)
           SettingsPage.ALARMS -> AlarmsPage(viewModel)
+          SettingsPage.BACKUP -> BackupPage()
           SettingsPage.ABOUT -> AboutPage(viewModel, onOpenLicenses)
         }
 

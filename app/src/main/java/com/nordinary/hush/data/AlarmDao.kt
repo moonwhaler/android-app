@@ -23,5 +23,8 @@ abstract class AlarmDao {
   abstract suspend fun listEnabled(): List<AlarmDto>
 
   @Query("SELECT * FROM alarm ORDER BY minuteOfDay ASC")
+  abstract suspend fun list(): List<AlarmDto>
+
+  @Query("SELECT * FROM alarm ORDER BY minuteOfDay ASC")
   abstract fun listFlow(): Flow<List<AlarmDto>>
 }

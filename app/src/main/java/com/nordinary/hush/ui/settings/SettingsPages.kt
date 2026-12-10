@@ -1,7 +1,5 @@
 package com.nordinary.hush.ui.settings
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -120,34 +118,6 @@ internal fun PlaybackPage(viewModel: SettingsViewModel) {
 @Composable
 internal fun PresetsPage(viewModel: SettingsViewModel) {
   var confirmRemoveShortcuts by rememberSaveable { mutableStateOf(false) }
-  val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-    uri?.also(viewModel::exportPresets)
-  }
-
-  val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-    uri?.also(viewModel::importPresets)
-  }
-
-  RowGroup(title = stringResource(R.string.backup)) {
-    row {
-      ActionRow(
-        title = stringResource(R.string.export_presets),
-        summary = stringResource(R.string.export_presets_summary),
-        icon = R.drawable.sym_file_save,
-        onClick = { export.launch("hush-presets.json") },
-      )
-    }
-
-    row {
-      ActionRow(
-        title = stringResource(R.string.import_presets),
-        summary = stringResource(R.string.import_presets_summary),
-        icon = R.drawable.sym_file_open,
-        onClick = { import.launch(arrayOf("application/json")) },
-      )
-    }
-  }
-
   RowGroup(title = stringResource(R.string.shortcuts)) {
     row {
       ActionRow(

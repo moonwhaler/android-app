@@ -41,18 +41,9 @@
     <string name="unsaved_preset">Your mix</string>
     <string name="ignore_audio_focus_changes">Always keep playing</string>
     <string name="share">Share</string>
-    <string name="export_presets">Export to a file</string>
-    <string name="export_presets_summary">Save a copy of your mixes to a file</string>
-    <string name="import_presets">Import from a file</string>
-    <string name="import_presets_summary">Importing mixes from a file replaces all existing mixes</string>
     <string name="remove_all_app_shortcuts">Remove all app shortcuts</string>
     <string name="remove_all_app_shortcuts_confirmation">Remove all mix shortcuts from the app shortcut menu? This cannot be undone.</string>
     <string name="all_app_shortcuts_removed">All app shortcuts have been removed!</string>
-    <string name="failed_to_write_file">Sorry, we were unable to write to the selected file!</string>
-    <string name="export_presets_successful">Mixes exported</string>
-    <string name="failed_to_read_file">Sorry, we couldn\'t read the selected file!</string>
-    <string name="invalid_import_file_format">Invalid file format! Please check the import file.</string>
-    <string name="import_presets_successful">Mixes imported</string>
     <string name="enable_media_buttons">Enable media buttons</string>
     <string name="enable_media_buttons_summary">Control playback with media buttons</string>
     <string name="playback">Playback</string>
@@ -281,7 +272,7 @@
     <string name="palette_tide">Tide</string>
     <string name="paste">Paste</string>
     <string name="playback_behaviour">Behaviour</string>
-    <string name="presets_settings_summary">Export, import and shortcuts</string>
+    <string name="presets_settings_summary">App shortcuts</string>
     <string name="preview_fades">Preview fades</string>
     <string name="preview_fades_summary">Fades the sounds out and back in</string>
     <string name="preview_fades_unavailable">Play sounds to preview the fades</string>
@@ -390,4 +381,75 @@
     <string name="preset">Mix</string>
     <string name="show_details">Show details</string>
     <string name="hide_details">Hide details</string>
+    <string name="backup_and_restore">Backup &amp; restore</string>
+    <string name="backup_never">No backup yet</string>
+    <string name="backup_last">Last backup: %1$s</string>
+    <string name="create_backup">Create backup</string>
+    <string name="create_backup_summary">Save mixes, own sounds, alarms and settings to a file</string>
+    <string name="restore_backup">Restore</string>
+    <string name="restore_backup_summary">From a backup or an exported mix file</string>
+    <string name="backup_settings">settings</string>
+    <plurals name="backup_mixes">
+        <item quantity="one">%d mix</item>
+        <item quantity="other">%d mixes</item>
+    </plurals>
+    <plurals name="backup_sounds">
+        <item quantity="one">%d own sound</item>
+        <item quantity="other">%d own sounds</item>
+    </plurals>
+    <plurals name="backup_alarms">
+        <item quantity="one">%d alarm</item>
+        <item quantity="other">%d alarms</item>
+    </plurals>
+    <string name="include_originals">Include original audio</string>
+    <string name="include_originals_summary">Restored sounds can be trimmed again. Adds %1$s</string>
+    <string name="backup_size">About %1$s</string>
+    <string name="backup_saved">Backup saved</string>
+    <string name="backup_failed">The backup couldn\'t be saved.</string>
+    <string name="backing_up">Saving backup…</string>
+    <string name="restoring">Restoring…</string>
+    <string name="restore_title">Restore backup?</string>
+    <string name="restore_created">Backup from %1$s</string>
+    <string name="restore_mix_file">Exported mix file</string>
+    <string name="restore_with_originals">With original audio</string>
+    <plurals name="restore_missing_packs">
+        <item quantity="one">%d sound pack has to be downloaded again</item>
+        <item quantity="other">%d sound packs have to be downloaded again</item>
+    </plurals>
+    <string name="restore_merge">Merge</string>
+    <string name="restore_merge_summary">Adds what is missing. What both have comes from the backup.</string>
+    <string name="restore_replace">Replace everything</string>
+    <string name="restore_replace_confirm">Mixes, own sounds and alarms that the backup lacks are deleted.</string>
+    <string name="restore_replace_mixes">Replace all mixes</string>
+    <string name="restore_replace_mixes_confirm">Mixes that the file lacks are deleted.</string>
+    <string name="restore_settings">Also restore settings</string>
+    <string name="restore_done">Restored</string>
+    <plurals name="restore_active_alarms">
+        <item quantity="one">%d alarm is on.</item>
+        <item quantity="other">%d alarms are on.</item>
+    </plurals>
+    <plurals name="restore_packs_missing">
+        <item quantity="one">%d sound pack is missing.</item>
+        <item quantity="other">%d sound packs are missing.</item>
+    </plurals>
+    <string name="download_packs">Download packs</string>
+    <string name="restore_packs_downloading">The packs are downloading.</string>
+    <string name="restore_packs_failed">The packs couldn\'t be downloaded.</string>
+    <string name="restore_invalid">This file is not a Hush backup.</string>
+    <string name="restore_newer">This backup is from a newer version of Hush. Update the app first.</string>
+    <string name="restore_no_space">There is not enough free space to restore this backup.</string>
+    <string name="restore_read_failed">The file couldn\'t be read.</string>
+    <string name="auto_backup">Automatic backup</string>
+    <string name="auto_backup_switch">Back up regularly</string>
+    <string name="auto_backup_summary">Saves a backup to a folder of your choice</string>
+    <string name="auto_backup_folder">Folder</string>
+    <string name="auto_backup_choose_folder">Choose folder</string>
+    <string name="auto_backup_interval">How often</string>
+    <string name="daily">Daily</string>
+    <string name="weekly">Weekly</string>
+    <string name="auto_backup_rules">Keeps the newest 3 automatic backups and runs only when something changed.</string>
+    <string name="auto_backup_failed">Automatic backup failed</string>
+    <string name="auto_backup_failed_summary">The backup folder can\'t be reached. Choose it again.</string>
+    <string name="notification_channel_backups__name">Backups</string>
+    <string name="notification_channel_backups__description">Shown when automatic backups fail.</string>
 </resources>

@@ -79,6 +79,13 @@ class AlarmRepository(
       }
   }
 
+  /**
+   * Cancels the scheduled triggers of all alarms without changing them.
+   */
+  suspend fun cancelAll() {
+    appDb.alarms().list().forEach { alarmManager.cancel(it.toDomainEntity(null)) }
+  }
+
   suspend fun disableAll() {
     appDb.withTransaction {
       appDb.alarms()

@@ -41,18 +41,9 @@
     <string name="unsaved_preset">Dein Mix</string>
     <string name="ignore_audio_focus_changes">Immer weiterspielen</string>
     <string name="share">Teilen</string>
-    <string name="export_presets">In eine Datei exportieren</string>
-    <string name="export_presets_summary">Eine Kopie deiner Mixe als Datei speichern</string>
-    <string name="import_presets">Aus einer Datei importieren</string>
-    <string name="import_presets_summary">Ersetzt alle vorhandenen Mixe</string>
     <string name="remove_all_app_shortcuts">Alle App-Verknüpfungen entfernen</string>
     <string name="remove_all_app_shortcuts_confirmation">Alle Mix-Verknüpfungen aus dem App-Verknüpfungsmenü entfernen? Das lässt sich nicht rückgängig machen.</string>
     <string name="all_app_shortcuts_removed">Alle App-Verknüpfungen wurden entfernt</string>
-    <string name="failed_to_write_file">Die ausgewählte Datei konnte nicht geschrieben werden.</string>
-    <string name="export_presets_successful">Mixe exportiert</string>
-    <string name="failed_to_read_file">Die ausgewählte Datei konnte nicht gelesen werden.</string>
-    <string name="invalid_import_file_format">Ungültiges Dateiformat. Prüfe die Importdatei.</string>
-    <string name="import_presets_successful">Mixe importiert</string>
     <string name="enable_media_buttons">Medientasten verwenden</string>
     <string name="enable_media_buttons_summary">Wiedergabe über Medientasten steuern</string>
     <string name="playback">Wiedergabe</string>
@@ -281,7 +272,7 @@
     <string name="palette_tide">Gezeiten</string>
     <string name="paste">Einfügen</string>
     <string name="playback_behaviour">Verhalten</string>
-    <string name="presets_settings_summary">Export, Import und Verknüpfungen</string>
+    <string name="presets_settings_summary">App-Verknüpfungen</string>
     <string name="preview_fades">Blenden testen</string>
     <string name="preview_fades_summary">Blendet die Klänge aus und wieder ein</string>
     <string name="preview_fades_unavailable">Spiel Klänge ab, um die Blenden zu testen</string>
@@ -390,4 +381,75 @@
     <string name="preset">Mix</string>
     <string name="show_details">Details anzeigen</string>
     <string name="hide_details">Details ausblenden</string>
+    <string name="backup_and_restore">Sicherung &amp; Wiederherstellung</string>
+    <string name="backup_never">Noch keine Sicherung</string>
+    <string name="backup_last">Letzte Sicherung: %1$s</string>
+    <string name="create_backup">Sicherung erstellen</string>
+    <string name="create_backup_summary">Mixe, eigene Klänge, Wecker und Einstellungen in einer Datei speichern</string>
+    <string name="restore_backup">Wiederherstellen</string>
+    <string name="restore_backup_summary">Aus einer Sicherung oder einer exportierten Mix-Datei</string>
+    <string name="backup_settings">Einstellungen</string>
+    <plurals name="backup_mixes">
+        <item quantity="one">%d Mix</item>
+        <item quantity="other">%d Mixe</item>
+    </plurals>
+    <plurals name="backup_sounds">
+        <item quantity="one">%d eigener Klang</item>
+        <item quantity="other">%d eigene Klänge</item>
+    </plurals>
+    <plurals name="backup_alarms">
+        <item quantity="one">%d Wecker</item>
+        <item quantity="other">%d Wecker</item>
+    </plurals>
+    <string name="include_originals">Originalaudio einschließen</string>
+    <string name="include_originals_summary">Wiederhergestellte Klänge lassen sich neu zuschneiden. Zusätzlich %1$s</string>
+    <string name="backup_size">Etwa %1$s</string>
+    <string name="backup_saved">Sicherung gespeichert</string>
+    <string name="backup_failed">Die Sicherung konnte nicht gespeichert werden.</string>
+    <string name="backing_up">Sicherung wird gespeichert …</string>
+    <string name="restoring">Wird wiederhergestellt …</string>
+    <string name="restore_title">Sicherung wiederherstellen?</string>
+    <string name="restore_created">Sicherung vom %1$s</string>
+    <string name="restore_mix_file">Exportierte Mix-Datei</string>
+    <string name="restore_with_originals">Mit Originalaudio</string>
+    <plurals name="restore_missing_packs">
+        <item quantity="one">%d Klangpaket muss neu geladen werden</item>
+        <item quantity="other">%d Klangpakete müssen neu geladen werden</item>
+    </plurals>
+    <string name="restore_merge">Zusammenführen</string>
+    <string name="restore_merge_summary">Ergänzt, was fehlt. Was in beiden steckt, kommt aus der Sicherung.</string>
+    <string name="restore_replace">Alles ersetzen</string>
+    <string name="restore_replace_confirm">Mixe, eigene Klänge und Wecker, die in der Sicherung fehlen, werden gelöscht.</string>
+    <string name="restore_replace_mixes">Alle Mixe ersetzen</string>
+    <string name="restore_replace_mixes_confirm">Mixe, die in der Datei fehlen, werden gelöscht.</string>
+    <string name="restore_settings">Auch Einstellungen wiederherstellen</string>
+    <string name="restore_done">Wiederhergestellt</string>
+    <plurals name="restore_active_alarms">
+        <item quantity="one">%d Wecker ist aktiv.</item>
+        <item quantity="other">%d Wecker sind aktiv.</item>
+    </plurals>
+    <plurals name="restore_packs_missing">
+        <item quantity="one">%d Klangpaket fehlt.</item>
+        <item quantity="other">%d Klangpakete fehlen.</item>
+    </plurals>
+    <string name="download_packs">Pakete laden</string>
+    <string name="restore_packs_downloading">Die Pakete werden geladen.</string>
+    <string name="restore_packs_failed">Die Pakete konnten nicht geladen werden.</string>
+    <string name="restore_invalid">Diese Datei ist keine Hush-Sicherung.</string>
+    <string name="restore_newer">Diese Sicherung stammt aus einer neueren Hush-Version. Aktualisiere zuerst die App.</string>
+    <string name="restore_no_space">Für diese Sicherung ist nicht genug Speicher frei.</string>
+    <string name="restore_read_failed">Die Datei konnte nicht gelesen werden.</string>
+    <string name="auto_backup">Automatische Sicherung</string>
+    <string name="auto_backup_switch">Regelmäßig sichern</string>
+    <string name="auto_backup_summary">Speichert eine Sicherung in einem Ordner deiner Wahl</string>
+    <string name="auto_backup_folder">Ordner</string>
+    <string name="auto_backup_choose_folder">Ordner wählen</string>
+    <string name="auto_backup_interval">Wie oft</string>
+    <string name="daily">Täglich</string>
+    <string name="weekly">Wöchentlich</string>
+    <string name="auto_backup_rules">Behält die 3 neuesten automatischen Sicherungen und läuft nur, wenn sich etwas geändert hat.</string>
+    <string name="auto_backup_failed">Automatische Sicherung fehlgeschlagen</string>
+    <string name="auto_backup_failed_summary">Der Sicherungsordner ist nicht erreichbar. Wähle ihn erneut.</string>
+    <string name="notification_channel_backups__name">Sicherungen</string>
+    <string name="notification_channel_backups__description">Erscheint, wenn automatische Sicherungen fehlschlagen.</string>
 </resources>

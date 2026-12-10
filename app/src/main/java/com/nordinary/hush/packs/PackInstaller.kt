@@ -277,4 +277,12 @@ data class PackDownload(
   val sha256: String?,
   val size: Long,
   val source: PackSource,
-)
+) {
+
+  companion object {
+    fun of(pack: IndexPack) = PackDownload(pack.id, pack.id, pack.url, pack.sha256, pack.size, PackSource.INDEX)
+
+    fun of(pack: RepoPack) =
+      PackDownload(pack.repoUrl, null, pack.url, pack.sha256, pack.size, PackSource(pack.repoUrl, pack.assetId))
+  }
+}

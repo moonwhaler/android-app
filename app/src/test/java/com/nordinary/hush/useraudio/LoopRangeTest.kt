@@ -7,12 +7,6 @@ import org.junit.Test
 class LoopRangeTest {
 
   @Test
-  fun default_loopsFromTheStartAndEndsTheCrossfadeInTheFile() {
-    assertRange(LoopRange(0.0, 10.0, 2.0), LoopRange.default(12.0))
-    assertRange(LoopRange(0.0, 180.0, 2.0), LoopRange.default(600.0))
-  }
-
-  @Test
   fun constrainedTo_keepsTheCrossfadeInsideTheFile() {
     val range = LoopRange(0.0, 30.0, 3.0).constrainedTo(31.25)
     assertRange(LoopRange(0.0, 28.2, 3.0), range)
@@ -34,7 +28,8 @@ class LoopRangeTest {
 
   @Test
   fun constrainedTo_fitsTheShortestFile() {
-    assertRange(LoopRange(0.0, 5.0, 0.5), LoopRange.default(LoopRange.MIN_DURATION))
+    val longest = LoopRange(0.0, LoopRange.MAX_LOOP, LoopRange.DEFAULT_CROSSFADE)
+    assertRange(LoopRange(0.0, 5.0, 0.5), longest.constrainedTo(LoopRange.MIN_DURATION))
   }
 
   private fun assertRange(expected: LoopRange, actual: LoopRange) {

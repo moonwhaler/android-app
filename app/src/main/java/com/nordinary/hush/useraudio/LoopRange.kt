@@ -39,11 +39,6 @@ data class LoopRange(val start: Double, val end: Double, val crossfade: Double) 
     /** The shortest audio file that holds a loop with its crossfade. */
     const val MIN_DURATION = MIN_LOOP + MIN_CROSSFADE
 
-    /**
-     * The default range of an audio file of [duration] seconds: the longest loop from its start.
-     */
-    fun default(duration: Double) = LoopRange(0.0, MAX_LOOP, DEFAULT_CROSSFADE).constrainedTo(duration)
-
     private fun snap(seconds: Double): Double = floor(seconds / STEP + 1e-6) * STEP
   }
 }

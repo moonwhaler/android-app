@@ -3,9 +3,7 @@ package com.nordinary.hush.ui.editor
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -30,24 +28,17 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RangeSlider
-import androidx.compose.material3.RangeSliderState
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -63,12 +54,8 @@ import com.nordinary.hush.ui.components.LocalSnackbarHostState
 import com.nordinary.hush.ui.components.rememberSliderState
 import com.nordinary.hush.ui.nav.EditorRoute
 import com.nordinary.hush.ui.theme.glassOr
-import com.nordinary.hush.useraudio.AudioScan
 import com.nordinary.hush.useraudio.LoopRange
-import com.nordinary.hush.useraudio.downsamplePeaks
-import java.util.Locale
 import java.util.UUID
-import kotlin.math.roundToInt
 
 @Composable
 fun EditorScreen(onBack: () -> Unit, onSaved: () -> Unit, viewModel: EditorViewModel = hiltViewModel()) {
@@ -162,7 +149,7 @@ private fun BoxScope.EditorContent(
           modifier = Modifier.fillMaxWidth(),
         )
 
-        Waveform(current.scan, loop, previewing, viewModel::previewProgress)
+        TrimWaveform(current.scan, loop, previewing, viewModel::previewProgress, onLoopChange = viewModel::setLoop)
         FilledTonalButton(onClick = viewModel::togglePreview, modifier = Modifier.fillMaxWidth()) {
           Icon(
             painterResource(if (previewing) R.drawable.sym_stop_fill else R.drawable.sym_play_arrow_fill),
@@ -174,7 +161,7 @@ private fun BoxScope.EditorContent(
           Text(stringResource(if (previewing) R.string.user_sound_stop_preview else R.string.user_sound_preview))
         }
 
-        LoopControls(current.scan, loop, viewModel)
+        LoopControls(loop, viewModel)
       }
     }
 
@@ -183,24 +170,13 @@ private fun BoxScope.EditorContent(
 }
 
 @Composable
-private fun LoopControls(scan: AudioScan, loop: LoopRange, viewModel: EditorViewModel) {
-  val maxSeconds = (scan.durationSeconds / LoopRange.STEP).toInt() * LoopRange.STEP
+private fun LoopControls(loop: LoopRange, viewModel: EditorViewModel) {
   val crossfadeLabel = stringResource(R.string.user_sound_crossfade)
-  val loopStartLabel = stringResource(R.string.user_sound_loop_start)
-  val loopEndLabel = stringResource(R.string.user_sound_loop_end)
-  val loopSlider = remember(maxSeconds) {
-    RangeSliderState(loop.start.toFloat(), loop.end.toFloat(), 0, 0F..maxSeconds.toFloat())
-  }
-  LaunchedEffect(loopSlider, loop.start, loop.end) {
-    loopSlider.startValue = loop.start.toFloat()
-    loopSlider.endValue = loop.end.toFloat()
-  }
   val crossfadeSlider = rememberSliderState(
     loop.crossfade.toFloat(),
     valueRange = LoopRange.MIN_CROSSFADE.toFloat()..LoopRange.MAX_CROSSFADE.toFloat(),
   )
-  val startSource = remember { MutableInteractionSource() }
-  val endSource = remember { MutableInteractionSource() }
+  LaunchedEffect(crossfadeSlider, loop.crossfade) { crossfadeSlider.value = loop.crossfade.toFloat() }
   Column(
     Modifier
       .clip(RoundedCornerShape(24.dp))
@@ -214,26 +190,14 @@ private fun LoopControls(scan: AudioScan, loop: LoopRange, viewModel: EditorView
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 
-    RangeSlider(
-      state = loopSlider,
-      onValueChange = {
-        loopSlider.startValue = it.start
-        loopSlider.endValue = it.endInclusive
-        viewModel.setLoop(it.start.toDouble(), it.endInclusive.toDouble())
-      },
-      startThumbInteractionSource = startSource,
-      endThumbInteractionSource = endSource,
-      startThumb = {
-        SliderDefaults.Thumb(startSource, Modifier.semantics { contentDescription = loopStartLabel })
-      },
-      endThumb = {
-        SliderDefaults.Thumb(endSource, Modifier.semantics { contentDescription = loopEndLabel })
-      },
-    )
+    FilledTonalButton(onClick = viewModel::smoothLoop, modifier = Modifier.padding(top = 12.dp)) {
+      Icon(painterResource(R.drawable.sym_auto_awesome), contentDescription = null, modifier = Modifier.size(18.dp))
+      Spacer(Modifier.width(8.dp))
+      Text(stringResource(R.string.user_sound_smooth_loop))
+    }
 
     Spacer(Modifier.height(16.dp))
     ValueTitle(crossfadeLabel, stringResource(R.string.seconds, loop.crossfade.toFloat()))
-
     Slider(
       state = crossfadeSlider,
       onValueChange = {
@@ -257,76 +221,6 @@ private fun ValueTitle(title: String, value: String) {
 }
 
 /**
- * Draws the recording's peaks with the loop in the primary colour and its crossfade tail in the tertiary colour.
- * While the preview plays, a line marks the play position and the played part of the loop is tinted; the line fades
- * out over the crossfade at the loop end and back in at the loop start, where the two ends blend.
- */
-@Composable
-private fun Waveform(scan: AudioScan, loop: LoopRange, previewing: Boolean, progress: () -> Float?) {
-  var playhead by remember { mutableStateOf<Float?>(null) }
-  LaunchedEffect(previewing) {
-    playhead = null
-    while (previewing) {
-      withFrameNanos { playhead = progress() }
-    }
-  }
-
-  val loopColor = MaterialTheme.colorScheme.primary
-  val tailColor = MaterialTheme.colorScheme.tertiary
-  val outsideColor = MaterialTheme.colorScheme.outlineVariant
-  val playheadColor = MaterialTheme.colorScheme.onSurface
-  val description = stringResource(R.string.user_sound_waveform)
-  Canvas(
-    Modifier
-      .fillMaxWidth()
-      .height(160.dp)
-      .clip(RoundedCornerShape(24.dp))
-      .background(glassOr(MaterialTheme.colorScheme.surfaceContainer))
-      .padding(horizontal = 12.dp, vertical = 16.dp)
-      .semantics { contentDescription = description },
-  ) {
-    val duration = scan.durationSeconds
-    val barWidth = 3.dp.toPx()
-    val bars = downsamplePeaks(scan.peaks, (size.width / barWidth).toInt().coerceAtLeast(1))
-    val middle = size.height / 2
-    val tailEnd = loop.end + loop.crossfade
-    fun x(seconds: Double) = (seconds / duration * size.width).toFloat()
-
-    val position = playhead
-    if (position != null) {
-      val start = x(loop.start)
-      val now = x(loop.start + position * loop.loopSeconds)
-      drawRect(loopColor.copy(alpha = 0.16F), Offset(start, 0F), Size(now - start, size.height))
-    }
-
-    bars.forEachIndexed { i, peak ->
-      val time = (i + 0.5) / bars.size * duration
-      val color = when {
-        time in loop.start..loop.end -> loopColor
-        time in loop.end..tailEnd -> tailColor
-        else -> outsideColor
-      }
-
-      val half = maxOf(1F, peak * middle)
-      drawRect(color, Offset(i * barWidth, middle - half), Size(barWidth - 1F, half * 2))
-    }
-
-    if (position != null) {
-      val fade = (loop.crossfade / loop.loopSeconds).toFloat()
-      val alpha = when {
-        fade <= 0F -> 1F
-        position > 1F - fade -> (1F - position) / fade
-        position < fade -> position / fade
-        else -> 1F
-      }.coerceIn(0F, 1F)
-
-      val now = x(loop.start + position * loop.loopSeconds)
-      drawRect(playheadColor.copy(alpha = alpha), Offset(now - 1.dp.toPx(), 0F), Size(2.dp.toPx(), size.height))
-    }
-  }
-}
-
-/**
  * The editor route for an audio file the user picked at [uri].
  */
 fun importRoute(context: Context, uri: Uri): EditorRoute {
@@ -335,9 +229,4 @@ fun importRoute(context: Context, uri: Uri): EditorRoute {
     ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
 
   return EditorRoute(UUID.randomUUID().toString(), UserSoundDto.Kind.IMPORT, uri.toString(), name)
-}
-
-private fun formatTime(seconds: Double): String {
-  val tenths = (seconds * 10).roundToInt()
-  return String.format(Locale.getDefault(), "%d:%02d.%d", tenths / 600, tenths / 10 % 60, tenths % 10)
 }

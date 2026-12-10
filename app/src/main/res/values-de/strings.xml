@@ -139,6 +139,9 @@
     <string name="user_sound_loop_start">Schleifenanfang</string>
     <string name="user_sound_loop_end">Schleifenende</string>
     <string name="user_sound_edit_summary">Name, Schleife und Überblendung</string>
+    <string name="user_sound_smooth_loop">Übergang glätten</string>
+    <string name="user_sound_smooth_loop_none">Ein glatterer Übergang liegt nicht in der Nähe</string>
+    <string name="user_sound_trim_hint">Ränder ziehen zum Kürzen, mit zwei Fingern zoomen</string>
     <string name="user_sound_loop">Schleife</string>
     <string name="user_sound_loop_range">%1$s bis %2$s</string>
     <string name="user_sound_crossfade">Überblendung am Schleifenpunkt</string>

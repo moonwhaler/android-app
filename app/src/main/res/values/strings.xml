@@ -139,6 +139,9 @@
     <string name="user_sound_loop_start">Loop start</string>
     <string name="user_sound_loop_end">Loop end</string>
     <string name="user_sound_edit_summary">Name, loop and crossfade</string>
+    <string name="user_sound_smooth_loop">Smooth loop point</string>
+    <string name="user_sound_smooth_loop_none">The loop point nearby is already the smoothest</string>
+    <string name="user_sound_trim_hint">Drag the edges to trim, pinch to zoom</string>
     <string name="user_sound_loop">Loop</string>
     <string name="user_sound_loop_range">%1$s to %2$s</string>
     <string name="user_sound_crossfade">Crossfade at the loop point</string>

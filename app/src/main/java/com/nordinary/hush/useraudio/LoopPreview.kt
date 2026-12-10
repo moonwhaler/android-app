@@ -14,6 +14,7 @@ import com.nordinary.hush.engine.source.recorded.RecordedSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicLong
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
@@ -29,18 +30,21 @@ class LoopPreview(context: Context) {
 
   /**
    * Plays [clip], a section at [CLIP_SAMPLE_RATE] whose last [crossfadeFrames] are crossfaded into
-   * its head, until [stop]. [onFailure] runs if the audio output fails.
+   * its head, until [stop], starting [leadIn] before the loop point. [onFailure] runs if the audio output fails.
    */
-  suspend fun play(clip: PcmClip, crossfadeFrames: Int, onFailure: () -> Unit) {
+  suspend fun play(clip: PcmClip, crossfadeFrames: Int, leadIn: Duration, onFailure: () -> Unit) {
     stop()
     val loop = withContext(Dispatchers.Default) {
       val samples = clip.loopWithCrossfade(crossfadeFrames).samples
       PcmClip(Resampler.resample(samples, CLIP_SAMPLE_RATE, mixer.sampleRate, circular = true))
     }
 
-    renderedFrames.set(0)
+    val startFrame = (loop.frames - leadIn.inWholeMilliseconds * mixer.sampleRate / 1000).toInt()
+      .coerceIn(0, loop.frames - 1)
+    renderedFrames.set(startFrame.toLong())
     loopFrames = loop.frames
-    val id = mixer.addVoice(CountingSource(RecordedSource(ClipLoop(loop, 0), emptyList()), renderedFrames), 1F) {
+    val source = RecordedSource(ClipLoop(loop, startFrame), emptyList())
+    val id = mixer.addVoice(CountingSource(source, renderedFrames), 1F) {
       voiceId = null
       onFailure()
     }

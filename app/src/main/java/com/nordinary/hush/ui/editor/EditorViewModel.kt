@@ -53,6 +53,11 @@ class EditorViewModel @Inject constructor(
   private var previewJob: Job? = null
   private var isSaved = false
 
+  /**
+   * The loop of the sound being edited as it was saved, or null for a new sound.
+   */
+  private var loadedRange: LoopRange? = null
+
   private val stateFlow = MutableStateFlow<State>(State.Loading(R.string.user_sound_reading))
   val state: StateFlow<State> = stateFlow
 
@@ -124,8 +129,8 @@ class EditorViewModel @Inject constructor(
         }
 
         val original = UserSoundRepository.Original(range.start) { OriginalAudio.write(source, it) }
-        if (args.soundId == null) {
-          userSoundRepository.add(
+        when {
+          args.soundId == null -> userSoundRepository.add(
             name,
             args.kind,
             args.sourceName,
@@ -134,8 +139,10 @@ class EditorViewModel @Inject constructor(
             original,
             write,
           )
-        } else {
-          userSoundRepository.replace(args.soundId, name, frames(range.crossfade), original, write)
+
+          range == loadedRange -> userSoundRepository.rename(args.soundId, name)
+
+          else -> userSoundRepository.replace(args.soundId, name, frames(range.crossfade), original, write)
         }
 
         isSaved = true
@@ -174,7 +181,8 @@ class EditorViewModel @Inject constructor(
     }
 
     this.scan = scan
-    rangeFlow.value = args.loop?.constrainedTo(scan.durationSeconds) ?: LoopRange.default(scan.durationSeconds)
+    loadedRange = args.loop?.constrainedTo(scan.durationSeconds)
+    rangeFlow.value = loadedRange ?: LoopRange.default(scan.durationSeconds)
     stateFlow.value = State.Ready(scan)
   }
 

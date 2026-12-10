@@ -138,10 +138,10 @@
     <string name="user_sound_recording_name">Recording %1$s</string>
     <string name="user_sound_loop_start">Loop start</string>
     <string name="user_sound_loop_end">Loop end</string>
+    <string name="user_sound_edit_summary">Name, loop and crossfade</string>
     <string name="user_sound_loop">Loop</string>
-    <string name="user_sound_loop_range">%1$s to %2$s (%3$s)</string>
+    <string name="user_sound_loop_range">%1$s to %2$s</string>
     <string name="user_sound_crossfade">Crossfade at the loop point</string>
-    <string name="user_sound_crossfade_value">Crossfade at the loop point: %1$s</string>
     <string name="user_sound_preview">Preview</string>
     <string name="user_sound_stop_preview">Stop</string>
     <string name="user_sound_preview_failed">The preview could not play.</string>

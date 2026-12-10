@@ -1,10 +1,8 @@
 package com.nordinary.hush.ui.sounds
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,26 +15,21 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.integerResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -46,14 +39,12 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nordinary.hush.R
 import com.nordinary.hush.engine.SoundLibrary
-import com.nordinary.hush.engine.SoundPlayer
 import com.nordinary.hush.models.SoundInfo
 import com.nordinary.hush.models.getString
 import com.nordinary.hush.ui.components.ActionRow
 import com.nordinary.hush.ui.components.ConfirmDialog
 import com.nordinary.hush.ui.components.RowGroup
 import com.nordinary.hush.ui.components.RowGroupDefaults
-import com.nordinary.hush.ui.components.TextInputDialog
 import com.nordinary.hush.ui.components.rememberExpandedSheetState
 import com.nordinary.hush.ui.components.rememberOpenUrl
 import com.nordinary.hush.ui.components.rememberSliderState
@@ -78,7 +69,6 @@ internal fun SoundSheet(
   val scope = rememberCoroutineScope()
   val isUserSound = sound.id.startsWith(SoundLibrary.USER_ID_PREFIX)
   val name = context.getString(sound.name)
-  var renaming by rememberSaveable { mutableStateOf(false) }
   var deletePresets by remember { mutableStateOf<List<String>?>(null) }
 
   ModalBottomSheet(
@@ -99,54 +89,50 @@ internal fun SoundSheet(
         VolumeSlider(volume, onChange = { viewModel.setVolume(sound.id, it) })
       }
 
-      FlowRow(
-        Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+      Button(
+        onClick = { viewModel.toggle(sound) },
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
       ) {
-        Button(onClick = { viewModel.toggle(sound) }) {
-          Icon(
-            painterResource(if (state.isActive()) R.drawable.sym_stop_fill else R.drawable.sym_play_arrow_fill),
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
-          )
+        Icon(
+          painterResource(if (state.isActive()) R.drawable.sym_stop_fill else R.drawable.sym_play_arrow_fill),
+          contentDescription = null,
+          modifier = Modifier.size(18.dp),
+        )
 
-          Spacer(Modifier.width(8.dp))
-          Text(stringResource(if (state.isActive()) R.string.stop else R.string.play))
-        }
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(if (state.isActive()) R.string.stop else R.string.play))
+      }
 
-        if (isUserSound) {
-          FilledTonalButton(
-            onClick = {
-              scope.launch {
-                val route = viewModel.editRoute(sound.id)
-                onDismiss()
-                route?.also(onEdit)
-              }
-            },
-          ) { Text(stringResource(R.string.edit)) }
-          FilledTonalButton(onClick = { renaming = true }) { Text(stringResource(R.string.rename)) }
-          OutlinedButton(
-            onClick = { scope.launch { deletePresets = viewModel.presetsUsing(sound.id) } },
-          ) { Text(stringResource(R.string.delete)) }
+      if (isUserSound) {
+        RowGroup(Modifier.padding(top = 8.dp), rowColor = RowGroupDefaults.sheetRowColor) {
+          row {
+            ActionRow(
+              title = stringResource(R.string.edit),
+              summary = stringResource(R.string.user_sound_edit_summary),
+              icon = R.drawable.sym_tune,
+              onClick = {
+                scope.launch {
+                  val route = viewModel.editRoute(sound.id)
+                  onDismiss()
+                  route?.also(onEdit)
+                }
+              },
+            )
+          }
+
+          row {
+            ActionRow(
+              title = stringResource(R.string.delete),
+              icon = R.drawable.sym_delete,
+              destructive = true,
+              onClick = { scope.launch { deletePresets = viewModel.presetsUsing(sound.id) } },
+            )
+          }
         }
       }
 
       SoundCredits(sound)
     }
-  }
-
-  if (renaming) {
-    val missing = stringResource(R.string.user_sound_name_missing)
-    val maxLength = integerResource(R.integer.user_sound_name_max_length)
-    TextInputDialog(
-      title = stringResource(R.string.rename),
-      label = stringResource(R.string.name),
-      initial = name,
-      confirmLabel = stringResource(R.string.save),
-      onConfirm = { viewModel.rename(sound.id, it.take(maxLength)) },
-      onDismiss = { renaming = false },
-      validate = { if (it.isBlank()) missing else null },
-    )
   }
 
   deletePresets?.let { presets ->

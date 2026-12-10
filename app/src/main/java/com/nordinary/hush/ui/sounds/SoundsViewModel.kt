@@ -122,11 +122,6 @@ class SoundsViewModel @Inject constructor(
     return presetSoundRemover.presetsUsing(setOf(soundId)).map { it.name }
   }
 
-  fun rename(soundId: String, name: String) = viewModelScope.launch {
-    val maxLength = context.resources.getInteger(R.integer.user_sound_name_max_length)
-    userSoundRepository.rename(soundId, name.take(maxLength))
-  }
-
   /**
    * Stops the user sound with [soundId] and returns the editor route for its loop, or null if the sound is gone.
    */
